@@ -1,0 +1,24 @@
+[submodule "third_party/json"]
+	path = third_party/json
+	url = https://github.com/nlohmann/json.git
+[submodule "third_party/embree"]
+	path = third_party/embree
+	url = https://github.com/RenderKit/embree.git
+[submodule "third_party/SDL"]
+	path = third_party/SDL
+	url = https://github.com/libsdl-org/SDL.git
+[submodule "third_party/Catch2"]
+	path = third_party/Catch2
+	url = https://github.com/catchorg/Catch2.git
+[submodule "third_party/Imath"]
+	path = third_party/Imath
+	url = https://github.com/AcademySoftwareFoundation/Imath.git
+[submodule "third_party/libdeflate"]
+	path = third_party/libdeflate
+	url = https://github.com/ebiggers/libdeflate.git
+[submodule "third_party/openexr"]
+	path = third_party/openexr
+	url = https://github.com/AcademySoftwareFoundation/openexr.git
+[submodule "third_party/CLI11"]
+	path = third_party/CLI11
+	url = https://github.com/CLIUtils/CLI11.git

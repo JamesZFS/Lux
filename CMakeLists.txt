@@ -1,0 +1,36 @@
+cmake_minimum_required(VERSION 3.24)
+project(VolumeRendering VERSION 0.2 LANGUAGES C CXX)
+
+include(CTest)
+find_package(Threads REQUIRED)
+add_subdirectory(third_party)
+
+set(CMAKE_CXX_STANDARD 23)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+if(MSVC)
+  add_compile_options(/W4)
+else()
+  add_compile_options(-Wall -Wextra -Wpedantic)
+endif()
+
+add_library(transport STATIC src/scene.cpp src/integrator.cpp)
+target_include_directories(transport PUBLIC src PRIVATE third_party/embree/include)
+target_link_libraries(transport PRIVATE embree nlohmann_json::nlohmann_json)
+
+configure_file(src/application.hpp.in generated/application.hpp @ONLY)
+add_executable(render src/main.cpp)
+target_include_directories(render PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/generated")
+target_link_libraries(render PRIVATE transport CLI11::CLI11 OpenEXR::OpenEXR SDL3::SDL3 Threads::Threads)
+
+if(BUILD_TESTING)
+  add_executable(unittest tests/unit.cpp tests/color.cpp)
+  target_link_libraries(unittest PRIVATE transport Catch2::Catch2WithMain OpenEXR::OpenEXR)
+  include(third_party/Catch2/extras/Catch.cmake)
+  catch_discover_tests(unittest WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
+endif()
+
+add_executable(scene_convert tools/scene_convert.cpp)
+target_include_directories(scene_convert PRIVATE src)
+target_link_libraries(scene_convert PRIVATE CLI11::CLI11 nlohmann_json::nlohmann_json)

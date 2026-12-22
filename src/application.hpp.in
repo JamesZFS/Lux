@@ -1,0 +1,7 @@
+#pragma once
+
+namespace vr {
+
+inline constexpr char applicationName[] = "@PROJECT_NAME@";
+
+} // namespace vr

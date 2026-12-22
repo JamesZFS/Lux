@@ -1,0 +1,6 @@
+/build*/
+/.venv/
+/results/
+*.exr
+__pycache__/
+.DS_Store
