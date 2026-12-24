@@ -15,7 +15,9 @@ struct Triangle {
 
 struct Mesh {
     Material material;
-    Texture alpha;
+    Texture alpha, opacity;
+    RGB absorption;
+    float emitterArea = 0;
     Point center{};
     float radius = 0;
     RGB emission{};
@@ -34,6 +36,7 @@ struct Light {
     float area = 0;
     float radius = 0;
     size_t geometryIndex = 0;
+    float selectionWeight = 1;
 };
 
 struct Hit {
@@ -43,12 +46,20 @@ struct Hit {
     Vec2 uv;
     const Mesh *mesh;
     float area = 0;
+
+    float opacity() const {
+        if (!mesh->opacity.image)
+            return 1;
+        auto c = mesh->opacity.lookup(uv);
+        return std::clamp(.2126f * c.r + .7152f * c.g + .0722f * c.b, 0.f, 1.f);
+    }
 };
 
 class Scene {
     struct Backend;
     std::unique_ptr<Backend> backend;
     std::vector<Mesh> meshes;
+    bool hasOpacity = false;
 
   public:
     int width, height, depth, spp;
@@ -67,12 +78,17 @@ class Scene {
         return environmentMap ? environmentMap->pdf(direction) : 1 / (4 * pi);
     }
 
+    std::vector<double> lightCDF;
+
+    float lightSelectionTotal() const { return float(lightCDF.back()); }
+
     Bounds bounds;
     explicit Scene(const std::string &path);
     ~Scene();
     bool intersect(Ray ray, Hit &hit) const;
     bool visibleSphere(Ray ray, size_t geometryIndex) const;
     bool occluded(Ray ray) const;
+    float visibility(Ray ray) const;
 };
 
 } // namespace vr

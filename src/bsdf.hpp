@@ -87,6 +87,35 @@ class DielectricBSDF final : public BSDF {
     }
 };
 
+inline float dielectricFresnel(float cosine, float eta) {
+    if (eta == 1)
+        return 0;
+    const float transmittedSine2 = (1 - cosine * cosine) / (eta * eta);
+    if (transmittedSine2 >= 1)
+        return 1;
+    const float t = std::sqrt(1 - transmittedSine2);
+    const float rs = (cosine - eta * t) / (cosine + eta * t);
+    const float rp = (eta * cosine - t) / (eta * cosine + t);
+    return .5f * (rs * rs + rp * rp);
+}
+
+class ThinDielectricBSDF final : public BSDF {
+    float index;
+
+  public:
+    explicit ThinDielectricBSDF(float eta) : index(eta) {}
+
+    ScatterRecord sample(Vec3 wo, Vec3 normal, bool, Sampler &rng, Vec2 = {}) const override {
+        const float cosine = std::clamp(dot(wo, normal), 0.f, 1.f);
+        const float fresnel = dielectricFresnel(cosine, index);
+        // Sum the internal reflections of a lossless thin parallel sheet.
+        const float reflection = 2 * fresnel / (1 + fresnel);
+        if (rng.next() < reflection)
+            return {normal * (2 * cosine) - wo, RGB::gray(1), 0};
+        return {-wo, RGB::gray(1), 0, true};
+    }
+};
+
 enum class SmithMasking { Correlated, Separable };
 
 // Isotropic Trowbridge-Reitz (GGX) and RGB conductor Fresnel.
@@ -94,6 +123,7 @@ class ConductorBSDF final : public BSDF {
     RGB eta, absorption;
     float alpha;
     SmithMasking masking;
+    RGB tint;
 
     RGB fresnel(float cosine) const {
         auto channel = [cosine](double index, double k) {
@@ -124,17 +154,17 @@ class ConductorBSDF final : public BSDF {
 
   public:
     ConductorBSDF(RGB index, RGB k, float roughness,
-                  SmithMasking masking = SmithMasking::Correlated)
-        : eta(index), absorption(k), alpha(roughness), masking(masking) {
-        if (!(alpha > 0 && alpha <= 1))
-            throw std::invalid_argument("Expected GGX roughness in (0,1]");
+                  SmithMasking masking = SmithMasking::Correlated, RGB tint = RGB::gray(1))
+        : eta(index), absorption(k), alpha(roughness), masking(masking), tint(tint) {
+        if (!(alpha >= 0 && alpha <= 1))
+            throw std::invalid_argument("Expected GGX roughness in [0,1]");
     }
 
-    bool delta() const override { return false; }
+    bool delta() const override { return alpha == 0; }
 
     RGB evaluate(Vec3 wo, Vec3 wi, Vec3 normal, Vec2 = {}) const override {
         float outgoing = dot(normal, wo), incoming = dot(normal, wi);
-        if (outgoing <= 0 || incoming <= 0)
+        if (delta() || outgoing <= 0 || incoming <= 0)
             return {};
         Vec3 halfVector = unit(wo + wi);
         const float projectedOutgoing = projectedArea(outgoing);
@@ -145,18 +175,22 @@ class ConductorBSDF final : public BSDF {
             masking == SmithMasking::Separable
                 ? (outgoing + projectedOutgoing) * (incoming + projectedIncoming)
                 : 2 * (incoming * projectedOutgoing + outgoing * projectedIncoming);
-        return fresnel(std::clamp(dot(wo, halfVector), 0.f, 1.f)) *
+        return fresnel(std::clamp(dot(wo, halfVector), 0.f, 1.f)) * tint *
                (distribution(halfVector, normal) / denominator);
     }
 
     float pdf(Vec3 wo, Vec3 wi, Vec3 normal) const override {
         float outgoing = dot(normal, wo);
-        if (outgoing <= 0 || dot(normal, wi) <= 0)
+        if (delta() || outgoing <= 0 || dot(normal, wi) <= 0)
             return 0;
         return distribution(unit(wo + wi), normal) / (2 * (outgoing + projectedArea(outgoing)));
     }
 
     ScatterRecord sample(Vec3 wo, Vec3 normal, bool, Sampler &rng, Vec2 = {}) const override {
+        if (delta()) {
+            float cosine = std::clamp(dot(wo, normal), 0.f, 1.f);
+            return {normal * (2 * cosine) - wo, fresnel(cosine) * tint, 0};
+        }
         // Sample visible GGX normals via a spherical cap in stretched space.
         auto stretch = [&](Vec3 v) { return v * alpha + normal * ((1 - alpha) * dot(normal, v)); };
         Vec3 view = unit(stretch(wo));
@@ -212,6 +246,75 @@ class CoatedDiffuseBSDF final : public BSDF {
         record.pdf = pdf(wo, record.wi, n);
         record.weight = evaluate(wo, record.wi, n, uv) * (dot(n, record.wi) / record.pdf);
         return record;
+    }
+};
+
+// A dielectric coat over a diffuse substrate. The table stores directional
+// transmission relative to normal incidence, computed from the coat model.
+class PlasticBSDF final : public BSDF {
+    RGB albedo;
+    Texture texture;
+    ConductorBSDF coat;
+    std::vector<float> transmission;
+    float diffuseScale, internalReflectance;
+    bool nonlinear;
+
+    float transmit(float cosine) const {
+        float coordinate = std::clamp(cosine, 0.f, 1.f) * (transmission.size() - 1);
+        size_t i = std::min(size_t(coordinate), transmission.size() - 2);
+        return std::lerp(transmission[i], transmission[i + 1], coordinate - i);
+    }
+
+  public:
+    PlasticBSDF(RGB r, Texture map, float eta, float roughness, std::vector<float> table,
+                float diffuseScale, float internalReflectance, bool nonlinear)
+        : albedo(r), texture(std::move(map)),
+          coat(RGB::gray(eta), {}, roughness, SmithMasking::Separable),
+          transmission(std::move(table)), diffuseScale(diffuseScale),
+          internalReflectance(internalReflectance), nonlinear(nonlinear) {
+        if (transmission.size() < 2 || !(internalReflectance >= 0 && internalReflectance < 1))
+            throw std::invalid_argument("Invalid plastic coat transmittance");
+    }
+
+    bool delta() const override { return false; }
+
+    RGB evaluate(Vec3 wo, Vec3 wi, Vec3 n, Vec2 uv = {}) const override {
+        const float outgoing = dot(wo, n), incoming = dot(wi, n);
+        if (outgoing <= 0 || incoming <= 0)
+            return {};
+        RGB r = texture.image ? albedo * texture.lookup(uv) : albedo;
+        auto diffuse = [&](float channel) {
+            return channel / (1 - internalReflectance * (nonlinear ? channel : 1));
+        };
+        return coat.evaluate(wo, wi, n) +
+               RGB{diffuse(r.r), diffuse(r.g), diffuse(r.b)} *
+                   (diffuseScale * transmit(outgoing) * transmit(incoming) / pi);
+    }
+
+    float pdf(Vec3 wo, Vec3 wi, Vec3 n) const override {
+        if (dot(wo, n) <= 0)
+            return 0;
+        return .25f * coat.pdf(wo, wi, n) + .75f * std::max(0.f, dot(wi, n)) / pi;
+    }
+
+    ScatterRecord sample(Vec3 wo, Vec3 n, bool entering, Sampler &rng,
+                         Vec2 uv = {}) const override {
+        Vec3 wi;
+        if (rng.next() < .25f) {
+            auto sample = coat.sample(wo, n, entering, rng);
+            if (coat.delta()) {
+                sample.weight = sample.weight * 4;
+                return sample;
+            }
+            if (sample.pdf <= 0)
+                return {};
+            wi = sample.wi;
+        } else {
+            auto [u, v] = rng.pair();
+            wi = Frame(n).world(cosineHemisphere(u, v));
+        }
+        float density = pdf(wo, wi, n);
+        return {wi, evaluate(wo, wi, n, uv) * (dot(wi, n) / density), density};
     }
 };
 

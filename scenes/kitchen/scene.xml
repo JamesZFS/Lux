@@ -4,7 +4,7 @@
     <default name="spp" value="64" />
     <default name="resy" value="720" />
     <default name="resx" value="1280" />
-    <default name="max_depth" value="17" />
+    <default name="max_depth" value="18" />
     <integrator type="$integrator">
         <integer name="max_depth" value="$max_depth" />
     </integrator>
@@ -417,12 +417,17 @@
             <rgb name="reflectance" value="0.572423, 0.572423, 0.572423" />
         </bsdf>
     </bsdf>
-    <bsdf type="mask" id="BlindsBSDF">
-        <rgb name="opacity" value="0.612066, 0.612066, 0.612066" />
+    <bsdf type="blendbsdf" id="BlindsBSDF">
+        <float name="weight" value="0.5" />
         <bsdf type="twosided">
             <bsdf type="diffuse">
-                <rgb name="reflectance" value="0.612066, 0.499505, 0.378676" />
+                <rgb name="reflectance" value="0.6, 0.5, 0.4" />
             </bsdf>
+        </bsdf>
+        <bsdf type="principledthin">
+            <float name="diff_trans" value="2" />
+            <float name="spec_trans" value="0" />
+            <rgb name="base_color" value="0.6, 0.5, 0.4" />
         </bsdf>
     </bsdf>
     <bsdf type="twosided" id="BlindStringKnobBSDF">
@@ -2688,7 +2693,7 @@
         <ref id="BlindWoodStripBSDF" />
     </shape>
     <shape type="obj" id="Blinds_0001">
-        <string name="filename" value="models/Mesh110.obj" />
+        <string name="filename" value="models/BlindFabric.obj" />
         <transform name="to_world">
             <matrix value="1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1" />
         </transform>

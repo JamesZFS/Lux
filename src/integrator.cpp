@@ -26,13 +26,15 @@ float coneHeight(Vec3 toCenter, float radius) {
 // One uniformly chosen light. Continuous PDFs are measured in solid angle.
 RGB directRadiance(const Scene &scene, const Hit &hit, Vec3 wo, Vec3 normal, Sampler &rng,
                    bool useMIS) {
-    size_t lightCount = scene.lights.size();
-    if (!lightCount)
+    if (scene.lights.empty())
         return {};
-    auto &light = scene.lights[std::min(lightCount - 1, size_t(rng.next() * lightCount))];
+    double choice = double(rng.next()) * scene.lightCDF.back();
+    auto index = std::upper_bound(scene.lightCDF.begin(), scene.lightCDF.end(), choice) -
+                 scene.lightCDF.begin();
+    const auto &light = scene.lights[index];
     auto [u, v] = rng.pair();
     Vec3 wi;
-    float pdf = 1.f / lightCount;
+    float pdf = light.selectionWeight / scene.lightSelectionTotal();
     RGB emittedRadiance = light.intensity;
     Ray shadow;
     if (light.kind == Light::Environment) {
@@ -88,12 +90,14 @@ RGB directRadiance(const Scene &scene, const Hit &hit, Vec3 wo, Vec3 normal, Sam
     if ((surfaceCosine <= 0 && !bsdf.twoSided()) ||
         surfaceCosine * dot(hit.geometricNormal, wi) * dot(hit.geometricNormal, normal) <= 0)
         return {};
-    if (light.kind == Light::Sphere ? !scene.visibleSphere(shadow, light.geometryIndex)
-                                    : scene.occluded(shadow))
+    float visibility = light.kind == Light::Sphere
+                           ? float(scene.visibleSphere(shadow, light.geometryIndex))
+                           : scene.visibility(shadow);
+    if (visibility <= 0)
         return {};
     float weight = useMIS ? powerHeuristic(pdf, bsdf.pdf(wo, wi, normal)) : 1;
     return bsdf.evaluate(wo, wi, normal, hit.uv) * std::abs(surfaceCosine) * emittedRadiance *
-           weight / pdf;
+           (weight * visibility) / pdf;
 }
 
 Vec3 facingNormal(const Hit &hit, Vec3 wo) {
@@ -113,6 +117,24 @@ struct PathState {
     Ray ray;
     RGB throughput = RGB::gray(1);
     float previousPdf = 0;
+    RGB absorption{};
+
+    void attenuate(float distance) {
+        if (absorption.maxChannel() == 0)
+            return;
+        throughput *= RGB{std::exp(-absorption.r * distance), std::exp(-absorption.g * distance),
+                          std::exp(-absorption.b * distance)};
+    }
+
+    bool intersect(const Scene &scene, Hit &hit, Sampler &rng) {
+        while (scene.intersect(ray, hit)) {
+            attenuate(hit.distance);
+            if (!hit.mesh->opacity.image || rng.next() < hit.opacity())
+                return true;
+            ray.origin = offsetRayOrigin(hit, ray.direction);
+        }
+        return false;
+    }
 
     bool advance(const Hit &hit, Vec3 normal, Sampler &rng, bool roulette) {
         const Vec3 wo = -ray.direction;
@@ -125,6 +147,8 @@ struct PathState {
         if (throughput.maxChannel() == 0)
             return false;
 
+        if (sample.transmission && hit.mesh->absorption.maxChannel() > 0)
+            absorption = cosine > 0 ? hit.mesh->absorption : RGB{};
         previousPdf = sample.pdf;
         ray = {offsetRayOrigin(hit, sample.wi), sample.wi};
         if (roulette) {
@@ -192,7 +216,7 @@ RGB SimplePathIntegrator::radiance(const Scene &scene, Ray ray, Sampler &rng) co
     RGB radianceEstimate{};
     for (int depth = 0;; ++depth) {
         Hit hit;
-        if (!scene.intersect(path.ray, hit)) {
+        if (!path.intersect(scene, hit, rng)) {
             radianceEstimate += path.throughput * scene.sky(path.ray.direction);
             break;
         }
@@ -212,12 +236,12 @@ RGB PathIntegrator::radiance(const Scene &scene, Ray ray, Sampler &rng) const {
     RGB radianceEstimate{};
     for (int depth = 0;; ++depth) {
         Hit hit;
-        if (!scene.intersect(path.ray, hit)) {
+        if (!path.intersect(scene, hit, rng)) {
             if (scene.environmentMap || scene.environment.maxChannel() > 0) {
                 const float weight =
                     path.previousPdf > 0
-                        ? powerHeuristic(path.previousPdf,
-                                         scene.skyPdf(path.ray.direction) / scene.lights.size())
+                        ? powerHeuristic(path.previousPdf, scene.skyPdf(path.ray.direction) /
+                                                               scene.lightSelectionTotal())
                         : 1;
                 radianceEstimate += path.throughput * scene.sky(path.ray.direction) * weight;
             }
@@ -232,10 +256,10 @@ RGB PathIntegrator::radiance(const Scene &scene, Ray ray, Sampler &rng) const {
             if (path.previousPdf > 0) {
                 const float lightPdf =
                     hit.mesh->radius > 0
-                        ? 1 / (scene.lights.size() * 2 * pi *
+                        ? 1 / (scene.lightSelectionTotal() * 2 * pi *
                                coneHeight(hit.mesh->center - path.ray.origin, hit.mesh->radius))
                         : hit.distance * hit.distance /
-                              (hit.area * lightCosine * scene.lights.size());
+                              (hit.mesh->emitterArea * lightCosine * scene.lightSelectionTotal());
                 weight = powerHeuristic(path.previousPdf, lightPdf);
             }
             radianceEstimate += path.throughput * hit.mesh->emission * weight;

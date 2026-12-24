@@ -182,7 +182,11 @@ TEST_CASE("ConductorBSDF matches normal-incidence Fresnel and rejects invalid ro
     CHECK(conductor.evaluate(z, z, z).r == Approx((10.f / 18.f) / pi));
     CHECK(conductor.pdf(z, z, z) == Approx(1 / pi));
     CHECK(conductor.evaluate(z, -z, z) == RGB{});
-    CHECK_THROWS_AS(ConductorBSDF(index, absorption, 0), std::invalid_argument);
+    CHECK_THROWS_AS(ConductorBSDF(index, absorption, -.01f), std::invalid_argument);
+    const ConductorBSDF smooth(index, absorption, 0);
+    Fixed fixed;
+    CHECK(smooth.delta());
+    CHECK(smooth.sample(z, z, true, fixed).weight.r == Approx(10.f / 18.f));
 }
 
 TEST_CASE("ConductorBSDF visible-normal samples agree with evaluation", "[bsdf]") {
@@ -338,4 +342,46 @@ TEST_CASE("Conductor supports separable and correlated Smith masking with the sa
                   Approx(separable.evaluate(wo, sample.wi, z).r * sample.wi.z / sample.pdf));
         }
     }
+}
+
+TEST_CASE("Thin dielectric sums repeated reflections without bending transmission", "[bsdf]") {
+    ThinDielectricBSDF sheet(1.5f);
+    Fixed rng;
+    rng.value = .07f;
+    CHECK_FALSE(sheet.sample(z, z, true, rng).transmission);
+    rng.value = .08f;
+    const auto transmitted = sheet.sample(z, z, true, rng);
+    CHECK(transmitted.transmission);
+    CHECK(transmitted.wi.z == Approx(-1));
+    CHECK(transmitted.weight.r == Approx(1));
+}
+
+TEST_CASE("Plastic layer uses the same mixture density for sampling and MIS", "[bsdf]") {
+    const PlasticBSDF plastic(RGB::gray(.5f), {}, 1.5f, .1f, {.5f, 1.f}, .4f, .6f, true);
+    IndependentSampler rng(23, 1, 0);
+    for (int i = 0; i < 128; ++i) {
+        const auto sample = plastic.sample(z, z, true, rng);
+        if (sample.pdf > 0) {
+            CHECK(sample.pdf == Approx(plastic.pdf(z, sample.wi, z)));
+            CHECK(sample.weight.r ==
+                  Approx(plastic.evaluate(z, sample.wi, z).r * sample.wi.z / sample.pdf));
+        }
+    }
+}
+
+TEST_CASE("Partial opacity multiplies transmittance for successive shadow hits", "[scene]") {
+    Temporary sceneFile, mask;
+    std::ofstream(mask.path, std::ios::binary) << "P6\n1 1\n255\n" << "@@@";
+    std::ofstream(sceneFile.path)
+        << R"({"resolution":[1,1],"camera":{"origin":[0,0,0],"target":[0,0,1],"up":[0,1,0],"fov":60},
+            "materials":{"leaf":{"type":"diffuse"}},"meshes":[
+            {"material":"leaf","opacity":{"linear":true,"file":")"
+        << mask.path.string() << R"("},"positions":[0,0,1,1,0,1,0,1,1],"indices":[0,1,2]},
+            {"material":"leaf","opacity":{"linear":true,"file":")"
+        << mask.path.string() << R"("},"positions":[0,0,2,1,0,2,0,1,2],"indices":[0,1,2]}]})";
+    Scene scene(sceneFile.path.string());
+    const Ray one{{.2f, .2f, 0}, z, 1.5f}, two{{.2f, .2f, 0}, z, 3};
+    const float pass = 1 - 64.f / 255;
+    CHECK(scene.visibility(one) == Approx(pass));
+    CHECK(scene.visibility(two) == Approx(pass * pass));
 }

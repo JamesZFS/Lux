@@ -248,6 +248,9 @@ static Mesh readMesh(const Json &j, Material m, const std::filesystem::path &roo
             loadPly(mesh, filename.string());
         else
             throw std::invalid_argument("Unknown mesh format " + filename.string());
+        if (j.value("flipV", false))
+            for (auto &uv : mesh.uv)
+                uv.y = 1 - uv.y;
         if (j.value("faceNormals", false))
             mesh.normals.clear();
         for (auto &position : mesh.positions)
@@ -337,7 +340,8 @@ Scene::Scene(const std::string &path) : backend(std::make_unique<Backend>()) {
                 throw std::invalid_argument("Invalid Smith masking mode for " + name);
             materials[name] = std::make_shared<ConductorBSDF>(
                 color(a.at("eta")), color(a.at("k")), a.at("roughness").get<float>(),
-                masking == "separable" ? SmithMasking::Separable : SmithMasking::Correlated);
+                masking == "separable" ? SmithMasking::Separable : SmithMasking::Correlated,
+                color(a.value("reflectance", Json(1))));
             continue;
         }
         float eta = a.value("eta", 1.5f);
@@ -348,6 +352,13 @@ Scene::Scene(const std::string &path) : backend(std::make_unique<Backend>()) {
             materials[name] = std::make_shared<MirrorBSDF>(r);
         else if (type == "dielectric")
             materials[name] = std::make_shared<DielectricBSDF>(r, eta);
+        else if (type == "thinDielectric")
+            materials[name] = std::make_shared<ThinDielectricBSDF>(eta);
+        else if (type == "plastic")
+            materials[name] = std::make_shared<PlasticBSDF>(
+                r, texture(a, "texture"), eta, a.at("roughness").get<float>(),
+                a.at("transmission").get<std::vector<float>>(), a.at("diffuseScale").get<float>(),
+                a.at("internalReflectance").get<float>(), a.value("nonlinear", false));
         else if (type == "diffuse")
             materials[name] = std::make_shared<DiffuseBSDF>(r, texture(a, "texture"));
         else if (type == "coateddiffuse")
@@ -386,14 +397,27 @@ Scene::Scene(const std::string &path) : backend(std::make_unique<Backend>()) {
         meshes.push_back(readMesh(a, materials.at(a.at("material").get<std::string>()), root));
         auto &mesh = meshes.back();
         mesh.alpha = texture(a, "alpha");
-        if ((a.contains("instances") || mesh.alpha.image) && mesh.emission.maxChannel() > 0)
+        mesh.opacity = texture(a, "opacity");
+        hasOpacity |= bool(mesh.opacity.image);
+        mesh.absorption = color(a.value("absorption", Json(0)));
+        if ((a.contains("instances") || mesh.alpha.image || mesh.opacity.image) &&
+            mesh.emission.maxChannel() > 0)
             throw std::invalid_argument("Emissive instances and masked emitters unsupported");
-        if (mesh.emission.maxChannel() > 0)
+        if (mesh.emission.maxChannel() > 0) {
+            const size_t firstLight = lights.size();
             for (auto [i, k, l] : mesh.triangles) {
                 Point p = mesh.positions[i];
                 auto e1 = mesh.positions[k] - p, e2 = mesh.positions[l] - p, n = cross(e1, e2);
-                lights.push_back({Light::Area, mesh.emission, p, e1, e2, unit(n), length(n) * .5f});
+                float area = length(n) * .5f;
+                if (area <= 0)
+                    continue;
+                lights.push_back({Light::Area, mesh.emission, p, e1, e2, unit(n), area});
+                mesh.emitterArea += area;
             }
+            // Give each mesh emitter one entry's worth of probability, independent of tessellation.
+            for (size_t i = firstLight; i < lights.size(); ++i)
+                lights[i].selectionWeight = lights[i].area / mesh.emitterArea;
+        }
         backend->add(mesh, meshes.size() - 1,
                      a.contains("instances") ? &a.at("instances") : nullptr);
     }
@@ -421,6 +445,11 @@ Scene::Scene(const std::string &path) : backend(std::make_unique<Backend>()) {
         backend->add(geometry, meshes.size());
         meshes.push_back(std::move(geometry));
     }
+    double total = 0;
+    for (const auto &light : lights) {
+        total += light.selectionWeight;
+        lightCDF.push_back(total);
+    }
     rtcCommitScene(backend->scene);
     RTCBounds extent;
     rtcGetSceneBounds(backend->scene, &extent);
@@ -445,6 +474,25 @@ bool Scene::occluded(Ray r) const {
     auto ray = convert(r);
     rtcOccluded1(backend->scene, &ray);
     return ray.tfar < 0;
+}
+
+float Scene::visibility(Ray ray) const {
+    if (!hasOpacity)
+        return occluded(ray) ? 0.f : 1.f;
+    float transmittance = 1;
+    Hit hit;
+    while (intersect(ray, hit)) {
+        transmittance *= 1 - hit.opacity();
+        if (transmittance == 0)
+            return 0;
+        // Move forward along the same segment and keep its endpoint fixed.
+        const float distance = hit.distance + 1e-5f / length(ray.direction);
+        if (distance >= ray.limit)
+            break;
+        ray.origin = ray.at(distance);
+        ray.limit -= distance;
+    }
+    return transmittance;
 }
 
 bool Scene::intersect(Ray r, Hit &out) const {

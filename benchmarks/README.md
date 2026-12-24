@@ -23,20 +23,51 @@ S5 is both the first measured stage and the predecessor of S6. The native Releas
 
 The small scenes cost an additional 13 ms and 19 ms respectively in these runs. The first Cornell run was slower in both stages. The three-run sample and subsecond timings limit attribution to a particular change. S6 establishes the first baseline for the production scenes. San Miguel has the largest absolute footprint and the smallest time advantage over PBRT.
 
+## Lux interiors benchmark
+
+Release CPU builds at 8 SPP with eight requested rendering threads. Each cell reports the median of three fresh processes. Mitsuba used `scalar_rgb`. This is a fixed-sample workload across the three supplied scene formats. See [raw samples and executable fingerprints](Lux-interiors.json).
+
+| Scene | Film | Lux s | PBRT s | Mitsuba s | Lux MiB | PBRT MiB | Mitsuba MiB |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Cornell Box | 1024 × 1024 | 0.587 | 2.405 | 1.330 | 52.39 | 82.44 | 72.17 |
+| Cornell Box Glass | 1024 × 1024 | 0.673 | 2.062 | 1.408 | 52.52 | 83.05 | 69.31 |
+| Veach MIS | 1280 × 720 | 0.442 | 1.740 | 0.787 | 48.23 | 77.28 | 72.39 |
+| Material Test Ball | 1280 × 720 | 0.811 | 1.889 | 1.239 | 113.16 | 141.69 | 117.52 |
+| Contemporary Bathroom | 1024 × 1024 | 2.263 | 5.646 | 3.557 | 234.06 | 479.78 | 247.39 |
+| Country Kitchen | 1280 × 720 | 1.397 | 5.469 | 2.862 | 251.92 | 561.70 | 303.84 |
+| Japanese Classroom | 1280 × 720 | 1.602 | 5.225 | 3.667 | 89.95 | 234.45 | 237.22 |
+| Modern Hall | 1024 × 1024 | 1.249 | 5.293 | 3.299 | 77.14 | 192.83 | 97.25 |
+
+### Lux change from recorded baselines
+
+Percentages compare Lux process wall time and peak RSS. The original Bath workload came from the PBRT-exported scene. Its current Lux version uses the Mitsuba geometry and materials, so its deltas include the workload change. Veach uses separable Smith masking in the current Lux scene. San Miguel remains in the historical record.
+
+| Scene | Wall vs. S6 | RSS vs. S6 | Wall vs. S5 | RSS vs. S5 |
+| --- | ---: | ---: | ---: | ---: |
+| Cornell Box | -1.92% | +2.79% | +0.20% | +0.78% |
+| Veach MIS | +2.29% | +0.00% | +6.96% | +0.49% |
+| Contemporary Bathroom | +25.39% | +24.87% | — | — |
+| Country Kitchen | +0.49% | +0.05% | — | — |
+
+The current platform reports `macOS-27.3.1-arm64-arm-64bit-Mach-O`, compared with `macOS-27.2-arm64-arm-64bit-Mach-O` for S6. The operating system changed, so the percentages describe the recorded runs and do not isolate renderer code changes. The PBRT executable matches the recorded baseline fingerprint. Raw samples include the Lux binary, PBRT binary and Mitsuba launcher fingerprints, and hashes of each scene input. The first Hall, Classroom, Material Test Ball, Cornell Box Glass and Mitsuba results establish new baselines.
+
+Mitsuba and Lux use RGB transport, while PBRT uses spectral transport. The supplied scene versions can differ in scattering models, path limits, geometry or film encoding. Use these measurements to compare process cost at the same sample budget. An equal-error comparison would require a separate experiment.
+
 ## Method and limitations
 
-- CPU path tracing at 8 SPP with eight requested rendering threads. Each pair runs serially, alternating which executable runs first. No explicit warm-up or cache flush. Background system activity can affect timings.
-- [Measurement code](../validation/process_metrics.py) times process launch through exit, including scene parsing, geometry and acceleration structure builds, transport, EXR output and shutdown. Offline scene conversion, Python analysis and display are excluded. Peak RSS comes from each child's wait4 result in bytes on macOS and KiB on Linux, converted to MiB. This includes shared resident pages and differs from a heap allocation count.
+- CPU path tracing at 8 SPP with eight requested rendering threads. Each run is serial. The current benchmark rotates renderer order across the three repeats. No explicit warm-up or cache flush. Background system activity can affect timings.
+- [Measurement code](../tools/benchmark.py) times process launch through exit, including scene parsing, geometry and acceleration structure builds, transport, EXR output and shutdown. Offline scene conversion, Python analysis and display are excluded. Peak RSS comes from each child's wait4 result in bytes on macOS and KiB on Linux, converted to MiB. This includes shared resident pages and differs from a heap allocation count.
 - Native uses RGB, PCG, Embree and tile scheduling. PBRT v4 uses spectral transport and its own sampler, light selection, acceleration and output pipeline. Both use the same camera and nominal sample budget. San Miguel uses the full film, box filtering and surface path tracing in both. The [development history](../HISTORY.md) describes remaining model differences.
 - These results compare cost at fixed SPP. They do not measure time to equal image error. Keep high-SPP correctness checks separate from the benchmark.
 
 ## Repeat at each milestone
 
-Build Release and install the [scene assets](../scenes/README.md) once. Run the following on an otherwise idle machine, replacing the stage names with the new and previous milestone.
+Build Release and install the [scene assets](../scenes/README.md). Run from the project root on an otherwise idle machine.
 
 ```sh
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
 cmake --build build --parallel 8
-.venv/bin/python validation/benchmark.py V1 --previous S6 --production
+python3 tools/benchmark.py V1
 ```
 
-The [runner](../validation/benchmark.py) refuses to overwrite a saved stage. Use a fresh label for a repeat. Preserve the JSON and append medians, percentage changes from the preceding stage and S5, and any build, host or settings changes here. Keep the two original scenes when adding new workloads. Omit `--production` for a quick two-scene check.
+The [runner](../tools/benchmark.py) defaults to eight threads, 8 SPP and three repeats. Use `--scene cbox --scene veach-mis` for the two common historical workloads or `--spp 64` for a separate full-budget record. Choose a fresh label because the runner preserves existing JSON records. Output images go to a temporary directory, and per-process logs go to `results/benchmark/<label>/`.

@@ -884,9 +884,10 @@
         <ref id="Boxes1BSDF" />
     </shape>
     <emitter type="envmap">
-        <string name="filename" value="textures/spaichingen_hill_2k.exr" />
-        <transform name="to_world">
-            <rotate y="1" angle="-5" />
-        </transform>
+        <string name="filename" value="textures/Skydome-mitsuba.exr" />
+    </emitter>
+    <emitter type="directional">
+        <vector name="direction" x="0.865804" y="-0.416766" z="0.276929" />
+        <rgb name="irradiance" value="10, 10, 10" />
     </emitter>
 </scene>

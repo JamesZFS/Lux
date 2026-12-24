@@ -60,3 +60,22 @@ Compared three independent 256-SPP runs per renderer with matched depth and meas
 | Alpha 0.10 plate | +0.0377% | −0.0550% | 0.0126 percentage points |
 
 The full-frame mean is sensitive to the edges of the high-radiance spheres. The residual on the alpha 0.10 plate is measurable in these runs even with the matched pointwise BSDF. The remaining image differences do not establish an estimator bias on their own. The saved 64-SPP pair is separate from the seed averages. PBRT still uses its original correlated model.
+
+## Hall and Bathroom reference alignment
+
+The previous Lux fixtures were converted from the independent PBRT exports. The new fixtures use Mitsuba's OBJ meshes, transforms, emitter declarations, textures and material parameters. The original XML remains the reference. The sync tool follows the material IDs actually used by each shape. Bathroom's floor and foam reference the inner BSDFs of unnamed bump wrappers, so applying those wrappers in Lux made the comparison worse.
+
+Lux now evaluates smooth and rough plastic with dielectric coating transmission and the nonlinear substrate correction. The directional coat tables come from pointwise BSDF queries, with no image fitting. The matched conductors use separable GGX with the reference specular tint. Bathroom uses thin dielectric bulb glass and probabilistic rug opacity, with fractional transmission on direct shadow rays. Hall applies Beer–Lambert absorption between its glass boundaries. The absorption path state supports one active non-scattering interior. Lux's disk emitters are tessellated, and emitter selection is independent of tessellation density.
+
+Pointwise Bathroom checks used the exact same camera rays and compared cosine-weighted BSDF values. The floor and foam group means agreed to the displayed five decimal places after fixing the referenced IDs. Multiplying the rug BSDF by its local opacity recovered the corresponding Mitsuba response within 0.00001 in the sampled group mean.
+
+Three independent 128-SPP runs per renderer used seeds 11, 23 and 43 at 1024 × 1024. The baseline uses the previous saved 64-SPP Lux image against the new Mitsuba mean. The standard error estimates variation across the independent full-frame means.
+
+| Scene | Previous signed luminance difference | Matched difference | Standard error | Matched signed linear RGB mean |
+| --- | ---: | ---: | ---: | --- |
+| Hall | +11.818% | −0.049% | 0.009 percentage points | −0.000282, −0.000266, −0.000136 |
+| Bathroom | +1.393% | +0.039% | 0.011 percentage points | +0.000991, +0.001000, +0.001074 |
+
+The remaining whole-frame differences exceed the estimated standard errors in this sample. The largest relative discrepancy across 16 equal tiles was 0.17% for Hall and 1.30% for Bathroom. The Bathroom tile was in the dark upper-right area. These are small global residuals with some spatial structure. The comparison does not certify local equivalence or estimator unbiasedness.
+
+The fresh 64-SPP Lux EXRs are in the scene folders. Comparisons and per-seed image means are in `results/interior_alignment/`. All 36 Release tests pass.
