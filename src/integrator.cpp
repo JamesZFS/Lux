@@ -126,6 +126,7 @@ struct PathState {
                           std::exp(-absorption.b * distance)};
     }
 
+    // Intersect the ray with the scene, attenuating throughput by absorption along the way.
     bool intersect(const Scene &scene, Hit &hit, Sampler &rng) {
         while (scene.intersect(ray, hit)) {
             attenuate(hit.distance);
@@ -136,6 +137,8 @@ struct PathState {
         return false;
     }
 
+    // At a surface intersection, sample the BSDF and update the ray, throughput, and absorption. Return false if the path
+    //  terminates due to zero throughput or Russian roulette.
     bool advance(const Hit &hit, Vec3 normal, Sampler &rng, bool roulette) {
         const Vec3 wo = -ray.direction;
         const float cosine = dot(hit.geometricNormal, wo);
@@ -176,7 +179,7 @@ RGB DepthIntegrator::radiance(const Scene &scene, Ray ray, Sampler &) const {
     return scene.intersect(ray, hit) ? RGB::gray(hit.distance) : RGB{};
 }
 
-#if 0
+#if 1
 RGB DirectIntegrator::radiance(const Scene &scene, Ray ray, Sampler &rng) const {
     Hit hit;
     if (!scene.intersect(ray, hit))
@@ -188,7 +191,7 @@ RGB DirectIntegrator::radiance(const Scene &scene, Ray ray, Sampler &rng) const 
         radianceEstimate += directRadiance(scene, hit, wo, facingNormal(hit, wo), rng, false);
     return radianceEstimate;
 }
-#else
+#else  // My implementation
 RGB DirectIntegrator::radiance(const Scene &scene, Ray ray, Sampler &rng) const {
     PathState path{ray};
     Hit hit;
@@ -211,6 +214,7 @@ RGB DirectIntegrator::radiance(const Scene &scene, Ray ray, Sampler &rng) const 
 }
 #endif
 
+#if 1
 RGB SimplePathIntegrator::radiance(const Scene &scene, Ray ray, Sampler &rng) const {
     PathState path{ray};
     RGB radianceEstimate{};
@@ -230,6 +234,35 @@ RGB SimplePathIntegrator::radiance(const Scene &scene, Ray ray, Sampler &rng) co
     }
     return radianceEstimate;
 }
+#else  // My implementation
+RGB SimplePathIntegrator::radiance(const Scene &scene, Ray ray, Sampler &rng) const {
+    PathState path(ray);
+    Hit hit; 
+    RGB L;
+    for (int depth = 0; depth < settings.depth; ++depth) {
+        if (!path.intersect(scene, hit, rng)) {
+            return L += path.throughput * scene.sky(path.ray.direction);
+        }
+        Vec3 wo = -path.ray.direction;
+        L += path.throughput * emitted(hit, wo);
+        // Sample BSDF
+        bool entering = dot(wo, hit.geometricNormal) > 0;
+        ScatterRecord sample = hit.mesh->material->sample(wo, facingNormal(hit, wo), entering, rng, hit.uv);
+        path.ray.origin = offsetRayOrigin(hit, sample.wi);
+        path.ray.direction = sample.wi;
+        path.throughput *= sample.weight;
+        if (sample.transmission && hit.mesh->absorption.maxChannel() > 0)
+            path.absorption = entering ? hit.mesh->absorption : RGB{};
+        // Russian Roulette
+        if (depth >= settings.rrDepth) {
+            float surviveProba = std::clamp(path.throughput.maxChannel(), 0.05f, 0.95f);
+            if (rng.next() > surviveProba) break;
+            path.throughput /= surviveProba;
+        }
+    }
+    return L;
+}
+#endif
 
 RGB PathIntegrator::radiance(const Scene &scene, Ray ray, Sampler &rng) const {
     PathState path{ray};

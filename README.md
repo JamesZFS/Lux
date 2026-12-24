@@ -96,6 +96,6 @@ The [scene inventory](scenes/README.md) lists the paired Lux, Mitsuba 3 and PBRT
 .venv/bin/python scripts/validate.py -s cbox bathroom --spp 64 --seed 123 --silence
 ```
 
-The script rebuilds Lux, renders both engines, and writes an offline HTML report with the EXRs, render log, and linear RGB metrics under `results/validation/`. Omit `--seed` to generate and record a seed, and omit `--silence` to open the report automatically. The script needs NumPy and OpenEXR in its Python environment. It locates the Mitsuba bindings through the current interpreter or the `mitsuba` CLI launcher. You can also specify `--mitsuba-python`.
+The script rebuilds Lux, renders the requested scenes, and compares each render with the existing `scenes/<name>/reference.exr` without launching a reference renderer. It writes an offline HTML report with the Lux EXRs, links to the reference EXRs, a render log, and linear RGB metrics under `results/validation/`. Omit `--seed` to generate and record a seed, and omit `--silence` to open the report automatically. The script needs NumPy and OpenEXR in its Python environment.
 
 The report preserves the float image data. It requests extended-range output on browsers with WebGPU HDR support and uses an SDR canvas when WebGPU is unavailable. Drag the divider to compare images, press **E** for signed differences, and use **=** or **−** to adjust global exposure.

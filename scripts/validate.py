@@ -1,16 +1,18 @@
-"""Render Lux and Mitsuba scene pairs and generate a local HDR comparison report."""
+"""Render Lux scenes and compare them with references in a local HDR report."""
 
 import argparse
 import base64
 import json
+import os
 import secrets
 import shlex
 import shutil
 import subprocess
-import sys
 import webbrowser
 from datetime import datetime
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "build"
@@ -47,7 +49,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid #92c3ff; }
 #handle::before, #handle::after { position: absolute; top: 50%; transform: translateY(-50%);
   pointer-events: none; padding: 3px 6px; background: #111a26ed; border-radius: 3px; white-space: nowrap; }
 #handle::before { content: "Lux"; right: calc(100% + 6px); }
-#handle::after { content: "Mitsuba"; left: calc(100% + 6px); }
+#handle::after { content: "Reference"; left: calc(100% + 6px); }
 </style>
 </head>
 <body>
@@ -69,8 +71,16 @@ button:focus-visible, a:focus-visible { outline: 2px solid #92c3ff; }
 <footer id="info">
   <span id="metrics"></span>
   <span id="status" role="status"></span>
-  <span><a id="lux">Lux EXR</a> · <a id="mitsuba">Mitsuba EXR</a></span>
+  <span><a id="lux">Lux EXR</a> · <a id="reference">Reference EXR</a></span>
 </footer>
+<script type="importmap">
+{
+    "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.183.2/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.183.2/examples/jsm/"
+    }
+}
+</script>
 <script type="application/json" id="metadata">__VALIDATION_METADATA__</script>
 <script>
 "use strict";
@@ -80,6 +90,7 @@ const viewport = $("viewport");
 let canvas = $("canvas"), index = -1, exposure = 0, difference = false, split = .5;
 let zoom = 1, panX = 0, panY = 0, drag = null, frame = 0, viewer = null;
 const pending = new Map();
+let exrLoader;
 
 const shader = `
 struct State {
@@ -92,7 +103,7 @@ struct State {
 }
 @group(0) @binding(0) var<uniform> state: State;
 @group(0) @binding(1) var<storage, read> lux: array<f32>;
-@group(0) @binding(2) var<storage, read> mitsuba: array<f32>;
+@group(0) @binding(2) var<storage, read> reference: array<f32>;
 @vertex fn vertex(@builtin(vertex_index) i: u32) -> @builtin(position) vec4f {
     let v = array(vec2f(-1, -1), vec2f(3, -1), vec2f(-1, 3));
     return vec4f(v[i], 0, 1);
@@ -104,7 +115,7 @@ struct State {
     }
     let i = (u32(uv.y) * state.size.x + u32(uv.x)) * 3u;
     let a = vec3f(lux[i], lux[i+1u], lux[i+2u]);
-    let b = vec3f(mitsuba[i], mitsuba[i+1u], mitsuba[i+2u]);
+    let b = vec3f(reference[i], reference[i+1u], reference[i+2u]);
     var rgb = select(b, a, p.x < state.divider);
     if (state.difference == 1u) {
         let d = dot(a - b, vec3f(.2126, .7152, .0722));
@@ -181,7 +192,7 @@ function gpuViewer(images, {device, pipeline}) {
     };
 }
 
-function sdrViewer([lux, mitsuba], {width, height}) {
+function sdrViewer([lux, reference], {width, height}) {
     const context = canvas.getContext("2d", {alpha: false});
     const layers = [0, 1].map(() => {
         const layer = document.createElement("canvas");
@@ -199,8 +210,8 @@ function sdrViewer([lux, mitsuba], {width, height}) {
         }
         for (let i = 0, j = 0; i < image.length; i += 3, j += 4) {
             if (difference) {
-                const d = .2126 * (lux[i] - mitsuba[i]) + .7152 * (lux[i+1] - mitsuba[i+1])
-                    + .0722 * (lux[i+2] - mitsuba[i+2]);
+                const d = .2126 * (lux[i] - reference[i]) + .7152 * (lux[i+1] - reference[i+1])
+                    + .0722 * (lux[i+2] - reference[i+2]);
                 pixels.data[j] = encode(-d);
                 pixels.data[j+1] = encode(d);
             } else {
@@ -216,7 +227,7 @@ function sdrViewer([lux, mitsuba], {width, height}) {
         draw({x, y, scale, divider}) {
             if (lastExposure !== exposure || lastDifference !== difference) {
                 write(layers[0], lux);
-                if (!difference) write(layers[1], mitsuba);
+                if (!difference) write(layers[1], reference);
                 lastExposure = exposure;
                 lastDifference = difference;
             }
@@ -260,7 +271,7 @@ function paint() {
     });
 }
 
-window.validationPixels = (sceneIndex, lux, mitsuba) => pending.get(sceneIndex)?.resolve([lux, mitsuba]);
+window.validationPixels = (sceneIndex, lux, reference) => pending.get(sceneIndex)?.resolve([lux, reference]);
 
 function loadPixels(sceneIndex) {
     if (pending.has(sceneIndex)) return pending.get(sceneIndex).promise;
@@ -287,6 +298,45 @@ function readPixels(payload, {width, height}) {
     return new Float32Array(bytes.buffer);
 }
 
+function imageUrls(scene, sceneIndex) {
+    return scene.pixels
+        ? [scene.lux_exr, scene.reference_exr]
+        : [`exr/${sceneIndex}/lux.exr`, `exr/${sceneIndex}/reference.exr`];
+}
+
+async function loadExrs(scene, urls) {
+    if (location.protocol === "file:")
+        throw new Error("Open this report with validate.py --serve-report <report directory>");
+
+    exrLoader ??= Promise.all([import("three"), import("three/addons/loaders/EXRLoader.js")])
+        .then(([{FloatType}, {EXRLoader}]) => new EXRLoader().setDataType(FloatType))
+        .catch(error => {
+            exrLoader = undefined;
+            throw new Error("Could not load EXRLoader. Check your internet connection.", {cause: error});
+        });
+    const loader = await exrLoader;
+    return Promise.all(urls.map(async url => {
+        const response = await fetch(url);
+        if (!response.ok) throw new Error(`Could not load ${url} (HTTP ${response.status})`);
+        const {data, width, height} = loader.parse(await response.arrayBuffer());
+        if (width !== scene.width || height !== scene.height || data.length !== width * height * 4)
+            throw new Error(`Unexpected EXR dimensions or channels in ${url}`);
+
+        // EXRLoader returns bottom-up RGBA. The comparison canvas uses top-down RGB.
+        const rgb = new Float32Array(width * height * 3);
+        for (let y = 0; y < height; y++) {
+            let from = (height - 1 - y) * width * 4;
+            let to = y * width * 3;
+            for (let x = 0; x < width; x++, from += 4, to += 3) {
+                rgb[to] = data[from];
+                rgb[to + 1] = data[from + 1];
+                rgb[to + 2] = data[from + 2];
+            }
+        }
+        return rgb;
+    }));
+}
+
 function refresh() {
     $("divider").hidden = difference;
     $("divider").style.left = `${100*split}%`;
@@ -306,7 +356,7 @@ async function show(next) {
     index = next;
     const scene = scenes[index];
     const display = document.createElement("canvas");
-    display.setAttribute("aria-label", `Lux and Mitsuba comparison for ${scene.name}`);
+    display.setAttribute("aria-label", `Lux and Reference comparison for ${scene.name}`);
     canvas.replaceWith(display);
     canvas = display;
     viewer?.dispose();
@@ -317,15 +367,16 @@ async function show(next) {
     $("next").disabled = index === scenes.length-1;
     $("metrics").textContent = `Mean signed Δ ${scene.mean_difference.toExponential(3)} · RGB (${
         scene.mean_rgb.map(value => value.toExponential(3)).join(", ")}) · ${spp} SPP · Seed ${seed}`;
-    $("lux").href = scene.lux_exr;
-    $("mitsuba").href = scene.mitsuba_exr;
+    const urls = imageUrls(scene, next);
+    [$("lux").href, $("reference").href] = urls;
     $("status").textContent = "Loading linear RGB…";
     refresh();
     try {
-        const data = await loadPixels(next);
+        const images = scene.pixels
+            ? (await loadPixels(next)).map(payload => readPixels(payload, scene))
+            : await loadExrs(scene, urls);
         const renderer = await gpu;
         if (canvas !== display) return;
-        const images = data.map(payload => readPixels(payload, scene));
         if (renderer) {
             try {
                 viewer = gpuViewer(images, renderer);
@@ -425,22 +476,6 @@ show(0);
 </html>
 """
 
-MITSUBA_RENDER = """
-from pathlib import Path
-import sys
-
-import mitsuba as mi
-
-mi.set_variant("scalar_rgb")
-source, destination, spp, seed = sys.argv[1:]
-scene = mi.load_file(source)
-image = mi.render(scene, spp=int(spp), seed=int(seed))
-bitmap = mi.Bitmap(image).convert(
-    mi.Bitmap.PixelFormat.RGB, mi.Struct.Type.Float32, srgb_gamma=False
-)
-bitmap.write(str(Path(destination)))
-"""
-
 
 def parse_args():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -451,12 +486,29 @@ def parse_args():
     parser.add_argument("--spp", type=int, default=64)
     parser.add_argument("-o", "--output", type=Path, help="Report directory.")
     parser.add_argument(
-        "--silence", action="store_true", help="Skip opening the browser."
+        "-i",
+        "--integrator",
+        help='Lux\' integrator to use. By default "path".',
+        default="path",
     )
     parser.add_argument(
-        "--mitsuba-python", type=Path, help="Python with Mitsuba 3 installed."
+        "--silence", action="store_true", help="Skip opening the browser."
+    )
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument(
+        "--no-pixels-js",
+        action="store_true",
+        help="Load original EXRs with EXRLoader and serve the report on localhost.",
+    )
+    mode.add_argument(
+        "--serve-report",
+        type=Path,
+        metavar="DIR",
+        help="Reopen an existing EXRLoader report without rendering.",
     )
     args = parser.parse_args()
+    if args.serve_report is not None:
+        return args
     if args.spp < 1:
         parser.error("--spp must be positive")
     if args.seed is not None and not 0 <= args.seed <= MAX_SEED:
@@ -468,36 +520,13 @@ def parse_args():
             or Path(name).name != name
             or not all(
                 (SCENES / name / scene).is_file()
-                for scene in ("scene.lux", "scene.xml")
+                for scene in ("scene.lux", "reference.exr")
             )
         ):
             parser.error(
-                f"Scene {name!r} must contain scene.lux and scene.xml under scenes/"
+                f"Scene {name!r} must contain scene.lux and reference.exr under scenes/"
             )
     return args
-
-
-def mitsuba_python(override):
-    candidates = [[str(override.resolve())]] if override else [[sys.executable]]
-    launcher = shutil.which("mitsuba")
-    if launcher and not override:
-        with Path(launcher).open("rb") as stream:
-            first = stream.readline(4096)
-        if first.startswith(b"#!"):
-            candidates.append(shlex.split(first[2:].decode().strip()))
-    for cmd in candidates:
-        try:
-            result = subprocess.run(
-                [*cmd, "-c", 'import mitsuba as mi; mi.set_variant("scalar_rgb")'],
-                stdout=subprocess.DEVNULL,
-                stderr=subprocess.DEVNULL,
-                check=False,
-            )
-        except OSError:
-            continue
-        if result.returncode == 0:
-            return cmd
-    raise RuntimeError("Mitsuba scalar_rgb bindings unavailable. Set --mitsuba-python.")
 
 
 def run(command, log, cwd=ROOT):
@@ -533,37 +562,87 @@ def read_exr(path):
     return np.ascontiguousarray(pixels, dtype="<f4")
 
 
-def write_pair(folder, name, index):
+def write_pair(folder, name, index, reference_path, report_root, *, write_pixels):
     import numpy as np
 
     lux = read_exr(folder / "lux.exr")
-    mitsuba = read_exr(folder / "mitsuba.exr")
-    if lux.shape != mitsuba.shape:
+    reference = read_exr(reference_path)
+    if lux.shape != reference.shape:
         raise ValueError(
-            f"{name} has different film dimensions: {lux.shape} and {mitsuba.shape}"
+            f"{name} has different film dimensions: {lux.shape} and {reference.shape}"
         )
-    mean_rgb = lux.mean(axis=(0, 1), dtype=np.float64) - mitsuba.mean(
+    mean_rgb = lux.mean(axis=(0, 1), dtype=np.float64) - reference.mean(
         axis=(0, 1), dtype=np.float64
     )
     height, width, _ = lux.shape
-    # Classic scripts allow a report opened from disk to load data without fetch/CORS.
-    with (folder / "pixels.js").open("wb") as stream:
-        stream.write(f'window.validationPixels({index}, "'.encode())
-        stream.write(base64.b64encode(memoryview(lux).cast("B")))
-        stream.write(b'","')
-        stream.write(base64.b64encode(memoryview(mitsuba).cast("B")))
-        stream.write(b'");\n')
+    if write_pixels:
+        # Classic scripts allow a report opened from disk to load data without fetch/CORS.
+        with (folder / "pixels.js").open("wb") as stream:
+            stream.write(f'window.validationPixels({index}, "'.encode())
+            stream.write(base64.b64encode(memoryview(lux).cast("B")))
+            stream.write(b'","')
+            stream.write(base64.b64encode(memoryview(reference).cast("B")))
+            stream.write(b'");\n')
     return {
         "name": name,
         "width": width,
         "height": height,
         "lux_exr": f"{name}/lux.exr",
-        "mitsuba_exr": f"{name}/mitsuba.exr",
-        "pixels": f"{name}/pixels.js",
+        "reference_exr": Path(os.path.relpath(reference_path, report_root)).as_posix(),
+        "pixels": f"{name}/pixels.js" if write_pixels else None,
         "mean_rgb": mean_rgb.tolist(),
         "mean_difference": float(mean_rgb.mean()),
         "mean_luminance_difference": float(mean_rgb @ [0.2126, 0.7152, 0.0722]),
     }
+
+
+def serve_report(output, *, open_browser):
+    try:
+        records = json.loads((output / "metrics.json").read_text(encoding="utf-8"))[
+            "scenes"
+        ]
+    except (KeyError, TypeError) as error:
+        raise ValueError(f"Invalid report metadata in {output}") from error
+    if not records or any(scene.get("pixels") for scene in records):
+        raise ValueError("--serve-report requires a report created with --no-pixels-js")
+
+    # The references can live outside the report directory. Serve only the named files.
+    files = {"/": (output / "index.html", "text/html; charset=utf-8")}
+    for index, scene in enumerate(records):
+        for side in ("lux", "reference"):
+            route = f"/exr/{index}/{side}.exr"
+            files[route] = (output / scene[f"{side}_exr"], "application/octet-stream")
+
+    class ReportHandler(BaseHTTPRequestHandler):
+        def do_GET(self):
+            entry = files.get(urlsplit(self.path).path)
+            if entry is None:
+                self.send_error(404)
+                return
+            path, content_type = entry
+            try:
+                stream = path.open("rb")
+            except OSError:
+                self.send_error(404)
+                return
+            with stream:
+                self.send_response(200)
+                self.send_header("Content-Type", content_type)
+                self.send_header(
+                    "Content-Length", str(os.fstat(stream.fileno()).st_size)
+                )
+                self.end_headers()
+                shutil.copyfileobj(stream, self.wfile)
+
+    with ThreadingHTTPServer(("127.0.0.1", 0), ReportHandler) as server:
+        url = f"http://127.0.0.1:{server.server_port}/"
+        print(f"Report available at {url} (Ctrl+C to stop)", flush=True)
+        if open_browser:
+            webbrowser.open(url)
+        try:
+            server.serve_forever()
+        except KeyboardInterrupt:
+            pass
 
 
 def validate(args):
@@ -575,7 +654,6 @@ def validate(args):
             "Install the report dependencies with pip install numpy OpenEXR."
         ) from error
 
-    interpreter = mitsuba_python(args.mitsuba_python)
     seed = args.seed if args.seed is not None else secrets.randbelow(MAX_SEED + 1)
     now = datetime.now().astimezone()
     output = (
@@ -584,7 +662,7 @@ def validate(args):
     output.mkdir(parents=True, exist_ok=True)
     log = output / "log.txt"
     log.write_text(f"SPP: {args.spp}\nSeed: {seed}\nScenes: {', '.join(args.scenes)}\n")
-    steps = 2 * len(args.scenes) + 2
+    steps = len(args.scenes) + 2
 
     def progress(done, message):
         filled = round(24 * done / steps)
@@ -609,10 +687,10 @@ def validate(args):
         ],
         log,
     )
-    lux = BUILD / "lux"
-    if not lux.is_file():
-        lux = BUILD / "Release" / "lux"
-    if not lux.is_file():
+    lux_exe = BUILD / "lux"
+    if not lux_exe.is_file():
+        lux_exe = BUILD / "Release" / "lux"
+    if not lux_exe.is_file():
         raise RuntimeError(f"Cannot find the Lux executable under {BUILD}")
 
     records = []
@@ -620,10 +698,10 @@ def validate(args):
         folder = output / name
         folder.mkdir(exist_ok=True)
         scene = SCENES / name
-        progress(1 + 2 * index, f"{name} · Lux")
+        progress(1 + index, f"{name} · Lux")
         run(
             [
-                lux,
+                lux_exe,
                 scene / "scene.lux",
                 "--spp",
                 args.spp,
@@ -631,25 +709,23 @@ def validate(args):
                 seed,
                 "-o",
                 folder / "lux.exr",
+                "--integrator",
+                args.integrator,
             ],
             log,
             scene,
         )
-        progress(2 + 2 * index, f"{name} · Mitsuba")
-        run(
-            [
-                *interpreter,
-                "-c",
-                MITSUBA_RENDER,
-                scene / "scene.xml",
-                folder / "mitsuba.exr",
-                args.spp,
-                seed,
-            ],
-            log,
-            scene,
+        reference = scene / "reference.exr"
+        records.append(
+            write_pair(
+                folder,
+                name,
+                index,
+                reference,
+                output,
+                write_pixels=not args.no_pixels_js,
+            )
         )
-        records.append(write_pair(folder, name, index))
 
     progress(steps - 1, "Writing HTML report")
     metadata = {
@@ -669,14 +745,19 @@ def validate(args):
         json.dumps(metadata, indent=2) + "\n", encoding="utf-8"
     )
     progress(steps, str(report))
-    if not args.silence:
+    if args.no_pixels_js:
+        serve_report(output, open_browser=not args.silence)
+    elif not args.silence:
         webbrowser.open(report.as_uri())
 
 
 def main():
     args = parse_args()
     try:
-        validate(args)
+        if args.serve_report is not None:
+            serve_report(args.serve_report.resolve(), open_browser=not args.silence)
+        else:
+            validate(args)
     except (OSError, ValueError, RuntimeError) as error:
         raise SystemExit(f"Validation failed: {error}") from None
 

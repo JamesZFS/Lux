@@ -15,7 +15,7 @@ struct ScatterRecord {
 class BSDF {
   public:
     virtual ~BSDF() = default;
-    virtual ScatterRecord sample(Vec3 wo, Vec3 n, bool entering, Sampler &rng, Vec2 = {}) const = 0;
+    virtual ScatterRecord sample(Vec3 wo, Vec3 n, bool entering, Sampler &rng, Vec2 uv = {}) const = 0;
 
     virtual bool twoSided() const { return false; }
 
