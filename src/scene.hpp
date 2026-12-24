@@ -15,6 +15,7 @@ struct Triangle {
 
 struct Mesh {
     Material material;
+    Texture alpha;
     Point center{};
     float radius = 0;
     RGB emission{};
@@ -25,7 +26,7 @@ struct Mesh {
 };
 
 struct Light {
-    enum Kind { Area, PointSource, Environment, Sphere } kind;
+    enum Kind { Area, PointSource, Environment, Sphere, Distant } kind;
 
     RGB intensity;
     Point position{};
@@ -50,12 +51,22 @@ class Scene {
     std::vector<Mesh> meshes;
 
   public:
-    int width, height, depth;
+    int width, height, depth, spp;
     std::string output;
     bool triangleFilter;
     std::unique_ptr<Camera> camera;
     std::vector<Light> lights;
     RGB environment{};
+    std::unique_ptr<EnvironmentMap> environmentMap;
+
+    RGB sky(Vec3 direction) const {
+        return environmentMap ? environmentMap->evaluate(direction) : environment;
+    }
+
+    float skyPdf(Vec3 direction) const {
+        return environmentMap ? environmentMap->pdf(direction) : 1 / (4 * pi);
+    }
+
     Bounds bounds;
     explicit Scene(const std::string &path);
     ~Scene();

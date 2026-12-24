@@ -1,3 +1,0 @@
-numpy>=1.26
-OpenEXR>=3.3
-Pillow>=10

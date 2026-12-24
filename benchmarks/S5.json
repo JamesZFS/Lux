@@ -1,0 +1,106 @@
+{
+  "stage": "S5",
+  "host": "macOS-27.2-arm64-arm-64bit-Mach-O",
+  "threads": 8,
+  "spp": 8,
+  "hashes": {
+    "renderer": "b704dbaeb3ac55b4a47fa42f22d3ca9c72b13019d81783af65a0dbf9159c257b",
+    "pbrt": "50c332f593cb11ffafa29abfe69f4769e784504256def79ac1c6d8f62cbecf80"
+  },
+  "results": {
+    "cornell": {
+      "resolution": [
+        1024,
+        1024
+      ],
+      "depth": 65,
+      "runs": {
+        "renderer": [
+          {
+            "seconds": 0.943374041991774,
+            "peak_mib": 51.78125
+          },
+          {
+            "seconds": 0.5853690420044586,
+            "peak_mib": 52.03125
+          },
+          {
+            "seconds": 0.5859978749940637,
+            "peak_mib": 51.984375
+          }
+        ],
+        "pbrt": [
+          {
+            "seconds": 2.3842912079999223,
+            "peak_mib": 82.953125
+          },
+          {
+            "seconds": 2.3659213749924675,
+            "peak_mib": 83.625
+          },
+          {
+            "seconds": 2.380778291000752,
+            "peak_mib": 83.328125
+          }
+        ]
+      },
+      "median": {
+        "renderer": {
+          "seconds": 0.5859978749940637,
+          "peak_mib": 51.984375
+        },
+        "pbrt": {
+          "seconds": 2.380778291000752,
+          "peak_mib": 83.328125
+        }
+      }
+    },
+    "veach": {
+      "resolution": [
+        1280,
+        720
+      ],
+      "depth": 3,
+      "runs": {
+        "renderer": [
+          {
+            "seconds": 0.41311416699318215,
+            "peak_mib": 48.015625
+          },
+          {
+            "seconds": 0.4133460830053082,
+            "peak_mib": 48.0
+          },
+          {
+            "seconds": 0.4220843750081258,
+            "peak_mib": 47.78125
+          }
+        ],
+        "pbrt": [
+          {
+            "seconds": 1.7233431659988128,
+            "peak_mib": 77.328125
+          },
+          {
+            "seconds": 1.7434604589943774,
+            "peak_mib": 77.03125
+          },
+          {
+            "seconds": 1.7231788749922998,
+            "peak_mib": 77.109375
+          }
+        ]
+      },
+      "median": {
+        "renderer": {
+          "seconds": 0.4133460830053082,
+          "peak_mib": 48.0
+        },
+        "pbrt": {
+          "seconds": 1.7233431659988128,
+          "peak_mib": 77.109375
+        }
+      }
+    }
+  }
+}

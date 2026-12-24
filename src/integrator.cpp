@@ -24,8 +24,8 @@ float coneHeight(Vec3 toCenter, float radius) {
 }
 
 // One uniformly chosen light. Continuous PDFs are measured in solid angle.
-RGB direct_radiance(const Scene &scene, const Hit &hit, Vec3 wo, Vec3 normal, Sampler &rng,
-                    bool useMIS) {
+RGB directRadiance(const Scene &scene, const Hit &hit, Vec3 wo, Vec3 normal, Sampler &rng,
+                   bool useMIS) {
     size_t lightCount = scene.lights.size();
     if (!lightCount)
         return {};
@@ -36,9 +36,16 @@ RGB direct_radiance(const Scene &scene, const Hit &hit, Vec3 wo, Vec3 normal, Sa
     RGB emittedRadiance = light.intensity;
     Ray shadow;
     if (light.kind == Light::Environment) {
-        wi = sphere(u, v);
-        pdf /= 4 * pi;
+        wi = scene.environmentMap ? scene.environmentMap->sample(u, v) : sphere(u, v);
+        pdf *= scene.skyPdf(wi);
+        if (pdf <= 0)
+            return {};
+        emittedRadiance = scene.sky(wi);
         shadow = {offsetRayOrigin(hit, wi), wi};
+    } else if (light.kind == Light::Distant) {
+        wi = light.normal;
+        shadow = {offsetRayOrigin(hit, wi), wi};
+        useMIS = false;
     } else if (light.kind == Light::Sphere) {
         Vec3 toCenter = light.position - hit.position;
         if (dot(toCenter, toCenter) <= light.radius * light.radius)
@@ -77,14 +84,16 @@ RGB direct_radiance(const Scene &scene, const Hit &hit, Vec3 wo, Vec3 normal, Sa
         shadow = {origin, p - origin, 1 - 2e-6f};
     }
     float surfaceCosine = dot(normal, wi);
-    if (surfaceCosine <= 0 || dot(hit.geometricNormal, wi) * dot(hit.geometricNormal, normal) <= 0)
+    const BSDF &bsdf = *hit.mesh->material;
+    if ((surfaceCosine <= 0 && !bsdf.twoSided()) ||
+        surfaceCosine * dot(hit.geometricNormal, wi) * dot(hit.geometricNormal, normal) <= 0)
         return {};
     if (light.kind == Light::Sphere ? !scene.visibleSphere(shadow, light.geometryIndex)
                                     : scene.occluded(shadow))
         return {};
-    const BSDF &bsdf = *hit.mesh->material;
     float weight = useMIS ? powerHeuristic(pdf, bsdf.pdf(wo, wi, normal)) : 1;
-    return bsdf.evaluate(wo, wi, normal) * surfaceCosine * emittedRadiance * weight / pdf;
+    return bsdf.evaluate(wo, wi, normal, hit.uv) * std::abs(surfaceCosine) * emittedRadiance *
+           weight / pdf;
 }
 
 Vec3 facingNormal(const Hit &hit, Vec3 wo) {
@@ -108,7 +117,7 @@ struct PathState {
     bool advance(const Hit &hit, Vec3 normal, Sampler &rng, bool roulette) {
         const Vec3 wo = -ray.direction;
         const float cosine = dot(hit.geometricNormal, wo);
-        const auto sample = hit.mesh->material->sample(wo, normal, cosine > 0, rng);
+        const auto sample = hit.mesh->material->sample(wo, normal, cosine > 0, rng, hit.uv);
         if ((dot(sample.wi, hit.geometricNormal) * cosine < 0) != sample.transmission)
             return false;
 
@@ -143,17 +152,40 @@ RGB DepthIntegrator::radiance(const Scene &scene, Ray ray, Sampler &) const {
     return scene.intersect(ray, hit) ? RGB::gray(hit.distance) : RGB{};
 }
 
+#if 0
 RGB DirectIntegrator::radiance(const Scene &scene, Ray ray, Sampler &rng) const {
     Hit hit;
     if (!scene.intersect(ray, hit))
-        return scene.environment;
+        return scene.sky(ray.direction);
 
     const Vec3 wo = -ray.direction;
     RGB radianceEstimate = emitted(hit, wo);
     if (settings.depth > 0 && !hit.mesh->material->delta())
-        radianceEstimate += direct_radiance(scene, hit, wo, facingNormal(hit, wo), rng, false);
+        radianceEstimate += directRadiance(scene, hit, wo, facingNormal(hit, wo), rng, false);
     return radianceEstimate;
 }
+#else
+RGB DirectIntegrator::radiance(const Scene &scene, Ray ray, Sampler &rng) const {
+    PathState path{ray};
+    Hit hit;
+    int depth = 0;
+    while (depth++ < settings.depth) {
+        if (!scene.intersect(ray, hit)) {
+            return path.throughput * scene.sky(path.ray.direction);
+        }
+        const auto &mat = hit.mesh->material;
+        Vec3 wo = -path.ray.direction;
+        if (!mat->delta()) { // diffuse surface
+            auto const &light = scene.lights[0];
+
+            // return path.throughput * (hit.mesh->emission + directRadiance(scene, hit, wo,
+            // facingNormal(hit, wo), rng, false));
+        }
+        path.advance(hit, hit.shadingNormal, rng, false);
+    }
+    return {};
+}
+#endif
 
 RGB SimplePathIntegrator::radiance(const Scene &scene, Ray ray, Sampler &rng) const {
     PathState path{ray};
@@ -161,7 +193,7 @@ RGB SimplePathIntegrator::radiance(const Scene &scene, Ray ray, Sampler &rng) co
     for (int depth = 0;; ++depth) {
         Hit hit;
         if (!scene.intersect(path.ray, hit)) {
-            radianceEstimate += path.throughput * scene.environment;
+            radianceEstimate += path.throughput * scene.sky(path.ray.direction);
             break;
         }
         const Vec3 wo = -path.ray.direction;
@@ -181,12 +213,13 @@ RGB PathIntegrator::radiance(const Scene &scene, Ray ray, Sampler &rng) const {
     for (int depth = 0;; ++depth) {
         Hit hit;
         if (!scene.intersect(path.ray, hit)) {
-            if (scene.environment.maxChannel() > 0) {
+            if (scene.environmentMap || scene.environment.maxChannel() > 0) {
                 const float weight =
                     path.previousPdf > 0
-                        ? powerHeuristic(path.previousPdf, 1 / (4 * pi * scene.lights.size()))
+                        ? powerHeuristic(path.previousPdf,
+                                         scene.skyPdf(path.ray.direction) / scene.lights.size())
                         : 1;
-                radianceEstimate += path.throughput * scene.environment * weight;
+                radianceEstimate += path.throughput * scene.sky(path.ray.direction) * weight;
             }
             break;
         }
@@ -212,8 +245,7 @@ RGB PathIntegrator::radiance(const Scene &scene, Ray ray, Sampler &rng) const {
 
         const Vec3 normal = facingNormal(hit, wo);
         if (!hit.mesh->material->delta())
-            radianceEstimate +=
-                path.throughput * direct_radiance(scene, hit, wo, normal, rng, true);
+            radianceEstimate += path.throughput * directRadiance(scene, hit, wo, normal, rng, true);
         if (!path.advance(hit, normal, rng, depth + 1 >= settings.rrDepth))
             break;
     }

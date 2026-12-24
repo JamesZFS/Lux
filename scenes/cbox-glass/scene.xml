@@ -1,0 +1,100 @@
+<?xml version='1.0' encoding='utf-8'?>
+<scene version="3.0.0">
+    <integrator type="path">
+        <integer name="max_depth" value="66" />
+    </integrator>
+    <sensor type="perspective">
+        <float name="fov" value="25.5" />
+        <string name="fov_axis" value="smaller" />
+        <transform name="to_world">
+            <lookat origin="0, 1, 6.8" target="0, 1, 0" up="0, 1, 0" />
+        </transform>
+        <sampler type="independent">
+            <integer name="sample_count" value="64" />
+        </sampler>
+        <film type="hdrfilm">
+            <integer name="width" value="1024" />
+            <integer name="height" value="1024" />
+            <string name="file_format" value="openexr" />
+            <string name="pixel_format" value="rgb" />
+            <rfilter type="tent" />
+        </film>
+    </sensor>
+    <bsdf type="twosided" id="LeftWall">
+        <bsdf type="diffuse">
+            <rgb name="reflectance" value="0.63, 0.065, 0.05" />
+        </bsdf>
+    </bsdf>
+    <bsdf type="twosided" id="RightWall">
+        <bsdf type="diffuse">
+            <rgb name="reflectance" value="0.08, 0.1, 0.58" />
+        </bsdf>
+    </bsdf>
+    <bsdf type="twosided" id="Floor">
+        <bsdf type="diffuse">
+            <rgb name="reflectance" value="0.725, 0.71, 0.68" />
+        </bsdf>
+    </bsdf>
+    <bsdf type="twosided" id="Ceiling">
+        <bsdf type="diffuse">
+            <rgb name="reflectance" value="0.725, 0.71, 0.68" />
+        </bsdf>
+    </bsdf>
+    <bsdf type="twosided" id="BackWall">
+        <bsdf type="diffuse">
+            <rgb name="reflectance" value="0.725, 0.71, 0.68" />
+        </bsdf>
+    </bsdf>
+    <bsdf type="conductor" id="Mirror">
+        <string name="material" value="none" />
+        <rgb name="specular_reflectance" value="0.98, 0.98, 0.98" />
+    </bsdf>
+    <bsdf type="dielectric" id="Glass">
+        <float name="int_ior" value="1.5" />
+        <float name="ext_ior" value="1" />
+        <rgb name="specular_reflectance" value="1, 1, 1" />
+        <rgb name="specular_transmittance" value="1, 1, 1" />
+    </bsdf>
+    <bsdf type="twosided" id="Light">
+        <bsdf type="diffuse">
+            <rgb name="reflectance" value="0, 0, 0" />
+        </bsdf>
+    </bsdf>
+    <shape type="obj">
+        <string name="filename" value="models/mesh-00.obj" />
+        <ref id="Floor" />
+    </shape>
+    <shape type="obj">
+        <string name="filename" value="models/mesh-01.obj" />
+        <ref id="Ceiling" />
+    </shape>
+    <shape type="obj">
+        <string name="filename" value="models/mesh-02.obj" />
+        <ref id="BackWall" />
+    </shape>
+    <shape type="obj">
+        <string name="filename" value="models/mesh-03.obj" />
+        <ref id="RightWall" />
+    </shape>
+    <shape type="obj">
+        <string name="filename" value="models/mesh-04.obj" />
+        <ref id="LeftWall" />
+    </shape>
+    <shape type="obj">
+        <string name="filename" value="models/mesh-05.obj" />
+        <ref id="Light" />
+        <emitter type="area">
+            <rgb name="radiance" value="12, 12, 12" />
+        </emitter>
+    </shape>
+    <shape type="sphere">
+        <point name="center" x="-0.43" y="0.35" z="-0.3" />
+        <float name="radius" value="0.35" />
+        <ref id="Mirror" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" x="0.46" y="0.375" z="0.45" />
+        <float name="radius" value="0.375" />
+        <ref id="Glass" />
+    </shape>
+</scene>

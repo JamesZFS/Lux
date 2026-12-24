@@ -1,0 +1,3897 @@
+{
+  "camera": {
+    "flipX": true,
+    "fov": 55.0,
+    "origin": [
+      0.007240302860736847,
+      0.9124046564102173,
+      -0.22758391499519348
+    ],
+    "target": [
+      -0.7446386814117432,
+      0.9278756380081177,
+      -0.8867028951644897
+    ],
+    "up": [
+      0.011633699759840965,
+      0.9998800158500671,
+      0.010198500007390976
+    ]
+  },
+  "depth": 17,
+  "filter": "triangle",
+  "materials": {
+    "Bathtube": {
+      "reflectance": [
+        0.612066,
+        0.612066,
+        0.612066
+      ],
+      "roughness": 0.009999999776482582,
+      "type": "coateddiffuse"
+    },
+    "BlackPlastic": {
+      "reflectance": [
+        0.00631,
+        0.00631,
+        0.00631
+      ],
+      "roughness": 0.20000000298023224,
+      "type": "coateddiffuse"
+    },
+    "Blinds": {
+      "reflectance": [
+        0.893289,
+        0.893289,
+        0.893289
+      ],
+      "type": "diffuse"
+    },
+    "BlindsString": {
+      "reflectance": [
+        0.578596,
+        0.578596,
+        0.578596
+      ],
+      "type": "diffuse"
+    },
+    "BulbGlass": {
+      "eta": 1.5,
+      "type": "dielectric"
+    },
+    "Ceiling": {
+      "reflectance": [
+        0.684615,
+        0.684615,
+        0.684615
+      ],
+      "type": "diffuse"
+    },
+    "Floor": {
+      "reflectance": 1.0,
+      "roughness": 0.20000000298023224,
+      "texture": {
+        "file": "textures/floor_tiles.tga",
+        "linear": false,
+        "uvOffset": [
+          0.0,
+          0.0
+        ],
+        "uvScale": [
+          1.0,
+          1.0
+        ]
+      },
+      "type": "coateddiffuse"
+    },
+    "Foam": {
+      "reflectance": [
+        0.531049,
+        0.531049,
+        0.531049
+      ],
+      "type": "diffuse"
+    },
+    "Gold": {
+      "eta": [
+        1.648469,
+        1.150448,
+        1.379779
+      ],
+      "k": [
+        3.36846,
+        1.943489,
+        1.102012
+      ],
+      "roughness": 0.10000000149011612,
+      "type": "conductor"
+    },
+    "GreyWall": {
+      "reflectance": [
+        0.893289,
+        0.893289,
+        0.893289
+      ],
+      "type": "diffuse"
+    },
+    "LeaveStems": {
+      "reflectance": [
+        0.063815,
+        0.022013,
+        0.001202
+      ],
+      "type": "diffuse"
+    },
+    "Leaves": {
+      "reflectance": [
+        0.573159,
+        0.215764,
+        0.022013
+      ],
+      "type": "diffuse"
+    },
+    "Light": {
+      "reflectance": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "type": "diffuse"
+    },
+    "Marble": {
+      "reflectance": 1.0,
+      "texture": {
+        "file": "textures/marble.tga",
+        "linear": false,
+        "uvOffset": [
+          0.0,
+          0.0
+        ],
+        "uvScale": [
+          1.0,
+          1.0
+        ]
+      },
+      "type": "diffuse"
+    },
+    "MetalPlate": {
+      "eta": [
+        1.65746,
+        0.880369,
+        0.521229
+      ],
+      "k": [
+        9.223869,
+        6.269523,
+        4.837001
+      ],
+      "roughness": 0.05000000074505806,
+      "type": "conductor"
+    },
+    "Mirror": {
+      "eta": [
+        0.15,
+        0.14,
+        0.13
+      ],
+      "k": [
+        4.83,
+        3.12,
+        2.14
+      ],
+      "roughness": 0.0010000000474974513,
+      "type": "conductor"
+    },
+    "Painting1": {
+      "reflectance": 1.0,
+      "texture": {
+        "file": "textures/picture1.tga",
+        "linear": false,
+        "uvOffset": [
+          0.0,
+          0.0
+        ],
+        "uvScale": [
+          1.0,
+          1.0
+        ]
+      },
+      "type": "diffuse"
+    },
+    "Painting2": {
+      "reflectance": 1.0,
+      "texture": {
+        "file": "textures/wallpaper-2.tga",
+        "linear": false,
+        "uvOffset": [
+          0.0,
+          0.0
+        ],
+        "uvScale": [
+          1.0,
+          1.0
+        ]
+      },
+      "type": "diffuse"
+    },
+    "Painting3": {
+      "reflectance": [
+        0.058187,
+        0.03423,
+        0.017936
+      ],
+      "type": "diffuse"
+    },
+    "Painting4": {
+      "reflectance": [
+        0.047776,
+        0.020951,
+        0.007155
+      ],
+      "type": "diffuse"
+    },
+    "Paper": {
+      "reflectance": [
+        0.578596,
+        0.578596,
+        0.578596
+      ],
+      "type": "diffuse"
+    },
+    "Pots": {
+      "reflectance": [
+        0.00631,
+        0.00631,
+        0.00631
+      ],
+      "roughness": 0.10000000149011612,
+      "type": "coateddiffuse"
+    },
+    "Rug": {
+      "reflectance": 1.0,
+      "texture": {
+        "file": "textures/rug.tga",
+        "linear": false,
+        "uvOffset": [
+          0.0,
+          0.0
+        ],
+        "uvScale": [
+          1.0,
+          1.0
+        ]
+      },
+      "type": "diffuse"
+    },
+    "StainlessRough": {
+      "eta": [
+        1.65746,
+        0.880369,
+        0.521229
+      ],
+      "k": [
+        9.223869,
+        6.269523,
+        4.837001
+      ],
+      "roughness": 0.10000000149011612,
+      "type": "conductor"
+    },
+    "StainlessSmooth": {
+      "eta": [
+        1.65746,
+        0.880369,
+        0.521229
+      ],
+      "k": [
+        9.223869,
+        6.269523,
+        4.837001
+      ],
+      "roughness": 0.0010000000474974513,
+      "type": "conductor"
+    },
+    "Vase": {
+      "reflectance": [
+        0.612066,
+        0.612066,
+        0.612066
+      ],
+      "roughness": 0.009999999776482582,
+      "type": "coateddiffuse"
+    },
+    "Wallpaper": {
+      "reflectance": 1.0,
+      "texture": {
+        "file": "textures/wallpaper-1.tga",
+        "linear": false,
+        "uvOffset": [
+          0.0,
+          0.0
+        ],
+        "uvScale": [
+          1.0,
+          1.0
+        ]
+      },
+      "type": "diffuse"
+    },
+    "WhiteWood": {
+      "reflectance": [
+        0.893289,
+        0.893289,
+        0.893289
+      ],
+      "roughness": 0.10000000149011612,
+      "type": "coateddiffuse"
+    },
+    "WindowFrame": {
+      "reflectance": [
+        0.00631,
+        0.00631,
+        0.00631
+      ],
+      "type": "diffuse"
+    },
+    "Wood": {
+      "reflectance": 1.0,
+      "roughness": 0.15000000596046448,
+      "texture": {
+        "file": "textures/wood.tga",
+        "linear": false,
+        "uvOffset": [
+          0.0,
+          0.0
+        ],
+        "uvScale": [
+          1.0,
+          1.0
+        ]
+      },
+      "type": "coateddiffuse"
+    },
+    "WoodDiffuse": {
+      "reflectance": 1.0,
+      "texture": {
+        "file": "textures/wood.tga",
+        "linear": false,
+        "uvOffset": [
+          0.0,
+          0.0
+        ],
+        "uvScale": [
+          1.0,
+          1.0
+        ]
+      },
+      "type": "diffuse"
+    },
+    "WoodFrame": {
+      "reflectance": 1.0,
+      "texture": {
+        "file": "textures/wood2.tga",
+        "linear": false,
+        "uvOffset": [
+          0.0,
+          0.0
+        ],
+        "uvScale": [
+          1.0,
+          1.0
+        ]
+      },
+      "type": "diffuse"
+    }
+  },
+  "meshes": [
+    {
+      "file": "models/Mesh381.ply",
+      "material": "StainlessRough"
+    },
+    {
+      "file": "models/Mesh252.ply",
+      "material": "StainlessSmooth"
+    },
+    {
+      "file": "models/Mesh238.ply",
+      "material": "Foam"
+    },
+    {
+      "file": "models/Mesh633.ply",
+      "material": "WhiteWood"
+    },
+    {
+      "file": "models/Mesh235.ply",
+      "material": "WhiteWood"
+    },
+    {
+      "file": "models/Mesh351.ply",
+      "material": "WhiteWood"
+    },
+    {
+      "file": "models/Mesh233.ply",
+      "material": "Wood"
+    },
+    {
+      "file": "models/Mesh688.ply",
+      "material": "Wood"
+    },
+    {
+      "file": "models/Mesh444.ply",
+      "material": "Wood"
+    },
+    {
+      "file": "models/Mesh101.ply",
+      "material": "Wood"
+    },
+    {
+      "file": "models/Mesh151.ply",
+      "material": "Wood"
+    },
+    {
+      "file": "models/Mesh308.ply",
+      "material": "Wood"
+    },
+    {
+      "file": "models/Mesh327.ply",
+      "material": "Wood"
+    },
+    {
+      "file": "models/Mesh341.ply",
+      "material": "Wood"
+    },
+    {
+      "file": "models/Mesh290.ply",
+      "material": "Wood"
+    },
+    {
+      "file": "models/Mesh080.ply",
+      "material": "Wood"
+    },
+    {
+      "file": "models/Mesh227.ply",
+      "material": "Wood"
+    },
+    {
+      "emission": [
+        30.0,
+        30.0,
+        30.0
+      ],
+      "indices": [
+        0,
+        1,
+        2,
+        0,
+        2,
+        3
+      ],
+      "material": "Light",
+      "normals": [
+        [
+          1.0,
+          6.70844e-08,
+          -4.37114e-08
+        ],
+        [
+          1.0,
+          6.70844e-08,
+          -4.37114e-08
+        ],
+        [
+          1.0,
+          6.70844e-08,
+          -4.37114e-08
+        ],
+        [
+          1.0,
+          6.70844e-08,
+          -4.37114e-08
+        ]
+      ],
+      "positions": [
+        -2.89823,
+        0.40504,
+        -0.74107,
+        -2.89823,
+        0.40504,
+        -2.04425,
+        -2.89823,
+        2.40504,
+        -2.04425,
+        -2.89823,
+        2.40504,
+        -0.74107
+      ],
+      "uv": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "file": "models/Mesh309.ply",
+      "material": "BulbGlass"
+    },
+    {
+      "file": "models/Mesh199.ply",
+      "material": "BlackPlastic"
+    },
+    {
+      "file": "models/Mesh342.ply",
+      "material": "BulbGlass"
+    },
+    {
+      "file": "models/Mesh317.ply",
+      "material": "Light"
+    },
+    {
+      "file": "models/Mesh726.ply",
+      "material": "BulbGlass"
+    },
+    {
+      "file": "models/Mesh540.ply",
+      "material": "Light"
+    },
+    {
+      "file": "models/Mesh276.ply",
+      "material": "BulbGlass"
+    },
+    {
+      "file": "models/Mesh349.ply",
+      "material": "BlackPlastic"
+    },
+    {
+      "file": "models/Mesh254.ply",
+      "material": "BulbGlass"
+    },
+    {
+      "file": "models/Mesh229.ply",
+      "material": "BlackPlastic"
+    },
+    {
+      "file": "models/Mesh359.ply",
+      "material": "BulbGlass"
+    },
+    {
+      "file": "models/Mesh166.ply",
+      "material": "Light"
+    },
+    {
+      "file": "models/Mesh369.ply",
+      "material": "Paper"
+    },
+    {
+      "file": "models/Mesh372.ply",
+      "material": "Painting1"
+    },
+    {
+      "file": "models/Mesh793.ply",
+      "material": "Wood"
+    },
+    {
+      "file": "models/Mesh378.ply",
+      "material": "StainlessSmooth"
+    },
+    {
+      "file": "models/Mesh380.ply",
+      "material": "StainlessSmooth"
+    },
+    {
+      "file": "models/Mesh363.ply",
+      "material": "StainlessSmooth"
+    },
+    {
+      "file": "models/Mesh046.ply",
+      "material": "StainlessSmooth"
+    },
+    {
+      "file": "models/Mesh118.ply",
+      "material": "StainlessSmooth"
+    },
+    {
+      "file": "models/Mesh345.ply",
+      "material": "StainlessSmooth"
+    },
+    {
+      "file": "models/Mesh251.ply",
+      "material": "StainlessSmooth"
+    },
+    {
+      "file": "models/Mesh219.ply",
+      "material": "StainlessSmooth"
+    },
+    {
+      "file": "models/Mesh589.ply",
+      "material": "StainlessSmooth"
+    },
+    {
+      "file": "models/Mesh659.ply",
+      "material": "StainlessSmooth"
+    },
+    {
+      "file": "models/Mesh344.ply",
+      "material": "Marble"
+    },
+    {
+      "file": "models/Mesh602.ply",
+      "material": "Mirror"
+    },
+    {
+      "file": "models/Mesh367.ply",
+      "material": "Wood"
+    },
+    {
+      "alpha": {
+        "file": "textures/rug_mask.tga",
+        "linear": false,
+        "uvOffset": [
+          0.0,
+          0.0
+        ],
+        "uvScale": [
+          1.0,
+          1.0
+        ]
+      },
+      "file": "models/Mesh206.ply",
+      "material": "Rug"
+    },
+    {
+      "file": "models/Mesh031.ply",
+      "material": "WoodDiffuse"
+    },
+    {
+      "file": "models/Mesh515.ply",
+      "material": "Gold"
+    },
+    {
+      "file": "models/Mesh377.ply",
+      "material": "Gold"
+    },
+    {
+      "file": "models/Mesh205.ply",
+      "material": "Painting2"
+    },
+    {
+      "file": "models/Mesh424.ply",
+      "material": "BlackPlastic"
+    },
+    {
+      "file": "models/Mesh425.ply",
+      "material": "MetalPlate"
+    },
+    {
+      "file": "models/Mesh474.ply",
+      "material": "MetalPlate"
+    },
+    {
+      "file": "models/Mesh209.ply",
+      "material": "Painting3"
+    },
+    {
+      "file": "models/Mesh203.ply",
+      "material": "Painting4"
+    },
+    {
+      "file": "models/Mesh263.ply",
+      "material": "Blinds"
+    },
+    {
+      "file": "models/Mesh405.ply",
+      "material": "BlindsString"
+    },
+    {
+      "file": "models/Mesh253.ply",
+      "material": "BlindsString"
+    },
+    {
+      "file": "models/Mesh197.ply",
+      "material": "Blinds"
+    },
+    {
+      "file": "models/Mesh052.ply",
+      "material": "WindowFrame"
+    },
+    {
+      "file": "models/Mesh629.ply",
+      "material": "WindowFrame"
+    },
+    {
+      "file": "models/Mesh268.ply",
+      "material": "WindowFrame"
+    },
+    {
+      "file": "models/Mesh195.ply",
+      "material": "Vase"
+    },
+    {
+      "file": "models/Mesh295.ply",
+      "material": "LeaveStems"
+    },
+    {
+      "file": "models/Mesh434.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh193.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh357.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh136.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh450.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh269.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh592.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh192.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh191.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh331.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh297.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh343.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh304.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh815.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh293.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh282.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh226.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh189.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh463.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh709.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh361.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh247.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh236.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh595.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh301.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh386.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh387.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh324.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh299.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh126.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh763.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh217.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh390.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh244.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh392.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh393.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh336.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh218.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh401.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh577.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh364.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh259.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh409.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh414.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh320.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh816.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh224.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh723.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh210.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh036.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh419.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh421.ply",
+      "material": "LeaveStems"
+    },
+    {
+      "file": "models/Mesh699.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh404.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh590.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh608.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh427.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh430.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh111.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh412.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh432.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh439.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh440.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh433.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh575.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh473.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh447.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh064.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh137.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh220.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh354.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh415.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh438.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh250.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh853.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh454.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh033.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh456.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh458.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh394.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh200.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh462.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh841.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh330.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh464.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh468.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh728.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh820.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh472.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh242.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh504.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh476.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh053.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh484.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh311.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh485.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh232.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh162.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh365.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh489.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh264.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh582.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh491.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh493.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh167.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh461.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh437.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh285.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh497.ply",
+      "material": "LeaveStems"
+    },
+    {
+      "file": "models/Mesh465.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh410.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh667.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh370.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh068.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh211.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh411.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh294.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh321.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh507.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh514.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh179.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh516.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh358.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh606.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh183.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh180.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh501.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh178.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh355.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh176.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh175.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh174.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh460.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh172.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh284.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh420.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh266.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh124.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh170.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh744.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh455.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh249.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh169.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh429.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh204.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh448.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh332.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh313.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh165.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh642.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh100.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh267.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh164.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh163.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh469.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh146.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh337.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh161.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh160.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh154.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh318.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh152.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh442.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh481.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh045.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh500.ply",
+      "material": "LeaveStems"
+    },
+    {
+      "file": "models/Mesh148.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh145.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh107.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh142.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh079.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh721.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh724.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh129.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh128.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh486.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh123.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh201.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh093.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh799.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh121.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh119.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh553.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh431.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh373.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh490.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh114.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh185.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh325.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh216.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh112.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh049.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh085.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh374.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh138.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh159.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh110.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh551.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh449.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh215.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh399.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh196.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh134.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh248.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh466.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh271.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh106.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh104.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh495.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh347.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh102.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh208.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh243.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh622.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh673.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh801.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh231.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh099.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh258.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh322.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh260.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh092.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh090.ply",
+      "material": "LeaveStems"
+    },
+    {
+      "file": "models/Mesh087.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh832.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh720.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh400.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh082.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh181.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh529.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh078.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh117.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh509.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh255.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh077.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh225.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh122.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh303.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh656.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh482.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh687.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh083.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh483.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh075.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh073.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh646.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh116.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh156.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh705.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh506.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh237.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh071.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh823.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh069.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh418.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh329.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh065.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh240.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh188.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh738.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh063.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh280.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh062.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh061.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh141.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh060.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh849.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh144.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh312.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh305.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh133.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh067.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh479.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh730.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh648.ply",
+      "material": "LeaveStems"
+    },
+    {
+      "file": "models/Mesh207.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh499.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh057.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh452.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh487.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh055.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh155.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh139.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh054.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh413.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh222.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh095.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh127.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh310.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh830.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh278.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh422.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh669.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh048.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh214.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh089.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh212.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh086.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh047.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh459.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh292.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh043.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh070.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh279.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh042.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh040.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh423.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh619.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh503.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh202.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh694.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh108.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh616.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh035.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh113.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh034.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh428.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh105.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh652.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh528.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh477.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh296.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh288.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh030.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh028.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh389.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh027.ply",
+      "material": "LeaveStems"
+    },
+    {
+      "file": "models/Mesh150.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh051.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh025.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh024.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh754.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh356.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh022.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh518.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh519.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh520.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh710.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh522.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh526.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh527.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh319.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh532.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh533.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh508.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh534.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh536.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh538.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh467.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh541.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh543.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh352.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh512.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh545.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh023.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh539.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh029.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh547.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh544.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh376.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh548.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh362.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh475.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh157.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh549.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh554.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh517.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh555.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh125.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh109.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh239.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh076.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh556.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh557.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh634.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh559.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh561.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh562.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh088.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh395.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh563.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh565.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh568.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh569.ply",
+      "material": "LeaveStems"
+    },
+    {
+      "file": "models/Mesh072.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh571.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh572.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh573.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh574.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh576.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh182.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh579.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh581.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh059.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh283.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh446.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh570.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh583.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh586.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh591.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh593.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh594.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh348.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh597.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh601.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh605.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh607.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh186.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh115.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh609.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh610.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh612.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh558.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh050.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh190.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh614.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh850.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh812.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh617.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh470.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh618.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh620.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh621.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh158.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh623.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh492.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh435.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh624.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh625.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh135.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh627.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh657.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh306.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh782.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh628.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh834.ply",
+      "material": "LeaveStems"
+    },
+    {
+      "file": "models/Mesh631.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh326.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh245.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh636.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh505.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh791.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh637.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh391.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh638.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh639.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh265.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh230.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh748.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh228.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh168.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh766.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh478.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh643.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh647.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh261.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh796.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh768.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh649.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh651.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh789.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh653.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh655.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh658.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh660.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh234.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh314.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh661.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh177.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh626.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh131.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh662.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh494.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh396.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh663.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh081.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh032.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh664.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh560.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh665.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh416.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh471.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh281.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh674.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh666.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh670.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh671.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh672.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh675.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh397.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh511.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh388.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh676.ply",
+      "material": "LeaveStems"
+    },
+    {
+      "file": "models/Mesh678.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh453.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh198.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh598.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh513.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh679.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh680.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh681.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh718.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh701.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh683.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh340.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh241.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh256.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh684.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh221.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh689.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh690.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh691.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh692.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh350.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh530.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh693.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh368.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh496.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh686.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh546.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh406.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh695.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh379.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh382.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh074.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh696.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh697.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh700.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh613.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh702.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh644.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh704.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh677.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh706.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh707.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh708.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh525.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh603.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh566.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh058.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh091.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh366.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh712.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh587.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh426.ply",
+      "material": "LeaveStems"
+    },
+    {
+      "file": "models/Mesh714.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh140.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh147.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh713.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh143.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh716.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh149.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh719.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh722.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh725.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh727.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh731.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh632.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh103.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh732.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh550.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh746.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh761.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh316.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh443.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh735.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh715.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh084.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh026.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh277.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh703.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh403.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh153.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh041.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh736.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh535.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh737.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh510.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh739.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh480.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh096.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh274.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh654.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh740.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh682.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh741.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh742.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh743.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh747.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh750.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh751.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh752.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh745.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh334.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh753.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh044.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh711.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh273.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh398.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh650.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh756.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh488.ply",
+      "material": "LeaveStems"
+    },
+    {
+      "file": "models/Mesh640.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh384.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh758.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh759.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh760.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh762.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh764.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh596.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh767.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh611.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh769.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh323.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh770.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh771.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh772.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh773.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh775.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh580.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh037.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh776.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh777.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh779.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh781.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh784.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh289.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh585.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh729.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh328.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh785.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh786.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh270.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh788.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh790.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh552.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh275.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh780.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh039.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh335.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh523.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh792.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh778.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh794.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh795.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh797.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh846.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh800.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh802.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh272.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh734.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh803.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh804.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh806.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh765.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh807.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh808.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh809.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh056.ply",
+      "material": "LeaveStems"
+    },
+    {
+      "file": "models/Mesh307.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh749.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh564.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh338.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh811.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh615.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh685.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh813.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh291.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh814.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh173.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh223.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh817.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh120.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh818.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh733.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh298.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh819.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh821.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh066.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh531.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh822.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh194.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh824.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh698.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh339.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh825.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh826.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh097.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh407.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh827.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh098.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh828.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh286.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh831.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh833.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh502.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh668.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh645.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh783.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh835.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh521.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh838.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh717.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh524.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh787.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh836.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh257.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh171.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh353.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh839.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh346.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh840.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh315.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh130.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh578.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh842.ply",
+      "material": "LeaveStems"
+    },
+    {
+      "file": "models/Mesh287.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh436.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh187.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh383.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh371.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh246.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh457.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh843.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh588.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh132.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh441.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh635.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh844.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh845.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh805.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh810.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh641.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh630.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh847.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh755.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh360.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh848.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh584.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh599.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh184.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh600.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh851.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh757.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh852.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh262.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh333.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh854.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh021.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh020.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh445.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh019.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh498.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh537.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh451.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh829.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh094.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh018.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh017.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh774.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh213.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh016.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh015.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh417.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh014.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh385.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh013.ply",
+      "material": "Leaves"
+    },
+    {
+      "file": "models/Mesh798.ply",
+      "material": "WoodFrame"
+    },
+    {
+      "file": "models/Mesh012.ply",
+      "material": "StainlessSmooth"
+    },
+    {
+      "file": "models/Mesh837.ply",
+      "material": "StainlessSmooth"
+    },
+    {
+      "file": "models/Mesh402.ply",
+      "material": "StainlessSmooth"
+    },
+    {
+      "file": "models/Mesh604.ply",
+      "material": "Pots"
+    },
+    {
+      "file": "models/Mesh011.ply",
+      "material": "Pots"
+    },
+    {
+      "file": "models/Mesh567.ply",
+      "material": "Marble"
+    },
+    {
+      "file": "models/Mesh010.ply",
+      "material": "Wood"
+    },
+    {
+      "file": "models/Mesh038.ply",
+      "material": "WhiteWood"
+    },
+    {
+      "file": "models/Mesh300.ply",
+      "material": "WhiteWood"
+    },
+    {
+      "file": "models/Mesh009.ply",
+      "material": "WhiteWood"
+    },
+    {
+      "file": "models/Mesh302.ply",
+      "material": "Bathtube"
+    },
+    {
+      "file": "models/Mesh008.ply",
+      "material": "Bathtube"
+    },
+    {
+      "file": "models/Mesh007.ply",
+      "material": "Floor"
+    },
+    {
+      "file": "models/Mesh006.ply",
+      "material": "Wood"
+    },
+    {
+      "file": "models/Mesh005.ply",
+      "material": "GreyWall"
+    },
+    {
+      "file": "models/Mesh004.ply",
+      "material": "Wallpaper"
+    },
+    {
+      "file": "models/Mesh003.ply",
+      "material": "Ceiling"
+    },
+    {
+      "file": "models/Mesh542.ply",
+      "material": "WhiteWood"
+    },
+    {
+      "file": "models/Mesh375.ply",
+      "material": "BulbGlass"
+    },
+    {
+      "file": "models/Mesh408.ply",
+      "material": "Light"
+    },
+    {
+      "file": "models/Mesh002.ply",
+      "material": "Light"
+    },
+    {
+      "file": "models/Mesh001.ply",
+      "material": "BulbGlass"
+    },
+    {
+      "file": "models/Mesh000.ply",
+      "material": "BlackPlastic"
+    }
+  ],
+  "output": "LuxRender.exr",
+  "resolution": [
+    1024,
+    1024
+  ],
+  "sampler": "sobol",
+  "spp": 64
+}

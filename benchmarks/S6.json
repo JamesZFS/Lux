@@ -1,0 +1,247 @@
+{
+  "stage": "S6",
+  "host": "macOS-27.2-arm64-arm-64bit-Mach-O",
+  "threads": 8,
+  "spp": 8,
+  "hashes": {
+    "renderer": "86db89883eeb49465f175305b76c58e25792d00070a8ae2c235766f50a11fab3",
+    "pbrt": "50c332f593cb11ffafa29abfe69f4769e784504256def79ac1c6d8f62cbecf80"
+  },
+  "results": {
+    "cornell": {
+      "resolution": [
+        1024,
+        1024
+      ],
+      "depth": 65,
+      "runs": {
+        "renderer": [
+          {
+            "seconds": 0.8623129170009634,
+            "peak_mib": 50.96875
+          },
+          {
+            "seconds": 0.5986492500087479,
+            "peak_mib": 52.15625
+          },
+          {
+            "seconds": 0.5960098749928875,
+            "peak_mib": 49.78125
+          }
+        ],
+        "pbrt": [
+          {
+            "seconds": 2.4879244580079103,
+            "peak_mib": 83.609375
+          },
+          {
+            "seconds": 2.385409124995931,
+            "peak_mib": 81.6875
+          },
+          {
+            "seconds": 2.410077207998256,
+            "peak_mib": 82.421875
+          }
+        ]
+      },
+      "median": {
+        "renderer": {
+          "seconds": 0.5986492500087479,
+          "peak_mib": 50.96875
+        },
+        "pbrt": {
+          "seconds": 2.410077207998256,
+          "peak_mib": 82.421875
+        }
+      }
+    },
+    "veach": {
+      "resolution": [
+        1280,
+        720
+      ],
+      "depth": 3,
+      "runs": {
+        "renderer": [
+          {
+            "seconds": 0.4316377079958329,
+            "peak_mib": 48.234375
+          },
+          {
+            "seconds": 0.4358070409944048,
+            "peak_mib": 48.03125
+          },
+          {
+            "seconds": 0.4322028339956887,
+            "peak_mib": 48.265625
+          }
+        ],
+        "pbrt": [
+          {
+            "seconds": 1.7538134999922477,
+            "peak_mib": 77.296875
+          },
+          {
+            "seconds": 1.7347614169993903,
+            "peak_mib": 77.1875
+          },
+          {
+            "seconds": 1.7257206669892184,
+            "peak_mib": 76.8125
+          }
+        ]
+      },
+      "median": {
+        "renderer": {
+          "seconds": 0.4322028339956887,
+          "peak_mib": 48.234375
+        },
+        "pbrt": {
+          "seconds": 1.7347614169993903,
+          "peak_mib": 77.1875
+        }
+      }
+    },
+    "bathroom": {
+      "resolution": [
+        1024,
+        1024
+      ],
+      "depth": 17,
+      "runs": {
+        "renderer": [
+          {
+            "seconds": 1.8044742089987267,
+            "peak_mib": 187.875
+          },
+          {
+            "seconds": 1.8145529579924187,
+            "peak_mib": 187.4375
+          },
+          {
+            "seconds": 1.795486124989111,
+            "peak_mib": 187.375
+          }
+        ],
+        "pbrt": [
+          {
+            "seconds": 5.682194165987312,
+            "peak_mib": 475.84375
+          },
+          {
+            "seconds": 5.855979375002789,
+            "peak_mib": 477.140625
+          },
+          {
+            "seconds": 5.856031208008062,
+            "peak_mib": 481.890625
+          }
+        ]
+      },
+      "median": {
+        "renderer": {
+          "seconds": 1.8044742089987267,
+          "peak_mib": 187.4375
+        },
+        "pbrt": {
+          "seconds": 5.855979375002789,
+          "peak_mib": 477.140625
+        }
+      }
+    },
+    "kitchen": {
+      "resolution": [
+        1280,
+        720
+      ],
+      "depth": 17,
+      "runs": {
+        "renderer": [
+          {
+            "seconds": 1.4658942090027267,
+            "peak_mib": 251.796875
+          },
+          {
+            "seconds": 1.3832774170004996,
+            "peak_mib": 251.828125
+          },
+          {
+            "seconds": 1.3898228330072016,
+            "peak_mib": 251.5
+          }
+        ],
+        "pbrt": [
+          {
+            "seconds": 5.49192108400166,
+            "peak_mib": 573.546875
+          },
+          {
+            "seconds": 5.587471082995762,
+            "peak_mib": 558.390625
+          },
+          {
+            "seconds": 5.507479791005608,
+            "peak_mib": 567.84375
+          }
+        ]
+      },
+      "median": {
+        "renderer": {
+          "seconds": 1.3898228330072016,
+          "peak_mib": 251.796875
+        },
+        "pbrt": {
+          "seconds": 5.507479791005608,
+          "peak_mib": 567.84375
+        }
+      }
+    },
+    "sanmiguel": {
+      "resolution": [
+        1600,
+        1100
+      ],
+      "depth": 5,
+      "runs": {
+        "renderer": [
+          {
+            "seconds": 8.233871500007808,
+            "peak_mib": 1014.09375
+          },
+          {
+            "seconds": 8.205129875001148,
+            "peak_mib": 1016.359375
+          },
+          {
+            "seconds": 7.81746129100793,
+            "peak_mib": 1014.28125
+          }
+        ],
+        "pbrt": [
+          {
+            "seconds": 12.36189708400343,
+            "peak_mib": 2147.734375
+          },
+          {
+            "seconds": 12.49790133300121,
+            "peak_mib": 2107.171875
+          },
+          {
+            "seconds": 12.037861250006245,
+            "peak_mib": 2093.9375
+          }
+        ]
+      },
+      "median": {
+        "renderer": {
+          "seconds": 8.205129875001148,
+          "peak_mib": 1014.28125
+        },
+        "pbrt": {
+          "seconds": 12.36189708400343,
+          "peak_mib": 2107.171875
+        }
+      }
+    }
+  }
+}

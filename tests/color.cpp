@@ -2,6 +2,8 @@
 #include "film.hpp"
 #include "scene.hpp"
 #include <ImfInputFile.h>
+#include <ImfRgbaFile.h>
+#include <ImfStandardAttributes.h>
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
 #include <chrono>
@@ -111,7 +113,7 @@ TEST_CASE("Film writes interleaved full precision linear EXR channels", "[film]"
 }
 
 TEST_CASE("Area light stores RGB emission and a normalized face normal", "[light]") {
-    Scene scene("scenes/cbox.json");
+    Scene scene("scenes/cbox/scene.lux");
     REQUIRE(scene.lights.size() == 2);
     for (const auto &light : scene.lights) {
         CHECK(light.kind == Light::Area);
@@ -122,7 +124,7 @@ TEST_CASE("Area light stores RGB emission and a normalized face normal", "[light
 }
 
 TEST_CASE("Mesh resolves triangle indices and RGB material", "[mesh]") {
-    Scene scene("scenes/cbox.json");
+    Scene scene("scenes/cbox/scene.lux");
     Hit h;
     REQUIRE(scene.intersect({{-.8f, 1, 0}, {-1, 0, 0}}, h));
     REQUIRE(h.mesh);
@@ -135,7 +137,7 @@ TEST_CASE("Mesh resolves triangle indices and RGB material", "[mesh]") {
 }
 
 TEST_CASE("Hit interpolates vertex attributes at the wall center", "[hit]") {
-    Scene scene("scenes/cbox.json");
+    Scene scene("scenes/cbox/scene.lux");
     Hit h;
     REQUIRE(scene.intersect({{-.8f, 1, 0}, {-1, 0, 0}}, h));
     CHECK(h.distance == Approx(.2));
@@ -146,7 +148,7 @@ TEST_CASE("Hit interpolates vertex attributes at the wall center", "[hit]") {
 }
 
 TEST_CASE("Scene limits occlusion to the ray segment", "[scene]") {
-    Scene scene("scenes/cbox.json");
+    Scene scene("scenes/cbox/scene.lux");
     Ray ray{{-.8f, 1, 0}, {-1, 0, 0}};
     CHECK(scene.occluded(ray));
     ray.limit = .1f;
@@ -204,9 +206,10 @@ TEST_CASE("ConductorBSDF visible-normal samples agree with evaluation", "[bsdf]"
 }
 
 TEST_CASE("Veach scene loads analytic sphere emitters with the correct radii", "[scene]") {
-    Scene scene("scenes/veach-mis/scene.json");
+    Scene scene("scenes/veach-mis/scene.lux");
     REQUIRE(scene.lights.size() == 3);
-    CHECK(scene.output == "veach-mis.exr");
+    CHECK(scene.output == "LuxRender.exr");
+    CHECK(scene.spp == 64);
     for (const Light &light : scene.lights) {
         REQUIRE(light.kind == Light::Sphere);
         Ray ray{light.position + Vec3{2, 0, 0}, {-1, 0, 0}};
@@ -215,5 +218,124 @@ TEST_CASE("Veach scene loads analytic sphere emitters with the correct radii", "
         CHECK(hit.distance == Approx(2 - light.radius).margin(1e-5));
         CHECK(hit.geometricNormal.x == Approx(1));
         CHECK(scene.visibleSphere(ray, light.geometryIndex));
+    }
+}
+
+TEST_CASE("Texture linearizes before bilinear filtering and repeats at seams", "[texture]") {
+    Temporary file;
+    std::ofstream(file.path, std::ios::binary) << "P6\n2 1\n255\n" << "@@@\xFF\xFF\xFF";
+    auto image = std::make_shared<Image>(file.path.string());
+    Texture texture{image};
+    CHECK(texture.lookup({.25f, .5f}).r == Approx(.05126946f));
+    CHECK(texture.lookup({0, .5f}).r == Approx(.52563473f));
+    texture.linear = true;
+    texture.offset = {-1, 0};
+    CHECK(texture.lookup({.25f, .5f}).r == Approx(64.f / 255));
+}
+
+TEST_CASE("Environment light samples equal-area pixels with luminance probabilities",
+          "[lighting]") {
+    Temporary file;
+    {
+        Imf::Rgba pixels[4];
+        for (int i = 0; i < 4; i++)
+            pixels[i] = Imf::Rgba(i, i, i);
+        Imf::RgbaOutputFile output(file.path.string().c_str(), 2, 2, Imf::WRITE_RGB);
+        output.setFrameBuffer(pixels, 1, 2);
+        output.writePixels(2);
+    }
+    EnvironmentMap map(file.path.string(), 2, 125);
+    float normalization = 0;
+    for (int i = 0; i < 600; i++) {
+        auto direction = map.sample((i + .5f) / 600, .37f);
+        float intensity = i < 100 ? 1 : i < 300 ? 2 : 3;
+        CHECK(length(direction) == Approx(1));
+        CHECK(map.evaluate(direction).r == Approx(2 * intensity));
+        CHECK(map.pdf(direction) == Approx(intensity / (6 * pi)));
+        normalization += map.pdf(sphere((i + .5f) / 600, (i % 100 + .5f) / 100)) * 4 * pi / 600;
+    }
+    CHECK(normalization == Approx(1).margin(.02));
+    CHECK_THROWS(map.sample(1, 0));
+}
+
+TEST_CASE("Environment converts ACES primaries to linear film RGB", "[lighting]") {
+    Temporary file;
+    {
+        Imf::Header header(1, 1);
+        Imf::addChromaticities(header, Imf::Chromaticities({.7347f, .2653f}, {0, 1},
+                                                           {.0001f, -.077f}, {.32168f, .33767f}));
+        Imf::Rgba pixel(1, 1, 1);
+        Imf::RgbaOutputFile output(file.path.string().c_str(), header, Imf::WRITE_RGB);
+        output.setFrameBuffer(&pixel, 1, 1);
+        output.writePixels(1);
+    }
+    auto color = EnvironmentMap(file.path.string(), 1, 0).evaluate(z);
+    CHECK(color.r == Approx(1.047f).margin(.002));
+    CHECK(color.b == Approx(.916f).margin(.002));
+}
+
+TEST_CASE("Coated diffuse and diffuse transmission share sampling and evaluation densities",
+          "[bsdf]") {
+    CoatedDiffuseBSDF coat(tint, .25f);
+    DiffuseTransmissionBSDF sheet(tint, RGB::gray(.2f));
+    IndependentSampler rng(21, 0, 0);
+    for (const BSDF *bsdf : std::array<const BSDF *, 2>{&coat, &sheet}) {
+        for (int i = 0; i < 128; i++) {
+            auto sample = bsdf->sample(z, z, true, rng);
+            if (!sample.pdf)
+                continue;
+            CHECK(sample.pdf == Approx(bsdf->pdf(z, sample.wi, z)));
+            CHECK(sample.transmission == (sample.wi.z < 0));
+            auto expected = bsdf->evaluate(z, sample.wi, z) * (std::abs(sample.wi.z) / sample.pdf);
+            CHECK(sample.weight.r == Approx(expected.r));
+            CHECK(sample.weight.b == Approx(expected.b));
+        }
+    }
+}
+
+TEST_CASE("Embree instances transform normals and share alpha-cutout visibility", "[scene]") {
+    Temporary sceneFile, mask;
+    std::ofstream(mask.path, std::ios::binary) << "P6\n2 1\n255\n" << "!!!\xFF\xFF\xFF";
+    std::ofstream(sceneFile.path) << R"({
+        "resolution":[1,1],"camera":{"origin":[0,0,0],"target":[0,0,1],"up":[0,1,0],"fov":60},
+        "materials":{"leaf":{"type":"diffuse"}},
+        "meshes":[{"material":"leaf","alpha":{"file":")"
+                                  << mask.path.string() << R"("},
+        "positions":[0,0,0,1,0,0,0,1,0],"indices":[0,1,2],"uv":[[0,0],[1,0],[0,1]],
+        "instances":[[2,0,1,0,0,1,0,0,0,0,1,0,3,0,2,1]]}]})";
+    Scene scene(sceneFile.path.string());
+    Hit hit;
+    Ray hole{{3.5f, .1f, 0}, z}, leaf{{4.5f, .1f, 0}, z};
+    CHECK_FALSE(scene.intersect(hole, hit));
+    CHECK_FALSE(scene.occluded(hole));
+    REQUIRE(scene.intersect(leaf, hit));
+    CHECK(scene.occluded(leaf));
+    CHECK(hit.distance == Approx(2.75));
+    CHECK(hit.uv.x == Approx(.75));
+    CHECK(dot(hit.geometricNormal, unit({-1, 0, 2})) == Approx(1));
+}
+
+TEST_CASE("Conductor supports separable and correlated Smith masking with the same PDF", "[bsdf]") {
+    const auto index = RGB{.2f, .9f, 1.1f}, k = RGB{3.9f, 2.45f, 2.14f};
+    const ConductorBSDF correlated(index, k, .25f);
+    const ConductorBSDF separable(index, k, .25f, SmithMasking::Separable);
+    const Vec3 wo{std::sqrt(.96f), 0, .2f};
+    const Vec3 wi{-std::sqrt(.91f), 0, .3f};
+    auto lambda = [](float cosTheta) {
+        const double tangent2 = 1.0 / (cosTheta * cosTheta) - 1;
+        return (std::sqrt(1 + .25 * .25 * tangent2) - 1) / 2;
+    };
+    auto lo = lambda(wo.z), li = lambda(wi.z);
+    const auto expected = (1 + lo + li) / ((1 + lo) * (1 + li));
+    CHECK(separable.evaluate(wo, wi, z).r / correlated.evaluate(wo, wi, z).r == Approx(expected));
+    CHECK(separable.pdf(wo, wi, z) == correlated.pdf(wo, wi, z));
+    IndependentSampler rng(19, 0, 0);
+    for (int i = 0; i < 128; ++i) {
+        auto sample = separable.sample(wo, z, true, rng);
+        if (sample.pdf > 0) {
+            CHECK(sample.pdf == Approx(separable.pdf(wo, sample.wi, z)));
+            CHECK(sample.weight.r ==
+                  Approx(separable.evaluate(wo, sample.wi, z).r * sample.wi.z / sample.pdf));
+        }
     }
 }

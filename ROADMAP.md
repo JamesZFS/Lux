@@ -1,6 +1,6 @@
 # Implementation roadmap
 
-**Current milestone — S5 complete, S6 partially implemented.** The renderer can trace RGB surface paths and compare them with PBRT v4. Participating media are the next major transport feature. The research goal is to sample emissive volumes efficiently, both along a ray and from a scattering vertex.
+**Current milestone — S6 complete for the three production fixtures. V1 is next.** The renderer can trace RGB surface paths and compare them with PBRT v4. Participating media are the next major transport feature. The research goal is to sample emissive volumes efficiently, both along a ray and from a scattering vertex.
 
 ## Design principles
 
@@ -24,16 +24,14 @@ The [render driver](src/main.cpp) supports tile and sample schedules, an interac
 
 ## S6 · Production scenes and conversion
 
-Support enough surface detail to use **San Miguel** and **Kitchen** as realistic environments for volume experiments. Track the features required by each fixture so that missing assets or material approximations are visible.
+The [scene inventory](scenes/README.md) documents Contemporary Bathroom, Country Kitchen and San Miguel courtyard. All three render with the surface path tracer. Model differences and residual brightness discrepancies remain documented in the [development history](HISTORY.md).
 
-- [x] Implement the bidirectional C++ [PBRT v4 ↔ JSON converter](tools/scene_convert.cpp) for Cornell Box and Veach MIS. See [supported features](README.md#pbrt-v4--json).
-- [ ] Inventory both target scenes. Record their geometry, material, lighting and file dependencies and identify unsupported directives.
-- [ ] Add external mesh loading, transforms, instancing, texture lookup and the required material parameters.
-- [ ] Add environment maps with importance sampling and matching solid-angle PDFs for MIS.
-- [ ] Extend PBRT conversion to cover the fixtures. Report unsupported features explicitly.
-- [ ] Add an offline C++ Mitsuba XML → JSON converter using the same native scene representation.
-
-**Completion check.** Render both production scenes, compare camera framing, visibility, materials and illumination with references, and document remaining approximations. Retain the small fixtures for regression checks.
+- [x] Support bidirectional [PBRT v4 ↔ JSON conversion](tools/scene_convert.cpp) for Cornell Box and Veach MIS.
+- [x] Add external PLY and OBJ meshes, affine transforms, shared Embree instances, UV textures and alpha masks.
+- [x] Add coated diffuse and diffuse transmission BSDFs, plus equal-area environment maps with matching MIS densities.
+- [x] Import the three PBRT v4 fixtures and report material and filtering approximations.
+- [x] Import the Mitsuba 3 XML version of Contemporary Bathroom using the [C++ importer](tools/mitsuba.cpp).
+- [x] Compare production renderings with PBRT and record [S5 and S6 wall time and peak RSS](benchmarks/README.md).
 
 ## V1–V5 · Participating media
 
@@ -70,13 +68,6 @@ GPU execution and spectral transport remain longer-term possibilities outside th
 
 ## Validation practice
 
-Use Catch2 for fundamental classes and sampling primitives. Keep a Python script for each integrator experiment that generates the target and reference images and opens them in tev. The [validation instructions](README.md#reproduce-the-integrator-checks) cover commands and outputs.
+Use Catch2 for fundamental classes and sampling primitives. Use Mitsuba 3 in `scalar_rgb` mode as the image reference. Default to 64 SPP and keep Cornell Box fixtures at 1024 × 1024. The [scene inventory](scenes/README.md) lists the paired inputs, outputs and material differences. The validation suite will be rebuilt separately.
 
-| Fixture | Reproducible checks |
-| --- | --- |
-| Cornell Box, always 1024 × 1024 | [Direct vs. PBRT](validation/direct.py), [path vs. simplepath](validation/plain.py) with more than 256 SPP for the baseline, [path vs. PBRT](validation/pbrt.py), [schedule and thread reproducibility](validation/schedule.py) |
-| Veach MIS, 1280 × 720 | [Path, simplepath and PBRT](validation/veach_mis.py) at 64 and 512 SPP |
-
-Inspect signed differences using `tev -n -m E -t PN -e 5 render.exr reference.exr`. Look for persistent regions of one sign across independent seeds. Check channel and regional means alongside the images. A single noise pattern cannot establish unbiasedness.
-
-**Open validation question.** The 512 SPP Veach comparison showed about a 1% difference in mean red between `path` and PBRT. Repeat across seeds and isolate RGB versus spectral transport before attributing the difference to sampling. Cornell Box already has a channel-matched PBRT comparison for this purpose.
+Inspect signed differences when evaluating estimators. Look for persistent regions of one sign across independent seeds and check channel and regional means alongside the images. Keep viewer launches opt-in. Preserve the existing [benchmark history](benchmarks/README.md) and record issues in [HISTORY.md](HISTORY.md).

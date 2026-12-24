@@ -1,0 +1,2476 @@
+{
+  "camera": {
+    "flipX": true,
+    "fov": 35.9834,
+    "origin": [
+      1.2110048532485962,
+      1.804750680923462,
+      3.852393865585327
+    ],
+    "target": [
+      0.7729048728942871,
+      1.763080358505249,
+      2.9544339179992676
+    ],
+    "up": [
+      -0.01827160082757473,
+      0.999131977558136,
+      -0.037450700998306274
+    ]
+  },
+  "depth": 17,
+  "filter": "triangle",
+  "materials": {
+    "BlindEnds": {
+      "reflectance": [
+        0.047366,
+        0.047366,
+        0.047366
+      ],
+      "type": "diffuse"
+    },
+    "BlindString": {
+      "reflectance": [
+        0.217638,
+        0.217638,
+        0.217638
+      ],
+      "type": "diffuse"
+    },
+    "BlindStringKnob": {
+      "reflectance": [
+        0.578596,
+        0.578596,
+        0.578596
+      ],
+      "type": "diffuse"
+    },
+    "BlindWoodStrip": {
+      "reflectance": [
+        0.578596,
+        0.578596,
+        0.578596
+      ],
+      "type": "diffuse"
+    },
+    "Blinds": {
+      "reflectance": [
+        0.3,
+        0.25,
+        0.2
+      ],
+      "scale": 1.0,
+      "transmittance": [
+        0.3,
+        0.25,
+        0.2
+      ],
+      "type": "diffusetransmission"
+    },
+    "BookCover": {
+      "reflectance": [
+        0.080564,
+        0.081309,
+        0.080147
+      ],
+      "type": "diffuse"
+    },
+    "BookPages": {
+      "reflectance": 1.0,
+      "roughness": 0.05000000074505806,
+      "texture": {
+        "file": "textures/Kitchen-bookpage-large.tga",
+        "linear": false,
+        "uvOffset": [
+          0.0,
+          0.0
+        ],
+        "uvScale": [
+          1.0,
+          1.0
+        ]
+      },
+      "type": "coateddiffuse"
+    },
+    "BreadBinFront": {
+      "reflectance": 1.0,
+      "texture": {
+        "file": "textures/Worktopt-light.tga",
+        "linear": false,
+        "uvOffset": [
+          0.0,
+          0.0
+        ],
+        "uvScale": [
+          1.0,
+          1.0
+        ]
+      },
+      "type": "diffuse"
+    },
+    "BreadBinHandle": {
+      "eta": [
+        4.369683,
+        2.916703,
+        1.654701
+      ],
+      "k": [
+        5.206434,
+        4.231365,
+        3.754947
+      ],
+      "roughness": 0.10000000149011612,
+      "type": "conductor"
+    },
+    "BreadBinSides": {
+      "reflectance": 1.0,
+      "texture": {
+        "file": "textures/Worktopt-light.tga",
+        "linear": false,
+        "uvOffset": [
+          0.0,
+          0.0
+        ],
+        "uvScale": [
+          1.0,
+          1.0
+        ]
+      },
+      "type": "diffuse"
+    },
+    "BreadBinTop": {
+      "reflectance": 1.0,
+      "texture": {
+        "file": "textures/Worktopt-light.tga",
+        "linear": false,
+        "uvOffset": [
+          0.0,
+          0.0
+        ],
+        "uvScale": [
+          1.0,
+          1.0
+        ]
+      },
+      "type": "diffuse"
+    },
+    "Bulb": {
+      "reflectance": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "type": "diffuse"
+    },
+    "Burners": {
+      "eta": [
+        1.65746,
+        0.880369,
+        0.521229
+      ],
+      "k": [
+        9.223869,
+        6.269523,
+        4.837001
+      ],
+      "roughness": 0.10000000149011612,
+      "type": "conductor"
+    },
+    "BurnersTop": {
+      "reflectance": [
+        0.00631,
+        0.00631,
+        0.00631
+      ],
+      "roughness": 0.10000000149011612,
+      "type": "coateddiffuse"
+    },
+    "BushLogo": {
+      "eta": [
+        1.65746,
+        0.880369,
+        0.521229
+      ],
+      "k": [
+        9.223869,
+        6.269523,
+        4.837001
+      ],
+      "roughness": 0.10000000149011612,
+      "type": "conductor"
+    },
+    "Cable": {
+      "reflectance": [
+        0.612066,
+        0.612066,
+        0.612066
+      ],
+      "roughness": 0.10000000149011612,
+      "type": "coateddiffuse"
+    },
+    "Carrots": {
+      "reflectance": 1.0,
+      "texture": {
+        "file": "textures/Kitchen-carrot-uv.tga",
+        "linear": false,
+        "uvOffset": [
+          0.0,
+          0.0
+        ],
+        "uvScale": [
+          1.0,
+          1.0
+        ]
+      },
+      "type": "diffuse"
+    },
+    "Ceiling": {
+      "reflectance": [
+        0.612066,
+        0.612066,
+        0.612066
+      ],
+      "type": "diffuse"
+    },
+    "CeilingLightFitting": {
+      "reflectance": [
+        0.578596,
+        0.578596,
+        0.578596
+      ],
+      "roughness": 0.10000000149011612,
+      "type": "coateddiffuse"
+    },
+    "ChoppingBoard": {
+      "reflectance": 1.0,
+      "texture": {
+        "file": "textures/Chopping-Board.tga",
+        "linear": false,
+        "uvOffset": [
+          0.0,
+          0.0
+        ],
+        "uvScale": [
+          1.0,
+          1.0
+        ]
+      },
+      "type": "diffuse"
+    },
+    "ChoppingKnifeBlade": {
+      "eta": [
+        4.369683,
+        2.916703,
+        1.654701
+      ],
+      "k": [
+        5.206434,
+        4.231365,
+        3.754947
+      ],
+      "roughness": 0.019999999552965164,
+      "type": "conductor"
+    },
+    "ChoppingKnifeEdge": {
+      "eta": [
+        1.65746,
+        0.880369,
+        0.521229
+      ],
+      "k": [
+        9.223869,
+        6.269523,
+        4.837001
+      ],
+      "roughness": 0.10000000149011612,
+      "type": "conductor"
+    },
+    "ChoppingKnifeHandle": {
+      "reflectance": [
+        0.028991,
+        0.028991,
+        0.028991
+      ],
+      "roughness": 0.10000000149011612,
+      "type": "coateddiffuse"
+    },
+    "ChromeHandle": {
+      "reflectance": [
+        0.64,
+        0.64,
+        0.64
+      ],
+      "type": "diffuse"
+    },
+    "CookerBlack": {
+      "reflectance": [
+        0.015396,
+        0.015396,
+        0.015396
+      ],
+      "roughness": 0.07999999821186066,
+      "type": "coateddiffuse"
+    },
+    "CookerChrome": {
+      "eta": [
+        4.369683,
+        2.916703,
+        1.654701
+      ],
+      "k": [
+        5.206434,
+        4.231365,
+        3.754947
+      ],
+      "roughness": 0.10000000149011612,
+      "type": "conductor"
+    },
+    "CookerGlass": {
+      "eta": 1.5,
+      "type": "dielectric"
+    },
+    "CookerIron": {
+      "reflectance": [
+        0.001373,
+        0.001373,
+        0.001373
+      ],
+      "roughness": 0.019999999552965164,
+      "type": "coateddiffuse"
+    },
+    "CupboardUnits": {
+      "reflectance": [
+        0.547857,
+        0.547857,
+        0.547857
+      ],
+      "type": "diffuse"
+    },
+    "Cushion1": {
+      "reflectance": 1.0,
+      "texture": {
+        "file": "textures/cushion-red.tga",
+        "linear": false,
+        "uvOffset": [
+          0.0,
+          0.0
+        ],
+        "uvScale": [
+          1.0,
+          1.0
+        ]
+      },
+      "type": "diffuse"
+    },
+    "CushionTies": {
+      "reflectance": 1.0,
+      "texture": {
+        "file": "textures/cushion-red.tga",
+        "linear": false,
+        "uvOffset": [
+          0.0,
+          0.0
+        ],
+        "uvScale": [
+          1.0,
+          1.0
+        ]
+      },
+      "type": "diffuse"
+    },
+    "Cutlery": {
+      "eta": [
+        4.369683,
+        2.916703,
+        1.654701
+      ],
+      "k": [
+        5.206434,
+        4.231365,
+        3.754947
+      ],
+      "roughness": 0.10000000149011612,
+      "type": "conductor"
+    },
+    "ExtractorHood": {
+      "eta": [
+        4.369683,
+        2.916703,
+        1.654701
+      ],
+      "k": [
+        5.206434,
+        4.231365,
+        3.754947
+      ],
+      "roughness": 0.07999999821186066,
+      "type": "conductor"
+    },
+    "Floor": {
+      "reflectance": 1.0,
+      "roughness": 0.10000000149011612,
+      "texture": {
+        "file": "textures/wood.tga",
+        "linear": false,
+        "uvOffset": [
+          0.0,
+          0.0
+        ],
+        "uvScale": [
+          1.0,
+          1.0
+        ]
+      },
+      "type": "coateddiffuse"
+    },
+    "Grout": {
+      "reflectance": [
+        0.79311,
+        0.79311,
+        0.79311
+      ],
+      "type": "diffuse"
+    },
+    "Home": {
+      "reflectance": [
+        0.578596,
+        0.578596,
+        0.578596
+      ],
+      "type": "diffuse"
+    },
+    "Kettle": {
+      "eta": [
+        4.369683,
+        2.916703,
+        1.654701
+      ],
+      "k": [
+        5.206434,
+        4.231365,
+        3.754947
+      ],
+      "roughness": 0.05000000074505806,
+      "type": "conductor"
+    },
+    "KettleGreen": {
+      "reflectance": [
+        0.039947,
+        0.14198,
+        0.003303
+      ],
+      "roughness": 0.10000000149011612,
+      "type": "coateddiffuse"
+    },
+    "KettleHandle": {
+      "reflectance": [
+        0.00631,
+        0.00631,
+        0.00631
+      ],
+      "roughness": 0.10000000149011612,
+      "type": "coateddiffuse"
+    },
+    "Lamp": {
+      "reflectance": [
+        0.541798,
+        0.297653,
+        0.052842
+      ],
+      "roughness": 0.10000000149011612,
+      "type": "coateddiffuse"
+    },
+    "LampCable": {
+      "reflectance": [
+        0.479179,
+        0.479179,
+        0.479179
+      ],
+      "type": "diffuse"
+    },
+    "LampInside": {
+      "reflectance": [
+        0.578596,
+        0.578596,
+        0.578596
+      ],
+      "type": "diffuse"
+    },
+    "LeftPage": {
+      "reflectance": 1.0,
+      "roughness": 0.05000000074505806,
+      "texture": {
+        "file": "textures/Kitchen-book-leftpage.tga",
+        "linear": false,
+        "uvOffset": [
+          0.0,
+          0.0
+        ],
+        "uvScale": [
+          1.0,
+          1.0
+        ]
+      },
+      "type": "coateddiffuse"
+    },
+    "MetalHandles": {
+      "eta": [
+        4.369683,
+        2.916703,
+        1.654701
+      ],
+      "k": [
+        5.206434,
+        4.231365,
+        3.754947
+      ],
+      "roughness": 0.07500000298023224,
+      "type": "conductor"
+    },
+    "Microwave": {
+      "eta": [
+        1.65746,
+        0.880369,
+        0.521229
+      ],
+      "k": [
+        9.223869,
+        6.269523,
+        4.837001
+      ],
+      "roughness": 0.10000000149011612,
+      "type": "conductor"
+    },
+    "MicrowaveBack": {
+      "eta": [
+        1.65746,
+        0.880369,
+        0.521229
+      ],
+      "k": [
+        9.223869,
+        6.269523,
+        4.837001
+      ],
+      "roughness": 0.10000000149011612,
+      "type": "conductor"
+    },
+    "MicrowaveDigital": {
+      "eta": 1.5,
+      "type": "dielectric"
+    },
+    "MicrowaveGlass": {
+      "eta": 1.5,
+      "type": "dielectric"
+    },
+    "MushroomEnds": {
+      "reflectance": 1.0,
+      "texture": {
+        "file": "textures/Kitchen-mushroom-texture.tga",
+        "linear": false,
+        "uvOffset": [
+          0.0,
+          0.0
+        ],
+        "uvScale": [
+          1.0,
+          1.0
+        ]
+      },
+      "type": "diffuse"
+    },
+    "Mushrooms": {
+      "reflectance": [
+        0.300837,
+        0.281435,
+        0.243189
+      ],
+      "type": "diffuse"
+    },
+    "Pepper-Green": {
+      "reflectance": [
+        0.030257,
+        0.197516,
+        0.0
+      ],
+      "roughness": 0.10000000149011612,
+      "type": "coateddiffuse"
+    },
+    "Pepper-Red": {
+      "reflectance": [
+        0.476177,
+        0.0,
+        0.0
+      ],
+      "roughness": 0.10000000149011612,
+      "type": "coateddiffuse"
+    },
+    "Pepper-Yellow": {
+      "reflectance": [
+        1.0,
+        0.20471,
+        0.0
+      ],
+      "roughness": 0.10000000149011612,
+      "type": "coateddiffuse"
+    },
+    "PepperStems": {
+      "reflectance": [
+        0.136099,
+        0.284452,
+        0.005522
+      ],
+      "type": "diffuse"
+    },
+    "Plates": {
+      "reflectance": [
+        0.578596,
+        0.578596,
+        0.578596
+      ],
+      "roughness": 0.009999999776482582,
+      "type": "coateddiffuse"
+    },
+    "PotHandles": {
+      "reflectance": [
+        0.00631,
+        0.00631,
+        0.00631
+      ],
+      "roughness": 0.10000000149011612,
+      "type": "coateddiffuse"
+    },
+    "RadioDialBack": {
+      "reflectance": 1.0,
+      "texture": {
+        "file": "textures/radio-dial-idea.tga",
+        "linear": false,
+        "uvOffset": [
+          0.0,
+          0.0
+        ],
+        "uvScale": [
+          1.0,
+          1.0
+        ]
+      },
+      "type": "diffuse"
+    },
+    "RadioDialLine": {
+      "eta": [
+        0.15,
+        0.14,
+        0.13
+      ],
+      "k": [
+        4.83,
+        3.12,
+        2.14
+      ],
+      "roughness": 0.0010000000474974513,
+      "type": "conductor"
+    },
+    "RadioEdges": {
+      "eta": [
+        0.15,
+        0.14,
+        0.13
+      ],
+      "k": [
+        4.83,
+        3.12,
+        2.14
+      ],
+      "roughness": 0.0010000000474974513,
+      "type": "conductor"
+    },
+    "RadioGlass": {
+      "eta": 1.5,
+      "type": "dielectric"
+    },
+    "RadioHandle": {
+      "reflectance": [
+        0.389509,
+        0.372589,
+        0.293747
+      ],
+      "type": "diffuse"
+    },
+    "RadioInside": {
+      "reflectance": [
+        0.015078,
+        0.015078,
+        0.015078
+      ],
+      "type": "diffuse"
+    },
+    "RadioKnob": {
+      "reflectance": [
+        0.358375,
+        0.300936,
+        0.128617
+      ],
+      "type": "diffuse"
+    },
+    "RadioMetalRing": {
+      "eta": [
+        4.369683,
+        2.916703,
+        1.654701
+      ],
+      "k": [
+        5.206434,
+        4.231365,
+        3.754947
+      ],
+      "roughness": 0.10000000149011612,
+      "type": "conductor"
+    },
+    "RadioPlastic": {
+      "reflectance": [
+        0.64,
+        0.600153,
+        0.43449
+      ],
+      "type": "diffuse"
+    },
+    "RadioSurround": {
+      "reflectance": [
+        0.066822,
+        0.028495,
+        0.013827
+      ],
+      "type": "diffuse"
+    },
+    "Skirting": {
+      "reflectance": [
+        0.578913,
+        0.578913,
+        0.578913
+      ],
+      "type": "diffuse"
+    },
+    "SlicedMushroms": {
+      "reflectance": 1.0,
+      "texture": {
+        "file": "textures/Kitchen-mushroom-texture.tga",
+        "linear": false,
+        "uvOffset": [
+          0.0,
+          0.0
+        ],
+        "uvScale": [
+          1.0,
+          1.0
+        ]
+      },
+      "type": "diffuse"
+    },
+    "SmallWorktop": {
+      "reflectance": 1.0,
+      "roughness": 0.03999999910593033,
+      "texture": {
+        "file": "textures/Worktopt-light.tga",
+        "linear": false,
+        "uvOffset": [
+          0.0,
+          0.0
+        ],
+        "uvScale": [
+          1.0,
+          1.0
+        ]
+      },
+      "type": "coateddiffuse"
+    },
+    "SteelPot": {
+      "eta": [
+        1.65746,
+        0.880369,
+        0.521229
+      ],
+      "k": [
+        9.223869,
+        6.269523,
+        4.837001
+      ],
+      "roughness": 0.10000000149011612,
+      "type": "conductor"
+    },
+    "TableCross": {
+      "reflectance": [
+        0.612066,
+        0.612066,
+        0.612066
+      ],
+      "roughness": 0.10000000149011612,
+      "type": "coateddiffuse"
+    },
+    "TableMats": {
+      "reflectance": [
+        0.047366,
+        0.047366,
+        0.047366
+      ],
+      "type": "diffuse"
+    },
+    "Tabletop": {
+      "reflectance": 1.0,
+      "roughness": 0.02500000037252903,
+      "texture": {
+        "file": "textures/Tabletop-light.tga",
+        "linear": false,
+        "uvOffset": [
+          0.0,
+          0.0
+        ],
+        "uvScale": [
+          1.0,
+          1.0
+        ]
+      },
+      "type": "coateddiffuse"
+    },
+    "Tiles": {
+      "reflectance": [
+        0.394083,
+        0.325037,
+        0.263175
+      ],
+      "type": "diffuse"
+    },
+    "Tomatoes": {
+      "reflectance": [
+        0.592438,
+        0.0,
+        0.002932
+      ],
+      "roughness": 0.10000000149011612,
+      "type": "coateddiffuse"
+    },
+    "Towel": {
+      "reflectance": 1.0,
+      "texture": {
+        "file": "textures/Tea-Towel.tga",
+        "linear": false,
+        "uvOffset": [
+          0.0,
+          0.0
+        ],
+        "uvScale": [
+          1.0,
+          1.0
+        ]
+      },
+      "type": "diffuse"
+    },
+    "Utensils": {
+      "eta": [
+        4.369683,
+        2.916703,
+        1.654701
+      ],
+      "k": [
+        5.206434,
+        4.231365,
+        3.754947
+      ],
+      "roughness": 0.05000000074505806,
+      "type": "conductor"
+    },
+    "WallSocket": {
+      "reflectance": [
+        0.571765,
+        0.563535,
+        0.559972
+      ],
+      "type": "diffuse"
+    },
+    "Walls": {
+      "reflectance": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "type": "diffuse"
+    },
+    "WhitePot": {
+      "reflectance": [
+        0.578596,
+        0.578596,
+        0.578596
+      ],
+      "roughness": 0.009999999776482582,
+      "type": "coateddiffuse"
+    },
+    "Window": {
+      "reflectance": [
+        0.571765,
+        0.563535,
+        0.559972
+      ],
+      "type": "diffuse"
+    },
+    "WindowFrame": {
+      "reflectance": [
+        0.572423,
+        0.572423,
+        0.572423
+      ],
+      "type": "diffuse"
+    },
+    "WindowLock": {
+      "eta": [
+        0.15,
+        0.14,
+        0.13
+      ],
+      "k": [
+        4.83,
+        3.12,
+        2.14
+      ],
+      "roughness": 0.0010000000474974513,
+      "type": "conductor"
+    },
+    "WineGlasses": {
+      "eta": 1.5,
+      "type": "dielectric"
+    },
+    "WoodTop": {
+      "reflectance": 1.0,
+      "roughness": 0.10000000149011612,
+      "texture": {
+        "file": "textures/Tabletop-light.tga",
+        "linear": false,
+        "uvOffset": [
+          0.0,
+          0.0
+        ],
+        "uvScale": [
+          1.0,
+          1.0
+        ]
+      },
+      "type": "coateddiffuse"
+    },
+    "Worktops": {
+      "reflectance": 1.0,
+      "roughness": 0.10000000149011612,
+      "texture": {
+        "file": "textures/Worktopt-light.tga",
+        "linear": false,
+        "uvOffset": [
+          0.0,
+          0.0
+        ],
+        "uvScale": [
+          1.0,
+          1.0
+        ]
+      },
+      "type": "coateddiffuse"
+    },
+    "__inline86": {
+      "reflectance": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "type": "diffuse"
+    },
+    "__inline87": {
+      "reflectance": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "type": "diffuse"
+    },
+    "__inline88": {
+      "reflectance": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "type": "diffuse"
+    },
+    "__inline89": {
+      "reflectance": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "type": "diffuse"
+    }
+  },
+  "meshes": [
+    {
+      "file": "models/Mesh129.ply",
+      "material": "WallSocket"
+    },
+    {
+      "file": "models/Mesh165.ply",
+      "material": "WindowLock"
+    },
+    {
+      "file": "models/Mesh263.ply",
+      "material": "ExtractorHood"
+    },
+    {
+      "file": "models/Mesh126.ply",
+      "material": "CushionTies"
+    },
+    {
+      "file": "models/Mesh087.ply",
+      "material": "CushionTies"
+    },
+    {
+      "file": "models/Mesh130.ply",
+      "material": "CushionTies"
+    },
+    {
+      "file": "models/Mesh088.ply",
+      "material": "Cable"
+    },
+    {
+      "file": "models/Mesh124.ply",
+      "material": "Cushion1"
+    },
+    {
+      "file": "models/Mesh136.ply",
+      "material": "Cushion1"
+    },
+    {
+      "file": "models/Mesh251.ply",
+      "material": "Cushion1"
+    },
+    {
+      "file": "models/Mesh164.ply",
+      "material": "Cushion1"
+    },
+    {
+      "file": "models/Mesh147.ply",
+      "material": "CeilingLightFitting"
+    },
+    {
+      "file": "models/Mesh171.ply",
+      "material": "WallSocket"
+    },
+    {
+      "file": "models/Mesh140.ply",
+      "material": "BreadBinTop"
+    },
+    {
+      "file": "models/Mesh122.ply",
+      "material": "WineGlasses"
+    },
+    {
+      "file": "models/Mesh172.ply",
+      "material": "TableCross"
+    },
+    {
+      "file": "models/Mesh113.ply",
+      "material": "TableCross"
+    },
+    {
+      "file": "models/Mesh139.ply",
+      "material": "TableCross"
+    },
+    {
+      "file": "models/Mesh174.ply",
+      "material": "TableCross"
+    },
+    {
+      "file": "models/Mesh144.ply",
+      "material": "TableCross"
+    },
+    {
+      "file": "models/Mesh175.ply",
+      "material": "TableCross"
+    },
+    {
+      "file": "models/Mesh247.ply",
+      "material": "TableCross"
+    },
+    {
+      "file": "models/Mesh083.ply",
+      "material": "TableCross"
+    },
+    {
+      "file": "models/Mesh178.ply",
+      "material": "TableCross"
+    },
+    {
+      "file": "models/Mesh167.ply",
+      "material": "TableCross"
+    },
+    {
+      "file": "models/Mesh183.ply",
+      "material": "TableCross"
+    },
+    {
+      "file": "models/Mesh099.ply",
+      "material": "TableCross"
+    },
+    {
+      "file": "models/Mesh284.ply",
+      "material": "TableCross"
+    },
+    {
+      "file": "models/Mesh173.ply",
+      "material": "TableCross"
+    },
+    {
+      "file": "models/Mesh184.ply",
+      "material": "TableCross"
+    },
+    {
+      "file": "models/Mesh155.ply",
+      "material": "TableCross"
+    },
+    {
+      "file": "models/Mesh159.ply",
+      "material": "TableCross"
+    },
+    {
+      "file": "models/Mesh232.ply",
+      "material": "TableCross"
+    },
+    {
+      "file": "models/Mesh121.ply",
+      "material": "TableCross"
+    },
+    {
+      "file": "models/Mesh278.ply",
+      "material": "TableCross"
+    },
+    {
+      "file": "models/Mesh120.ply",
+      "material": "TableCross"
+    },
+    {
+      "file": "models/Mesh235.ply",
+      "material": "TableCross"
+    },
+    {
+      "file": "models/Mesh243.ply",
+      "material": "TableCross"
+    },
+    {
+      "file": "models/Mesh117.ply",
+      "material": "TableCross"
+    },
+    {
+      "file": "models/Mesh157.ply",
+      "material": "TableCross"
+    },
+    {
+      "file": "models/Mesh116.ply",
+      "material": "TableCross"
+    },
+    {
+      "file": "models/Mesh207.ply",
+      "material": "TableCross"
+    },
+    {
+      "file": "models/Mesh107.ply",
+      "material": "TableCross"
+    },
+    {
+      "file": "models/Mesh112.ply",
+      "material": "TableCross"
+    },
+    {
+      "file": "models/Mesh287.ply",
+      "material": "TableCross"
+    },
+    {
+      "file": "models/Mesh105.ply",
+      "material": "TableCross"
+    },
+    {
+      "file": "models/Mesh103.ply",
+      "material": "TableCross"
+    },
+    {
+      "file": "models/Mesh102.ply",
+      "material": "TableCross"
+    },
+    {
+      "file": "models/Mesh100.ply",
+      "material": "TableCross"
+    },
+    {
+      "file": "models/Mesh095.ply",
+      "material": "TableCross"
+    },
+    {
+      "file": "models/Mesh098.ply",
+      "material": "TableCross"
+    },
+    {
+      "file": "models/Mesh259.ply",
+      "material": "TableCross"
+    },
+    {
+      "file": "models/Mesh143.ply",
+      "material": "TableCross"
+    },
+    {
+      "file": "models/Mesh255.ply",
+      "material": "TableCross"
+    },
+    {
+      "file": "models/Mesh128.ply",
+      "material": "TableCross"
+    },
+    {
+      "file": "models/Mesh150.ply",
+      "material": "TableCross"
+    },
+    {
+      "file": "models/Mesh200.ply",
+      "material": "TableCross"
+    },
+    {
+      "file": "models/Mesh085.ply",
+      "material": "TableCross"
+    },
+    {
+      "file": "models/Mesh114.ply",
+      "material": "TableCross"
+    },
+    {
+      "file": "models/Mesh182.ply",
+      "material": "TableCross"
+    },
+    {
+      "file": "models/Mesh082.ply",
+      "material": "TableCross"
+    },
+    {
+      "file": "models/Mesh106.ply",
+      "material": "TableCross"
+    },
+    {
+      "file": "models/Mesh132.ply",
+      "material": "TableCross"
+    },
+    {
+      "file": "models/Mesh166.ply",
+      "material": "Tabletop"
+    },
+    {
+      "file": "models/Mesh161.ply",
+      "material": "WoodTop"
+    },
+    {
+      "file": "models/Mesh137.ply",
+      "material": "ExtractorHood"
+    },
+    {
+      "file": "models/Mesh145.ply",
+      "material": "Tiles"
+    },
+    {
+      "file": "models/Mesh133.ply",
+      "material": "CupboardUnits"
+    },
+    {
+      "file": "models/Mesh074.ply",
+      "material": "MetalHandles"
+    },
+    {
+      "file": "models/Mesh068.ply",
+      "material": "CupboardUnits"
+    },
+    {
+      "file": "models/Mesh125.ply",
+      "material": "CupboardUnits"
+    },
+    {
+      "file": "models/Mesh079.ply",
+      "material": "CupboardUnits"
+    },
+    {
+      "file": "models/Mesh169.ply",
+      "material": "MetalHandles"
+    },
+    {
+      "file": "models/Mesh093.ply",
+      "material": "CupboardUnits"
+    },
+    {
+      "file": "models/Mesh097.ply",
+      "material": "CupboardUnits"
+    },
+    {
+      "file": "models/Mesh181.ply",
+      "material": "CupboardUnits"
+    },
+    {
+      "file": "models/Mesh260.ply",
+      "material": "CupboardUnits"
+    },
+    {
+      "file": "models/Mesh274.ply",
+      "material": "MetalHandles"
+    },
+    {
+      "file": "models/Mesh066.ply",
+      "material": "MetalHandles"
+    },
+    {
+      "file": "models/Mesh141.ply",
+      "material": "CupboardUnits"
+    },
+    {
+      "file": "models/Mesh238.ply",
+      "material": "CookerIron"
+    },
+    {
+      "file": "models/Mesh076.ply",
+      "material": "MetalHandles"
+    },
+    {
+      "file": "models/Mesh177.ply",
+      "material": "CookerBlack"
+    },
+    {
+      "file": "models/Mesh185.ply",
+      "material": "CookerChrome"
+    },
+    {
+      "file": "models/Mesh186.ply",
+      "material": "CookerChrome"
+    },
+    {
+      "file": "models/Mesh188.ply",
+      "material": "CookerBlack"
+    },
+    {
+      "file": "models/Mesh189.ply",
+      "material": "CookerChrome"
+    },
+    {
+      "file": "models/Mesh115.ply",
+      "material": "CookerBlack"
+    },
+    {
+      "file": "models/Mesh162.ply",
+      "material": "LeftPage"
+    },
+    {
+      "file": "models/Mesh134.ply",
+      "material": "BreadBinSides"
+    },
+    {
+      "file": "models/Mesh192.ply",
+      "material": "BreadBinHandle"
+    },
+    {
+      "file": "models/Mesh131.ply",
+      "material": "BreadBinTop"
+    },
+    {
+      "file": "models/Mesh077.ply",
+      "material": "BreadBinSides"
+    },
+    {
+      "file": "models/Mesh229.ply",
+      "material": "BreadBinFront"
+    },
+    {
+      "file": "models/Mesh281.ply",
+      "material": "PotHandles"
+    },
+    {
+      "file": "models/Mesh194.ply",
+      "material": "SteelPot"
+    },
+    {
+      "file": "models/Mesh195.ply",
+      "material": "SlicedMushroms"
+    },
+    {
+      "file": "models/Mesh104.ply",
+      "material": "SlicedMushroms"
+    },
+    {
+      "file": "models/Mesh196.ply",
+      "material": "SlicedMushroms"
+    },
+    {
+      "file": "models/Mesh197.ply",
+      "material": "SlicedMushroms"
+    },
+    {
+      "file": "models/Mesh256.ply",
+      "material": "SlicedMushroms"
+    },
+    {
+      "file": "models/Mesh081.ply",
+      "material": "SlicedMushroms"
+    },
+    {
+      "file": "models/Mesh209.ply",
+      "material": "SlicedMushroms"
+    },
+    {
+      "file": "models/Mesh210.ply",
+      "material": "SlicedMushroms"
+    },
+    {
+      "file": "models/Mesh211.ply",
+      "material": "Carrots"
+    },
+    {
+      "file": "models/Mesh213.ply",
+      "material": "Carrots"
+    },
+    {
+      "file": "models/Mesh216.ply",
+      "material": "Carrots"
+    },
+    {
+      "file": "models/Mesh146.ply",
+      "material": "Carrots"
+    },
+    {
+      "file": "models/Mesh219.ply",
+      "material": "TableCross"
+    },
+    {
+      "file": "models/Mesh220.ply",
+      "material": "TableCross"
+    },
+    {
+      "file": "models/Mesh221.ply",
+      "material": "TableCross"
+    },
+    {
+      "file": "models/Mesh268.ply",
+      "material": "TableCross"
+    },
+    {
+      "file": "models/Mesh223.ply",
+      "material": "TableCross"
+    },
+    {
+      "file": "models/Mesh227.ply",
+      "material": "TableCross"
+    },
+    {
+      "file": "models/Mesh199.ply",
+      "material": "TableCross"
+    },
+    {
+      "file": "models/Mesh271.ply",
+      "material": "TableCross"
+    },
+    {
+      "file": "models/Mesh233.ply",
+      "material": "TableCross"
+    },
+    {
+      "file": "models/Mesh202.ply",
+      "material": "TableCross"
+    },
+    {
+      "file": "models/Mesh230.ply",
+      "material": "TableCross"
+    },
+    {
+      "file": "models/Mesh240.ply",
+      "material": "TableCross"
+    },
+    {
+      "file": "models/Mesh176.ply",
+      "material": "TableCross"
+    },
+    {
+      "file": "models/Mesh234.ply",
+      "material": "TableCross"
+    },
+    {
+      "file": "models/Mesh142.ply",
+      "material": "TableCross"
+    },
+    {
+      "file": "models/Mesh069.ply",
+      "material": "Worktops"
+    },
+    {
+      "file": "models/Mesh236.ply",
+      "material": "Worktops"
+    },
+    {
+      "file": "models/Mesh135.ply",
+      "material": "Floor"
+    },
+    {
+      "file": "models/Mesh153.ply",
+      "material": "Ceiling"
+    },
+    {
+      "file": "models/Mesh239.ply",
+      "material": "Walls"
+    },
+    {
+      "file": "models/Mesh242.ply",
+      "material": "Tomatoes"
+    },
+    {
+      "file": "models/Mesh244.ply",
+      "material": "MushroomEnds"
+    },
+    {
+      "file": "models/Mesh249.ply",
+      "material": "MushroomEnds"
+    },
+    {
+      "file": "models/Mesh075.ply",
+      "material": "SlicedMushroms"
+    },
+    {
+      "file": "models/Mesh291.ply",
+      "material": "Mushrooms"
+    },
+    {
+      "file": "models/Mesh254.ply",
+      "material": "Pepper-Yellow"
+    },
+    {
+      "file": "models/Mesh257.ply",
+      "material": "PepperStems"
+    },
+    {
+      "file": "models/Mesh258.ply",
+      "material": "Pepper-Green"
+    },
+    {
+      "file": "models/Mesh089.ply",
+      "material": "PepperStems"
+    },
+    {
+      "file": "models/Mesh261.ply",
+      "material": "Pepper-Red"
+    },
+    {
+      "file": "models/Mesh119.ply",
+      "material": "PepperStems"
+    },
+    {
+      "file": "models/Mesh264.ply",
+      "material": "PepperStems"
+    },
+    {
+      "file": "models/Mesh127.ply",
+      "material": "Cutlery"
+    },
+    {
+      "file": "models/Mesh091.ply",
+      "material": "Cutlery"
+    },
+    {
+      "file": "models/Mesh225.ply",
+      "material": "Cutlery"
+    },
+    {
+      "file": "models/Mesh266.ply",
+      "material": "Cutlery"
+    },
+    {
+      "file": "models/Mesh190.ply",
+      "material": "Cutlery"
+    },
+    {
+      "file": "models/Mesh245.ply",
+      "material": "Cutlery"
+    },
+    {
+      "file": "models/Mesh267.ply",
+      "material": "Cutlery"
+    },
+    {
+      "file": "models/Mesh179.ply",
+      "material": "Cutlery"
+    },
+    {
+      "file": "models/Mesh269.ply",
+      "material": "Cutlery"
+    },
+    {
+      "file": "models/Mesh270.ply",
+      "material": "Cutlery"
+    },
+    {
+      "file": "models/Mesh214.ply",
+      "material": "Cutlery"
+    },
+    {
+      "file": "models/Mesh108.ply",
+      "material": "Cutlery"
+    },
+    {
+      "file": "models/Mesh080.ply",
+      "material": "SteelPot"
+    },
+    {
+      "file": "models/Mesh272.ply",
+      "material": "PotHandles"
+    },
+    {
+      "file": "models/Mesh273.ply",
+      "material": "KettleHandle"
+    },
+    {
+      "file": "models/Mesh275.ply",
+      "material": "KettleHandle"
+    },
+    {
+      "file": "models/Mesh086.ply",
+      "material": "KettleGreen"
+    },
+    {
+      "file": "models/Mesh241.ply",
+      "material": "Kettle"
+    },
+    {
+      "file": "models/Mesh222.ply",
+      "material": "Utensils"
+    },
+    {
+      "file": "models/Mesh276.ply",
+      "material": "Utensils"
+    },
+    {
+      "file": "models/Mesh279.ply",
+      "material": "Utensils"
+    },
+    {
+      "file": "models/Mesh248.ply",
+      "material": "Utensils"
+    },
+    {
+      "file": "models/Mesh282.ply",
+      "material": "Utensils"
+    },
+    {
+      "file": "models/Mesh277.ply",
+      "material": "Utensils"
+    },
+    {
+      "file": "models/Mesh180.ply",
+      "material": "Utensils"
+    },
+    {
+      "file": "models/Mesh285.ply",
+      "material": "Utensils"
+    },
+    {
+      "file": "models/Mesh170.ply",
+      "material": "Utensils"
+    },
+    {
+      "file": "models/Mesh293.ply",
+      "material": "Utensils"
+    },
+    {
+      "file": "models/Mesh215.ply",
+      "material": "Utensils"
+    },
+    {
+      "file": "models/Mesh252.ply",
+      "material": "Utensils"
+    },
+    {
+      "file": "models/Mesh204.ply",
+      "material": "Utensils"
+    },
+    {
+      "file": "models/Mesh286.ply",
+      "material": "Utensils"
+    },
+    {
+      "file": "models/Mesh096.ply",
+      "material": "Utensils"
+    },
+    {
+      "file": "models/Mesh288.ply",
+      "material": "Utensils"
+    },
+    {
+      "file": "models/Mesh253.ply",
+      "material": "Utensils"
+    },
+    {
+      "file": "models/Mesh109.ply",
+      "material": "Utensils"
+    },
+    {
+      "file": "models/Mesh289.ply",
+      "material": "MicrowaveBack"
+    },
+    {
+      "file": "models/Mesh152.ply",
+      "material": "Microwave"
+    },
+    {
+      "file": "models/Mesh226.ply",
+      "material": "Microwave"
+    },
+    {
+      "file": "models/Mesh290.ply",
+      "material": "Microwave"
+    },
+    {
+      "file": "models/Mesh292.ply",
+      "material": "Microwave"
+    },
+    {
+      "file": "models/Mesh208.ply",
+      "material": "Microwave"
+    },
+    {
+      "file": "models/Mesh191.ply",
+      "material": "MicrowaveGlass"
+    },
+    {
+      "file": "models/Mesh201.ply",
+      "material": "MicrowaveDigital"
+    },
+    {
+      "file": "models/Mesh294.ply",
+      "material": "Microwave"
+    },
+    {
+      "file": "models/Mesh065.ply",
+      "material": "WineGlasses"
+    },
+    {
+      "file": "models/Mesh064.ply",
+      "material": "TableMats"
+    },
+    {
+      "file": "models/Mesh094.ply",
+      "material": "Plates"
+    },
+    {
+      "file": "models/Mesh063.ply",
+      "material": "BookPages"
+    },
+    {
+      "file": "models/Mesh062.ply",
+      "material": "BookCover"
+    },
+    {
+      "file": "models/Mesh092.ply",
+      "material": "BookPages"
+    },
+    {
+      "file": "models/Mesh061.ply",
+      "material": "ChoppingKnifeBlade"
+    },
+    {
+      "file": "models/Mesh059.ply",
+      "material": "ChoppingKnifeHandle"
+    },
+    {
+      "file": "models/Mesh058.ply",
+      "material": "ChoppingKnifeEdge"
+    },
+    {
+      "file": "models/Mesh057.ply",
+      "material": "ChoppingBoard"
+    },
+    {
+      "file": "models/Mesh056.ply",
+      "material": "WallSocket"
+    },
+    {
+      "file": "models/Mesh055.ply",
+      "material": "Bulb"
+    },
+    {
+      "file": "models/Mesh138.ply",
+      "material": "Grout"
+    },
+    {
+      "file": "models/Mesh224.ply",
+      "material": "WoodTop"
+    },
+    {
+      "file": "models/Mesh054.ply",
+      "material": "Tiles"
+    },
+    {
+      "file": "models/Mesh053.ply",
+      "material": "LampCable"
+    },
+    {
+      "file": "models/Mesh052.ply",
+      "material": "Lamp"
+    },
+    {
+      "file": "models/Mesh050.ply",
+      "material": "LampInside"
+    },
+    {
+      "file": "models/Mesh049.ply",
+      "material": "WindowFrame"
+    },
+    {
+      "file": "models/Mesh163.ply",
+      "material": "Window"
+    },
+    {
+      "file": "models/Mesh154.ply",
+      "material": "Window"
+    },
+    {
+      "file": "models/Mesh078.ply",
+      "material": "MetalHandles"
+    },
+    {
+      "file": "models/Mesh246.ply",
+      "material": "CupboardUnits"
+    },
+    {
+      "file": "models/Mesh048.ply",
+      "material": "WindowFrame"
+    },
+    {
+      "file": "models/Mesh047.ply",
+      "material": "WindowFrame"
+    },
+    {
+      "file": "models/Mesh046.ply",
+      "material": "WindowFrame"
+    },
+    {
+      "file": "models/Mesh045.ply",
+      "material": "WindowFrame"
+    },
+    {
+      "file": "models/Mesh044.ply",
+      "material": "WindowFrame"
+    },
+    {
+      "file": "models/Mesh043.ply",
+      "material": "WindowFrame"
+    },
+    {
+      "file": "models/Mesh041.ply",
+      "material": "WindowFrame"
+    },
+    {
+      "file": "models/Mesh193.ply",
+      "material": "WindowFrame"
+    },
+    {
+      "file": "models/Mesh040.ply",
+      "material": "WindowFrame"
+    },
+    {
+      "file": "models/Mesh218.ply",
+      "material": "WindowFrame"
+    },
+    {
+      "file": "models/Mesh039.ply",
+      "material": "WindowFrame"
+    },
+    {
+      "file": "models/Mesh187.ply",
+      "material": "Skirting"
+    },
+    {
+      "file": "models/Mesh073.ply",
+      "material": "MetalHandles"
+    },
+    {
+      "file": "models/Mesh042.ply",
+      "material": "MetalHandles"
+    },
+    {
+      "file": "models/Mesh037.ply",
+      "material": "MetalHandles"
+    },
+    {
+      "file": "models/Mesh035.ply",
+      "material": "MetalHandles"
+    },
+    {
+      "file": "models/Mesh034.ply",
+      "material": "MetalHandles"
+    },
+    {
+      "file": "models/Mesh033.ply",
+      "material": "MetalHandles"
+    },
+    {
+      "file": "models/Mesh038.ply",
+      "material": "CupboardUnits"
+    },
+    {
+      "file": "models/Mesh072.ply",
+      "material": "CupboardUnits"
+    },
+    {
+      "file": "models/Mesh231.ply",
+      "material": "CupboardUnits"
+    },
+    {
+      "file": "models/Mesh032.ply",
+      "material": "SmallWorktop"
+    },
+    {
+      "file": "models/Mesh031.ply",
+      "material": "SmallWorktop"
+    },
+    {
+      "file": "models/Mesh030.ply",
+      "material": "CupboardUnits"
+    },
+    {
+      "file": "models/Mesh029.ply",
+      "material": "CupboardUnits"
+    },
+    {
+      "file": "models/Mesh028.ply",
+      "material": "Burners"
+    },
+    {
+      "file": "models/Mesh027.ply",
+      "material": "BurnersTop"
+    },
+    {
+      "file": "models/Mesh198.ply",
+      "material": "Burners"
+    },
+    {
+      "file": "models/Mesh026.ply",
+      "material": "BurnersTop"
+    },
+    {
+      "file": "models/Mesh071.ply",
+      "material": "Burners"
+    },
+    {
+      "file": "models/Mesh149.ply",
+      "material": "BurnersTop"
+    },
+    {
+      "file": "models/Mesh025.ply",
+      "material": "Burners"
+    },
+    {
+      "file": "models/Mesh203.ply",
+      "material": "BurnersTop"
+    },
+    {
+      "file": "models/Mesh024.ply",
+      "material": "Burners"
+    },
+    {
+      "file": "models/Mesh023.ply",
+      "material": "BurnersTop"
+    },
+    {
+      "file": "models/Mesh022.ply",
+      "material": "Burners"
+    },
+    {
+      "file": "models/Mesh020.ply",
+      "material": "BurnersTop"
+    },
+    {
+      "file": "models/Mesh084.ply",
+      "material": "CookerBlack"
+    },
+    {
+      "file": "models/Mesh019.ply",
+      "material": "CookerChrome"
+    },
+    {
+      "file": "models/Mesh017.ply",
+      "material": "CookerChrome"
+    },
+    {
+      "file": "models/Mesh280.ply",
+      "material": "CookerBlack"
+    },
+    {
+      "file": "models/Mesh015.ply",
+      "material": "CookerBlack"
+    },
+    {
+      "file": "models/Mesh014.ply",
+      "material": "CookerChrome"
+    },
+    {
+      "file": "models/Mesh090.ply",
+      "material": "CookerBlack"
+    },
+    {
+      "file": "models/Mesh206.ply",
+      "material": "CookerGlass"
+    },
+    {
+      "file": "models/Mesh228.ply",
+      "material": "CupboardUnits"
+    },
+    {
+      "file": "models/Mesh111.ply",
+      "material": "CupboardUnits"
+    },
+    {
+      "file": "models/Mesh168.ply",
+      "material": "ExtractorHood"
+    },
+    {
+      "file": "models/Mesh148.ply",
+      "material": "CupboardUnits"
+    },
+    {
+      "file": "models/Mesh013.ply",
+      "material": "CupboardUnits"
+    },
+    {
+      "file": "models/Mesh012.ply",
+      "material": "CupboardUnits"
+    },
+    {
+      "file": "models/Mesh158.ply",
+      "material": "Worktops"
+    },
+    {
+      "file": "models/Mesh237.ply",
+      "material": "Worktops"
+    },
+    {
+      "file": "models/Mesh011.ply",
+      "material": "CupboardUnits"
+    },
+    {
+      "file": "models/Mesh018.ply",
+      "material": "CupboardUnits"
+    },
+    {
+      "file": "models/Mesh262.ply",
+      "material": "Walls"
+    },
+    {
+      "file": "models/Mesh010.ply",
+      "material": "Walls"
+    },
+    {
+      "file": "models/Mesh212.ply",
+      "material": "BlindEnds"
+    },
+    {
+      "file": "models/Mesh156.ply",
+      "material": "BlindStringKnob"
+    },
+    {
+      "file": "models/Mesh151.ply",
+      "material": "BlindString"
+    },
+    {
+      "file": "models/Mesh009.ply",
+      "material": "BlindWoodStrip"
+    },
+    {
+      "file": "models/Mesh110.ply",
+      "material": "Blinds"
+    },
+    {
+      "file": "models/Mesh118.ply",
+      "material": "BlindEnds"
+    },
+    {
+      "file": "models/Mesh008.ply",
+      "material": "BlindEnds"
+    },
+    {
+      "file": "models/Mesh007.ply",
+      "material": "Blinds"
+    },
+    {
+      "file": "models/Mesh250.ply",
+      "material": "RadioHandle"
+    },
+    {
+      "file": "models/Mesh021.ply",
+      "material": "RadioPlastic"
+    },
+    {
+      "file": "models/Mesh205.ply",
+      "material": "BushLogo"
+    },
+    {
+      "file": "models/Mesh067.ply",
+      "material": "BushLogo"
+    },
+    {
+      "file": "models/Mesh283.ply",
+      "material": "RadioDialLine"
+    },
+    {
+      "file": "models/Mesh005.ply",
+      "material": "RadioDialBack"
+    },
+    {
+      "file": "models/Mesh016.ply",
+      "material": "RadioMetalRing"
+    },
+    {
+      "file": "models/Mesh265.ply",
+      "material": "RadioGlass"
+    },
+    {
+      "file": "models/Mesh006.ply",
+      "material": "RadioPlastic"
+    },
+    {
+      "file": "models/Mesh004.ply",
+      "material": "RadioPlastic"
+    },
+    {
+      "file": "models/Mesh060.ply",
+      "material": "ChromeHandle"
+    },
+    {
+      "file": "models/Mesh123.ply",
+      "material": "RadioPlastic"
+    },
+    {
+      "file": "models/Mesh160.ply",
+      "material": "RadioInside"
+    },
+    {
+      "file": "models/Mesh051.ply",
+      "material": "RadioKnob"
+    },
+    {
+      "file": "models/Mesh003.ply",
+      "material": "RadioSurround"
+    },
+    {
+      "file": "models/Mesh002.ply",
+      "material": "RadioEdges"
+    },
+    {
+      "file": "models/Mesh001.ply",
+      "material": "RadioEdges"
+    },
+    {
+      "file": "models/Mesh036.ply",
+      "material": "WhitePot"
+    },
+    {
+      "file": "models/Mesh070.ply",
+      "material": "Towel"
+    },
+    {
+      "file": "models/Mesh101.ply",
+      "material": "Towel"
+    },
+    {
+      "file": "models/Mesh000.ply",
+      "material": "WallSocket"
+    },
+    {
+      "file": "models/Mesh217.ply",
+      "material": "Home"
+    },
+    {
+      "emission": [
+        16.032043,
+        16.032043,
+        16.032043
+      ],
+      "indices": [
+        0,
+        1,
+        2,
+        0,
+        2,
+        3
+      ],
+      "material": "__inline86",
+      "normals": [
+        [
+          1.99681e-21,
+          9.96628e-08,
+          1.0
+        ],
+        [
+          1.99681e-21,
+          9.96628e-08,
+          1.0
+        ],
+        [
+          1.99681e-21,
+          9.96628e-08,
+          1.0
+        ],
+        [
+          1.99681e-21,
+          9.96628e-08,
+          1.0
+        ]
+      ],
+      "positions": [
+        -0.75145,
+        0.873153,
+        -3.1173,
+        0.872078,
+        0.873153,
+        -3.1173,
+        0.872078,
+        3.07443,
+        -3.1173,
+        -0.75145,
+        3.07443,
+        -3.1173
+      ],
+      "uv": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "emission": [
+        11.221238,
+        11.221238,
+        11.221238
+      ],
+      "indices": [
+        0,
+        1,
+        2,
+        0,
+        2,
+        3
+      ],
+      "material": "__inline87",
+      "normals": [
+        [
+          -1.50996e-07,
+          -1.0,
+          -4.2715e-08
+        ],
+        [
+          -1.50996e-07,
+          -1.0,
+          -4.2715e-08
+        ],
+        [
+          -1.50996e-07,
+          -1.0,
+          -4.2715e-08
+        ],
+        [
+          -1.50996e-07,
+          -1.0,
+          -4.2715e-08
+        ]
+      ],
+      "positions": [
+        -2.3594,
+        1.6129,
+        -0.804218,
+        -2.41746,
+        1.6129,
+        -0.804218,
+        -2.41746,
+        1.6129,
+        -1.29282,
+        -2.3594,
+        1.6129,
+        -1.29282
+      ],
+      "uv": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "emission": [
+        11.221238,
+        11.221238,
+        11.221238
+      ],
+      "indices": [
+        0,
+        1,
+        2,
+        0,
+        2,
+        3
+      ],
+      "material": "__inline88",
+      "normals": [
+        [
+          -1.50996e-07,
+          -1.0,
+          -4.2715e-08
+        ],
+        [
+          -1.50996e-07,
+          -1.0,
+          -4.2715e-08
+        ],
+        [
+          -1.50996e-07,
+          -1.0,
+          -4.2715e-08
+        ],
+        [
+          -1.50996e-07,
+          -1.0,
+          -4.2715e-08
+        ]
+      ],
+      "positions": [
+        -2.3594,
+        1.6129,
+        -1.34067,
+        -2.41746,
+        1.6129,
+        -1.34067,
+        -2.41746,
+        1.6129,
+        -1.82928,
+        -2.3594,
+        1.6129,
+        -1.82928
+      ],
+      "uv": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "emission": [
+        11.221238,
+        11.221238,
+        11.221238
+      ],
+      "indices": [
+        0,
+        1,
+        2,
+        0,
+        2,
+        3
+      ],
+      "material": "__inline89",
+      "normals": [
+        [
+          -1.50996e-07,
+          -1.0,
+          -4.2715e-08
+        ],
+        [
+          -1.50996e-07,
+          -1.0,
+          -4.2715e-08
+        ],
+        [
+          -1.50996e-07,
+          -1.0,
+          -4.2715e-08
+        ],
+        [
+          -1.50996e-07,
+          -1.0,
+          -4.2715e-08
+        ]
+      ],
+      "positions": [
+        -2.3594,
+        1.6129,
+        -1.89779,
+        -2.41746,
+        1.6129,
+        -1.89779,
+        -2.41746,
+        1.6129,
+        -2.38639,
+        -2.3594,
+        1.6129,
+        -2.38639
+      ],
+      "uv": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          1.0
+        ]
+      ]
+    }
+  ],
+  "output": "LuxRender.exr",
+  "resolution": [
+    1280,
+    720
+  ],
+  "sampler": "sobol",
+  "spp": 64
+}

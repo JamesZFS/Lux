@@ -12,6 +12,8 @@ struct RGB {
 
     constexpr bool operator==(const RGB &) const = default;
 
+    RGB operator+(RGB c) const { return {r + c.r, g + c.g, b + c.b}; }
+
     RGB operator*(RGB c) const { return {r * c.r, g * c.g, b * c.b}; }
 
     RGB operator*(float s) const { return {r * s, g * s, b * s}; }

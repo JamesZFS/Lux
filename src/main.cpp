@@ -18,14 +18,16 @@ struct Options {
     std::string input, output;
     std::string integrator = "path";
     Settings settings;
-    int spp = 64, threads = std::max(1u, std::thread::hardware_concurrency()), size = 0, seed = 1;
+    int spp = 0, threads = std::max(1u, std::thread::hardware_concurrency()), size = 0, seed = 1;
     bool interactive = false;
     std::string schedule = "tile";
 };
 
 void configureArguments(CLI::App &app, Options &options) {
     options.settings.depth = -1;
-    app.add_option("scene", options.input, "JSON scene")->required()->check(CLI::ExistingFile);
+    app.add_option("scene", options.input, "Lux scene (.lux, JSON format)")
+        ->required()
+        ->check(CLI::ExistingFile);
     app.add_flag("-i,--interactive", options.interactive, "Show the preview until closed");
     app.add_option("-o,--output", options.output, "Override the scene output EXR");
     app.add_option("--integrator", options.integrator, "Estimator")
@@ -34,9 +36,8 @@ void configureArguments(CLI::App &app, Options &options) {
     app.add_option("--schedule", options.schedule, "Rendering order")
         ->check(CLI::IsMember({"tile", "sample"}))
         ->capture_default_str();
-    app.add_option("--spp", options.spp, "Samples per pixel")
-        ->check(CLI::PositiveNumber)
-        ->capture_default_str();
+    app.add_option("--spp", options.spp, "Override the scene samples per pixel")
+        ->check(CLI::PositiveNumber);
     app.add_option("--threads", options.threads, "Worker count")
         ->check(CLI::PositiveNumber)
         ->capture_default_str();
@@ -196,6 +197,8 @@ int main(int argc, char **argv) try {
     configureArguments(app, options);
     CLI11_PARSE(app, argc, argv);
     Scene scene(options.input);
+    if (!options.spp)
+        options.spp = scene.spp;
     if (options.output.empty())
         options.output = scene.output;
     if (options.settings.depth < 0)
