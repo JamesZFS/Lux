@@ -90,4 +90,12 @@ PBRT import also covers the [three production fixtures](scenes/README.md), inclu
 
 ## Scene fixtures
 
-The [scene inventory](scenes/README.md) lists the paired Lux, Mitsuba 3 and PBRT inputs and their 64-SPP OpenEXR outputs. Mitsuba `scalar_rgb` is the reference for the upcoming validation suite.
+The [scene inventory](scenes/README.md) lists the paired Lux, Mitsuba 3 and PBRT inputs and their 64-SPP OpenEXR outputs. Mitsuba `scalar_rgb` is the reference for validation.
+
+```sh
+.venv/bin/python scripts/validate.py -s cbox bathroom --spp 64 --seed 123 --silence
+```
+
+The script rebuilds Lux, renders both engines, and writes an offline HTML report with the EXRs, render log, and linear RGB metrics under `results/validation/`. Omit `--seed` to generate and record a seed, and omit `--silence` to open the report automatically. The script needs NumPy and OpenEXR in its Python environment. It locates the Mitsuba bindings through the current interpreter or the `mitsuba` CLI launcher. You can also specify `--mitsuba-python`.
+
+The report preserves the float image data. It requests extended-range output on browsers with WebGPU HDR support and uses an SDR canvas when WebGPU is unavailable. Drag the divider to compare images, press **E** for signed differences, and use **=** or **−** to adjust global exposure.

@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lux render validation</title>
+<style>
+:root { color-scheme: dark; font: 16px system-ui, sans-serif; background: #0c1118; color: #e8edf5; }
+body { margin: 0 auto; max-width: 1280px; padding: 24px clamp(16px, 4vw, 48px) 48px; }
+h1 { margin: 12px 0; font-size: clamp(24px, 4vw, 38px); }
+h2 { margin: 0; font-size: 19px; }
+p { color: #b7c3d4; }
+a { color: #9cc9fa; }
+#controls { position: sticky; top: 0; z-index: 3; background: #131c28; padding: 12px;
+  border: 1px solid #344257; border-radius: 9px; display: flex; flex-wrap: wrap;
+  align-items: center; gap: 10px 16px; }
+button { font: inherit; background: #25334a; color: inherit; border: 1px solid #526783;
+  border-radius: 5px; padding: 5px 10px; cursor: pointer; }
+button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid #9cc9fa; }
+#exposure { min-width: 11ch; font-variant-numeric: tabular-nums; }
+.scene { margin: 24px 0; overflow: hidden; border: 1px solid #344257; border-radius: 9px;
+  background: #131c28; }
+.scene header, .scene footer { padding: 11px 14px; display: flex; flex-wrap: wrap;
+  justify-content: space-between; gap: 7px 16px; }
+.stats { font: 13px ui-monospace, monospace; color: #c4cfdf; overflow-wrap: anywhere; }
+.viewer { position: relative; background: #000; }
+canvas { display: block; width: 100%; height: auto; }
+.divider { position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; background: white;
+  box-shadow: 0 0 4px #000; pointer-events: none; }
+.divider::after { content: "‹ ›"; position: absolute; top: 50%; left: 50%;
+  transform: translate(-50%, -50%); background: #0c1118; border: 1px solid white;
+  border-radius: 20px; padding: 1px 5px; white-space: nowrap; }
+.slider { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0;
+  touch-action: none; cursor: ew-resize; }
+.viewer:focus-within { outline: 2px solid #9cc9fa; outline-offset: -2px; }
+.label { position: absolute; top: 8px; padding: 3px 7px; background: #0c1118dd; pointer-events: none; }
+.left { left: 8px; } .right { right: 8px; }
+[data-difference] .slider, [data-difference] .divider, [data-difference] .label { display: none; }
+</style>
+</head>
+<body>
+<h1>Lux render validation</h1>
+<p id="settings"></p>
+<div id="controls" role="group" aria-label="Global comparison settings">
+  <button id="mode" type="button" aria-pressed="false">Signed difference (E)</button>
+  <button id="down" type="button" aria-label="Decrease exposure">−</button>
+  <output id="exposure" aria-live="polite"></output>
+  <button id="up" type="button" aria-label="Increase exposure">+</button>
+  <span id="display">Detecting display support</span>
+</div>
+<p>Drag each divider to compare Lux and Mitsuba. Use <kbd>E</kbd> for signed luminance
+difference and <kbd>=</kbd> or <kbd>−</kbd> for exposure. Green means Lux is brighter and red
+means Lux is darker. Mean differences use unexposed linear RGB.</p>
+<main id="scenes"></main>
+<script type="application/json" id="metadata">__VALIDATION_METADATA__</script>
+<script>
+"use strict";
+const metadata = JSON.parse(document.querySelector("#metadata").textContent);
+const settings = { exposure: 0, difference: false };
+const viewers = [];
+const sceneContainer = document.querySelector("#scenes");
+const status = document.querySelector("#display");
+document.querySelector("#settings").textContent =
+    `${metadata.spp} SPP per renderer · Seed ${metadata.seed} · Mitsuba scalar_rgb`;
+
+const shader = /* wgsl */ `
+struct Settings {
+    width: u32,
+    split: f32,
+    exposure: f32,
+    difference: u32,
+}
+@group(0) @binding(0) var<uniform> settings: Settings;
+@group(0) @binding(1) var<storage, read> lux: array<f32>;
+@group(0) @binding(2) var<storage, read> mitsuba: array<f32>;
+
+@vertex fn vertex(@builtin(vertex_index) i: u32) -> @builtin(position) vec4f {
+    let vertices = array(vec2f(-1, -1), vec2f(3, -1), vec2f(-1, 3));
+    return vec4f(vertices[i], 0, 1);
+}
+fn encode(linear: vec3f) -> vec3f {
+    let c = max(linear, vec3f(0));
+    return select(1.055 * pow(c, vec3f(1.0 / 2.4)) - 0.055, 12.92 * c, c < vec3f(0.0031308));
+}
+@fragment fn fragment(@builtin(position) p: vec4f) -> @location(0) vec4f {
+    let i = (u32(p.y) * settings.width + u32(p.x)) * 3u;
+    let a = vec3f(lux[i], lux[i+1u], lux[i+2u]);
+    let b = vec3f(mitsuba[i], mitsuba[i+1u], mitsuba[i+2u]);
+    var color = select(b, a, p.x / f32(settings.width) < settings.split);
+    if settings.difference == 1u {
+        let d = dot(a - b, vec3f(0.2126, 0.7152, 0.0722));
+        color = vec3f(max(-d, 0), max(d, 0), 0);
+    }
+    return vec4f(encode(color * exp2(settings.exposure)), 1);
+}
+`;
+
+async function initializeGpu() {
+    try {
+        const adapter = await navigator.gpu?.requestAdapter();
+        if (!adapter) return null;
+        const device = await adapter.requestDevice();
+        const module = device.createShaderModule({ code: shader });
+        const pipeline = await device.createRenderPipelineAsync({
+            layout: "auto",
+            vertex: { module, entryPoint: "vertex" },
+            fragment: { module, entryPoint: "fragment", targets: [{ format: "rgba16float" }] },
+        });
+        return { device, pipeline };
+    } catch (error) {
+        console.warn("WebGPU unavailable:", error);
+        return null;
+    }
+}
+
+const gpu = initializeGpu().then(gpu => {
+    status.textContent = gpu ? "WebGPU · extended range" : "Standard display range";
+    return gpu;
+});
+
+function createGpuViewer(canvas, images, { device, pipeline }) {
+    const context = canvas.getContext("webgpu");
+    if (!context || images.some(image => image.byteLength > device.limits.maxStorageBufferBindingSize))
+        return null;
+    context.configure({
+        device, format: "rgba16float", colorSpace: "srgb", alphaMode: "opaque",
+        toneMapping: { mode: "extended" },
+    });
+    const data = images.map(image => {
+        const buffer = device.createBuffer({
+            size: image.byteLength, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST,
+        });
+        device.queue.writeBuffer(buffer, 0, image);
+        return buffer;
+    });
+    const uniform = device.createBuffer({
+        size: 16, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
+    });
+    const bindGroup = device.createBindGroup({
+        layout: pipeline.getBindGroupLayout(0),
+        entries: [uniform, ...data].map((buffer, binding) => ({ binding, resource: { buffer } })),
+    });
+    const values = new DataView(new ArrayBuffer(16));
+    values.setUint32(0, canvas.width, true);
+    return split => {
+        values.setFloat32(4, split, true);
+        values.setFloat32(8, settings.exposure, true);
+        values.setUint32(12, Number(settings.difference), true);
+        device.queue.writeBuffer(uniform, 0, values);
+        const encoder = device.createCommandEncoder();
+        const pass = encoder.beginRenderPass({
+            colorAttachments: [{
+                view: context.getCurrentTexture().createView(),
+                loadOp: "clear", clearValue: [0, 0, 0, 1], storeOp: "store",
+            }],
+        });
+        pass.setPipeline(pipeline);
+        pass.setBindGroup(0, bindGroup);
+        pass.draw(3);
+        pass.end();
+        device.queue.submit([encoder.finish()]);
+    };
+}
+
+function createSdrViewer(canvas, [lux, mitsuba]) {
+    const ctx = canvas.getContext("2d", { alpha: false });
+    const { width, height } = canvas;
+    const cache = [0, 1].map(() => {
+        const layer = document.createElement("canvas");
+        layer.width = width;
+        layer.height = height;
+        return layer.getContext("2d", { alpha: false });
+    });
+    const pixels = ctx.createImageData(width, height);
+    let lastExposure, lastDifference;
+    function writeLayer(layer, image, exposure) {
+        const toByte = value => {
+            const c = Math.max(0, Math.min(1, value * exposure));
+            return 255 * (c < .0031308 ? 12.92 * c : 1.055 * Math.pow(c, 1 / 2.4) - .055);
+        };
+        for (let i = 0, j = 0; i < image.length; i += 3, j += 4) {
+            if (settings.difference) {
+                const d = .2126 * (lux[i] - mitsuba[i])
+                    + .7152 * (lux[i + 1] - mitsuba[i + 1])
+                    + .0722 * (lux[i + 2] - mitsuba[i + 2]);
+                pixels.data[j] = toByte(-d);
+                pixels.data[j + 1] = toByte(d);
+                pixels.data[j + 2] = 0;
+            } else {
+                for (let channel = 0; channel < 3; channel++)
+                    pixels.data[j + channel] = toByte(image[i + channel]);
+            }
+            pixels.data[j + 3] = 255;
+        }
+        layer.putImageData(pixels, 0, 0);
+    }
+    return split => {
+        if (lastExposure !== settings.exposure || lastDifference !== settings.difference) {
+            const exposure = 2 ** settings.exposure;
+            writeLayer(cache[0], lux, exposure);
+            if (!settings.difference) writeLayer(cache[1], mitsuba, exposure);
+            lastExposure = settings.exposure;
+            lastDifference = settings.difference;
+        }
+        const x = settings.difference ? width : Math.round(split * width);
+        if (x > 0) ctx.drawImage(cache[0].canvas, 0, 0, x, height, 0, 0, x, height);
+        if (x < width)
+            ctx.drawImage(cache[1].canvas, x, 0, width - x, height, x, 0, width - x, height);
+    };
+}
+
+function element(tag, parent, text = "", className = "") {
+    const result = document.createElement(tag);
+    result.textContent = text;
+    result.className = className;
+    parent.append(result);
+    return result;
+}
+
+function formatMean(n) {
+    return n === 0 ? "0" : (n > 0 ? "+" : "") + n.toExponential(3);
+}
+
+const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) if (entry.isIntersecting) {
+        observer.unobserve(entry.target);
+        viewers[Number(entry.target.dataset.index)].load();
+    }
+}, { rootMargin: "200px" });
+
+for (const [index, scene] of metadata.scenes.entries()) {
+    const card = element("article", sceneContainer, "", "scene");
+    const header = element("header", card);
+    element("h2", header, scene.name);
+    element("span", header, `Mean signed Δ ${formatMean(scene.mean_difference)} · RGB (${
+        scene.mean_rgb.map(formatMean).join(", ")}`, "stats").textContent += ")";
+    const view = element("div", card, "", "viewer");
+    let canvas = element("canvas", view);
+    canvas.width = scene.width;
+    canvas.height = scene.height;
+    canvas.setAttribute("aria-label", `Lux and Mitsuba comparison for ${scene.name}`);
+    const divider = element("div", view, "", "divider");
+    element("span", view, "Lux", "label left");
+    element("span", view, "Mitsuba", "label right");
+    const slider = element("input", view, "", "slider");
+    slider.type = "range";
+    slider.min = 0;
+    slider.max = 1000;
+    slider.value = 500;
+    slider.setAttribute("aria-label", `Comparison divider for ${scene.name}`);
+    const footer = element("footer", card);
+    const links = element("div", footer);
+    element("a", links, "Lux EXR").href = scene.lux_exr;
+    links.append(" · ");
+    element("a", links, "Mitsuba EXR").href = scene.mitsuba_exr;
+    const info = element("span", footer, "Waiting to load", "stats");
+
+    let draw;
+    let animation;
+    function render() {
+        view.toggleAttribute("data-difference", settings.difference);
+        divider.style.left = `${slider.value / 10}%`;
+        if (draw && animation === undefined) {
+            animation = requestAnimationFrame(() => {
+                animation = undefined;
+                draw(slider.value / 1000);
+            });
+        }
+    }
+    function drag(event) {
+        const bounds = slider.getBoundingClientRect();
+        slider.value = Math.max(0, Math.min(1000, 1000 * (event.clientX - bounds.left) / bounds.width));
+        render();
+    }
+    slider.addEventListener("input", render);
+    slider.addEventListener("pointerdown", event => {
+        event.preventDefault();
+        slider.focus();
+        slider.setPointerCapture(event.pointerId);
+        drag(event);
+    });
+    slider.addEventListener("pointermove", event => {
+        if (slider.hasPointerCapture(event.pointerId)) drag(event);
+    });
+    slider.addEventListener("pointerup", drag);
+
+    const viewer = {
+        render,
+        load() {
+            info.textContent = "Loading linear RGB";
+            const script = document.createElement("script");
+            script.src = scene.pixels;
+            script.onerror = () => { info.textContent = "Could not load comparison data"; };
+            document.body.append(script);
+        },
+        async pixels(data) {
+            try {
+                const images = data.map(base64 => {
+                    let bytes;
+                    if (Uint8Array.fromBase64) {
+                        bytes = Uint8Array.fromBase64(base64);
+                    } else {
+                        const decoded = atob(base64);
+                        bytes = Uint8Array.from(decoded, ch => ch.charCodeAt(0));
+                    }
+                    if (bytes.byteLength !== scene.width * scene.height * 12)
+                        throw new Error("Unexpected image payload size");
+                    return new Float32Array(bytes.buffer);
+                });
+                const renderer = await gpu;
+                if (renderer) {
+                    try {
+                        draw = createGpuViewer(canvas, images, renderer);
+                    } catch (error) {
+                        console.warn("HDR canvas unavailable:", error);
+                        const replacement = canvas.cloneNode();
+                        canvas.replaceWith(replacement);
+                        canvas = replacement;
+                    }
+                }
+                const display = draw ? "Extended range" : "Standard range";
+                draw ??= createSdrViewer(canvas, images);
+                info.textContent = `${scene.width} × ${scene.height} · ${display}`;
+                render();
+            } catch (error) {
+                info.textContent = "Could not display comparison data";
+                console.error(error);
+            }
+        },
+    };
+    viewers.push(viewer);
+    card.dataset.index = index;
+    observer.observe(card);
+}
+
+window.validationPixels = (index, lux, mitsuba) => viewers[index].pixels([lux, mitsuba]);
+const mode = document.querySelector("#mode");
+function refresh() {
+    mode.setAttribute("aria-pressed", String(settings.difference));
+    mode.textContent = settings.difference ? "Image comparison (E)" : "Signed difference (E)";
+    document.querySelector("#exposure").textContent =
+        `${settings.exposure >= 0 ? "+" : ""}${settings.exposure.toFixed(1)} stops`;
+    viewers.forEach(viewer => viewer.render());
+}
+function adjust(amount) {
+    // Limit the UI to finite values that are useful for image inspection.
+    settings.exposure = Math.max(-32, Math.min(32, settings.exposure + amount));
+    refresh();
+}
+function toggle() {
+    settings.difference = !settings.difference;
+    refresh();
+}
+mode.addEventListener("click", toggle);
+document.querySelector("#up").addEventListener("click", () => adjust(.5));
+document.querySelector("#down").addEventListener("click", () => adjust(-.5));
+document.addEventListener("keydown", event => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.target.isContentEditable) return;
+    if (event.key.toLowerCase() === "e" && !event.repeat) toggle();
+    else if (["=", "+"].includes(event.key)) adjust(.5);
+    else if (event.key === "-") adjust(-.5);
+    else return;
+    event.preventDefault();
+});
+refresh();
+</script>
+</body>
+</html>
