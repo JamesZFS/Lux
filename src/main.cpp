@@ -17,7 +17,7 @@ namespace lux {
 
 struct Options {
     std::string input, output;
-    std::string integrator = "path";
+    std::string integrator;
     Settings settings;
     int spp = 0, threads = std::max(1u, std::thread::hardware_concurrency()), size = 0, seed = 1;
     bool interactive = false, float32 = false;
@@ -33,9 +33,9 @@ void configureArguments(CLI::App &app, Options &options) {
     app.add_option("-o,--output", options.output, "Override the scene output EXR");
     app.add_flag("--float32", options.float32,
                  "Save 32-bit float EXR channels (default: 16-bit half)");
-    app.add_option("--integrator", options.integrator, "Estimator")
-        ->check(CLI::IsMember({"normal", "depth", "direct", "simplepath", "path"}))
-        ->capture_default_str();
+    app.add_option("--integrator", options.integrator, "Override the scene estimator")
+        ->check(
+            CLI::IsMember({"normal", "depth", "direct", "simplepath", "simplevolpath", "path"}));
     app.add_option("--schedule", options.schedule, "Rendering order")
         ->check(CLI::IsMember({"tile", "sample"}))
         ->capture_default_str();
@@ -177,7 +177,8 @@ int main(int argc, char **argv) try {
         height = options.size ? options.size : scene.height;
     if (width <= 0 || height <= 0 || width > 16384 || height > 16384)
         throw std::invalid_argument("Invalid resolution");
-    const auto integrator = makeIntegrator(options.integrator, options.settings);
+    const auto integrator = makeIntegrator(
+        options.integrator.empty() ? scene.integrator : options.integrator, options.settings);
     Film film(width, height);
     const RenderOptions renderOptions{options.spp, options.threads, uint64_t(options.seed),
                                       options.schedule == "sample"};

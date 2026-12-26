@@ -29,6 +29,8 @@ struct RGB {
 
     RGB &operator*=(RGB c) { return *this = *this * c; }
 
+    RGB &operator*=(float s) { return *this = *this * s; }
+
     RGB &operator/=(float s) { return *this = *this / s; }
 
     float maxChannel() const { return std::max({r, g, b}); }

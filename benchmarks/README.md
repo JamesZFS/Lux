@@ -53,10 +53,29 @@ The current platform reports `macOS-27.3.1-arm64-arm-64bit-Mach-O`, compared wit
 
 Mitsuba and Lux use RGB transport, while PBRT uses spectral transport. The supplied scene versions can differ in scattering models, path limits, geometry or film encoding. Use these measurements to compare process cost at the same sample budget. An equal-error comparison would require a separate experiment.
 
+## V1–V2 homogeneous volume milestone
+
+Medians of three fresh processes at 8 SPP with eight requested threads. Mitsuba used `scalar_rgb`. [Raw runs, scene hashes and executable fingerprints](V1-V2.json).
+
+| Scene | Film | Lux s | PBRT s | Mitsuba s | Lux MiB | PBRT MiB | Mitsuba MiB |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| cbox | 1024 × 1024 | 0.642 | 2.494 | 1.429 | 52.38 | 82.97 | 71.19 |
+| veach-mis | 1280 × 720 | 0.454 | 1.841 | 0.848 | 48.08 | 76.31 | 73.58 |
+| cbox-fog | 1024 × 1024 | 0.622 | 2.682 | 2.686 | 52.31 | 82.69 | 74.36 |
+| cloud-balls | 1280 × 720 | 0.536 | 3.120 | 0.979 | 60.44 | 85.70 | 109.03 |
+| bunny | 1280 × 720 | 0.474 | 2.202 | 1.373 | 107.31 | 138.27 | 199.36 |
+
+| Lux scene | Wall vs. S6_2 | RSS vs. S6_2 | Wall vs. S5 | RSS vs. S5 |
+| --- | ---: | ---: | ---: | ---: |
+| cbox | +0.56% | -0.09% | +9.54% | +0.75% |
+| veach-mis | +1.19% | +0.33% | +9.93% | +0.16% |
+
+This run reports `macOS-27.3.1-arm64-arm-64bit-Mach-O`. S6_2 reports `macOS-27.3.1-arm64-arm-64bit-Mach-O` and S5 reports `macOS-27.2-arm64-arm-64bit-Mach-O`. Compared with S6_2, changed executable fingerprints: `lux`. Changed surface scene inputs: none. The three volume fixtures establish their first baseline. The volume estimators and sampling strategies differ across renderers, so the results measure fixed-sample process cost.
+
 ## Method and limitations
 
 - CPU path tracing at 8 SPP with eight requested rendering threads. Each run is serial. The current benchmark rotates renderer order across the three repeats. No explicit warm-up or cache flush. Background system activity can affect timings.
-- [Measurement code](../tools/benchmark.py) times process launch through exit, including scene parsing, geometry and acceleration structure builds, transport, EXR output and shutdown. Offline scene conversion, Python analysis and display are excluded. Peak RSS comes from each child's wait4 result in bytes on macOS and KiB on Linux, converted to MiB. This includes shared resident pages and differs from a heap allocation count.
+- [Measurement code](../scripts/benchmark.py) times process launch through exit, including scene parsing, geometry and acceleration structure builds, transport, EXR output and shutdown. Offline scene conversion, Python analysis and display are excluded. Peak RSS comes from each child's wait4 result in bytes on macOS and KiB on Linux, converted to MiB. This includes shared resident pages and differs from a heap allocation count.
 - Native uses RGB, PCG, Embree and tile scheduling. PBRT v4 uses spectral transport and its own sampler, light selection, acceleration and output pipeline. Both use the same camera and nominal sample budget. San Miguel uses the full film, box filtering and surface path tracing in both. The [development history](../HISTORY.md) describes remaining model differences.
 - These results compare cost at fixed SPP. They do not measure time to equal image error. Keep high-SPP correctness checks separate from the benchmark.
 
@@ -67,7 +86,17 @@ Build Release and install the [scene assets](../scenes/README.md). Run from the 
 ```sh
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
 cmake --build build --parallel 8
-python3 tools/benchmark.py V1
+python3 scripts/benchmark.py V1
 ```
 
-The [runner](../tools/benchmark.py) defaults to eight threads, 8 SPP and three repeats. Use `--scene cbox --scene veach-mis` for the two common historical workloads or `--spp 64` for a separate full-budget record. Choose a fresh label because the runner preserves existing JSON records. Output images go to a temporary directory, and per-process logs go to `results/benchmark/<label>/`.
+The [runner](../scripts/benchmark.py) uses Mitsuba’s `scalar_rgb` for CPU benchmarking and defaults to eight threads, 8 SPP and three repeats. Use `--scene cbox --scene veach-mis` for the two common historical workloads or `--spp 64` for a separate full-budget record. Choose a fresh label because the runner preserves existing JSON records. Output images go to a temporary directory, and per-process logs go to `results/benchmark/<label>/`.
+
+## Plot a benchmark
+
+Install Matplotlib in the Python environment used for plotting. Run the [plot script](../scripts/plot_benchmark.py) on a saved benchmark JSON file to produce a single-page grouped wall-time and peak-memory chart. Every scene appears in JSON order, and the page grows to fit larger scene sets.
+
+```sh
+python3 scripts/plot_benchmark.py benchmarks/Lux-interiors.json -o build/Lux-interiors-barplot.pdf
+```
+
+Omit `-o` to write `<input-stem>-barplot.pdf` beside the input. Use a `.png` output path for a raster image.

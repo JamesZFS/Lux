@@ -93,6 +93,14 @@ Diffuse, `coateddiffuse` and `diffusetransmission` support an optional `texture`
 
 For a PBRT equal-area environment, set `"environment": {"file":"sky.exr","scale":15,"rotateZ":125}`. The [integrators](src/integrator.cpp) use the same luminance-weighted solid-angle density for direct illumination and BSDF escape weights. The input must be a square equal-area EXR with its data window starting at the origin.
 
+### Homogeneous media
+
+Define named `phases` and `media` objects in the scene. Phase types are `isotropic` and `hg`. The HG parameter `g` lies in `(-1, 1)`, and positive values favor forward scattering. A `homogeneous` medium takes `mu_t` and `albedo` as nonnegative scalars or RGB triples, with albedo bounded by one, and `phase` names its phase function. Lux computes `mu_s = mu_t * albedo`. `mu_t - mu_s` is absorption and `mu_n` is zero.
+
+A mesh or sphere can name an `interior` medium on the side opposite its geometric normal and an `exterior` medium on the side the normal points toward. Omitting either field means vacuum on that side. Set `camera.medium` when the camera starts inside a volume. The `null` material passes the ray through an interface with unchanged direction and no scattering bounce. A dielectric changes the current medium on transmission.
+
+Scenes that define media default to `simplevolpath`. This integrator samples free-flight distances and continues with phase or BSDF sampling. It uses an equal RGB mixture for free flights, weighting a collision by `T * mu_s` divided by its proposal density and an escape by `T` divided by its proposal probability. See the [volume fixtures](scenes/README.md#homogeneous-volume-fixtures) for regeneration and reference rendering.
+
 ## Scene conversion
 
 The [C++ converter](tools/scene_convert.cpp) selects the direction from the filename extensions.
@@ -121,7 +129,7 @@ python3 tools/format_lux.py scenes/*/scene.lux
 
 ## Scene fixtures
 
-The [scene inventory](scenes/README.md) lists the paired Lux, Mitsuba 3 and PBRT inputs and their 64-SPP OpenEXR outputs. Mitsuba `scalar_rgb` is the reference for validation.
+The [scene inventory](scenes/README.md) lists the paired Lux, Mitsuba 3 and PBRT inputs and their 64-SPP OpenEXR outputs. Generate Mitsuba references with `scripts/render_references.py` in `metal_ad_rgb`. CPU benchmarks use `scalar_rgb`. Other Mitsuba render commands use Mitsuba’s configured default.
 
 ```sh
 .venv/bin/python scripts/validate.py -s cbox bathroom --spp 64 --seed 123 --silence

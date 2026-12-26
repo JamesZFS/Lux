@@ -1,4 +1,5 @@
 #include "integrator.hpp"
+#include "medium.hpp"
 #include <format>
 
 namespace lux {
@@ -51,7 +52,7 @@ struct PathState {
     float previousPdf = 0;
     RGB absorption{};
 
-    void attenuate(float distance) {
+    void attenuate(float distance) {  // ! bad design. Absorption should exclusively be handled by the volume renderer in the future
         if (absorption.maxChannel() == 0)
             return;
         throughput *= RGB{std::exp(-absorption.r * distance), std::exp(-absorption.g * distance),
@@ -85,12 +86,14 @@ struct PathState {
             absorption = cosine > 0 ? hit.mesh->absorption : RGB{};
         previousPdf = sample.pdf;
         ray = {hit.offsetOrigin(sample.wi), sample.wi};
-        if (roulette) {
-            const float survive = std::clamp(throughput.maxChannel(), .05f, .95f);
-            if (rng.next() >= survive)
-                return false;
-            throughput /= survive;
-        }
+        return !roulette || survive(rng);
+    }
+
+    bool survive(Sampler &rng) {
+        const float probability = std::clamp(throughput.maxChannel(), .05f, .95f);
+        if (rng.next() >= probability)
+            return false;
+        throughput /= probability;
         return true;
     }
 };
@@ -138,6 +141,68 @@ RGB SimplePathIntegrator::radiance(const Scene &scene, Ray ray, Sampler &rng) co
 
         if (!path.advance(hit, facingNormal(hit, wo), rng, depth + 1 >= settings.rrDepth))
             break;
+    }
+    return radianceEstimate;
+}
+
+RGB SimpleVolPathIntegrator::radiance(const Scene &scene, Ray ray, Sampler &rng) const {
+    PathState path{ray};
+    const Medium *medium = scene.cameraMedium;
+    RGB radianceEstimate{};
+    int depth = 0;
+    while (true) {
+        Hit hit;
+        const bool hitSurface = scene.intersect(path.ray, hit);
+        const float limit = hitSurface ? hit.distance : path.ray.limit;
+
+        if (medium) {
+            const auto ffSample = medium->sampleFreeFlight(path.ray, limit, rng);
+            path.throughput *= ffSample.weight;
+            if (path.throughput.maxChannel() == 0)
+                break;
+            if (ffSample.scattered) {
+                if (depth >= settings.depth)
+                    break;
+                path.attenuate(ffSample.distance);
+                const auto phSample = medium->phase().sample(-path.ray.direction, rng);
+                path.throughput *= phSample.weight;
+                path.ray = {path.ray.at(ffSample.distance), phSample.wi};
+                if (++depth >= settings.rrDepth && !path.survive(rng))
+                    break;
+                continue;
+            }
+        }
+
+        if (!hitSurface) {
+            radianceEstimate += path.throughput * scene.sky(path.ray.direction);
+            break;
+        }
+        path.attenuate(hit.distance);
+        const Vec3 direction = path.ray.direction;
+        const float incidentCosine = dot(direction, hit.geometricNormal);
+        if (hit.mesh->hasOpacity() && rng.next() >= hit.opacity()) {
+            path.ray.origin = hit.offsetOrigin(direction);
+            continue;
+        }
+
+        const auto crossBoundary = [&] {
+            if (hit.mesh->isMediumBoundary())
+                medium = incidentCosine < 0 ? hit.mesh->interior : hit.mesh->exterior;
+        };
+        if (hit.mesh->material->isNull()) {
+            crossBoundary();
+            path.ray.origin = hit.offsetOrigin(direction);
+            continue;
+        }
+
+        const Vec3 wo = -direction;
+        radianceEstimate += path.throughput * hit.emitted(wo);
+        if (depth >= settings.depth)
+            break;
+        if (!path.advance(hit, facingNormal(hit, wo), rng, ++depth >= settings.rrDepth))
+            break;
+        if (incidentCosine * dot(path.ray.direction, hit.geometricNormal) > 0)
+            crossBoundary();
     }
     return radianceEstimate;
 }
@@ -190,6 +255,8 @@ std::unique_ptr<Integrator> makeIntegrator(std::string_view name, Settings setti
         return std::make_unique<DirectIntegrator>(settings);
     if (name == "simplepath")
         return std::make_unique<SimplePathIntegrator>(settings);
+    if (name == "simplevolpath")
+        return std::make_unique<SimpleVolPathIntegrator>(settings);
     if (name == "path")
         return std::make_unique<PathIntegrator>(settings);
     throw std::invalid_argument(std::format("Unknown integrator {}", name));

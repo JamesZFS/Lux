@@ -1,0 +1,1191 @@
+Integrator "volpath" "integer maxdepth" [10]
+Transform [1 0 0 0 -0 0.973635621 -0.228108917 0 0 -0.228108917 -0.973635621 0 -0 -2.16425289 11.8049146 1]
+Camera "perspective" "float fov" [33]
+Sampler "independent" "integer pixelsamples" [64]
+Film "rgb" "integer xresolution" [1280] "integer yresolution" [720] "string filename" ["PbrtRender.exr"]
+PixelFilter "box"
+WorldBegin
+MakeNamedMedium "cloud-000" "string type" ["homogeneous"] "rgb sigma_a" [0.114245203 0.160532205 0.0151428469] "rgb sigma_s" [2.91432418 2.86803718 3.01342654] "float g" [0.35]
+MakeNamedMedium "cloud-001" "string type" ["homogeneous"] "rgb sigma_a" [0.376447933 0.0757416448 0.012777296] "rgb sigma_s" [2.17901126 2.47971755 2.5426819] "float g" [0.35]
+MakeNamedMedium "cloud-002" "string type" ["homogeneous"] "rgb sigma_a" [0.0420461917 0.323057532 0.0168785952] "rgb sigma_s" [3.33367284 3.0526615 3.35884044] "float g" [0.35]
+MakeNamedMedium "cloud-003" "string type" ["homogeneous"] "rgb sigma_a" [0.650229962 0.0165445637 0.508347118] "rgb sigma_s" [2.65868277 3.29236817 2.80056561] "float g" [0.35]
+MakeNamedMedium "cloud-004" "string type" ["homogeneous"] "rgb sigma_a" [0.425657526 0.0177488319 0.0138204084] "rgb sigma_s" [2.33842416 2.74633285 2.75026127] "float g" [0.35]
+MakeNamedMedium "cloud-005" "string type" ["homogeneous"] "rgb sigma_a" [0.718824582 0.429852282 0.372169753] "rgb sigma_s" [2.95011411 3.23908641 3.29676894] "float g" [0.35]
+MakeNamedMedium "cloud-006" "string type" ["homogeneous"] "rgb sigma_a" [0.330306295 0.0178511751 0.187701489] "rgb sigma_s" [3.23992872 3.55238384 3.38253353] "float g" [0.35]
+MakeNamedMedium "cloud-007" "string type" ["homogeneous"] "rgb sigma_a" [0.285068902 0.0134962527 0.203201039] "rgb sigma_s" [2.41418163 2.68575428 2.49604949] "float g" [0.35]
+MakeNamedMedium "cloud-008" "string type" ["homogeneous"] "rgb sigma_a" [0.0462762588 0.002926034 0.00573233223] "rgb sigma_s" [0.538930541 0.582280766 0.579474468] "float g" [0.35]
+MakeNamedMedium "cloud-009" "string type" ["homogeneous"] "rgb sigma_a" [0.0181447024 0.368402411 0.368269249] "rgb sigma_s" [3.61079577 3.26053806 3.26067122] "float g" [0.35]
+MakeNamedMedium "cloud-010" "string type" ["homogeneous"] "rgb sigma_a" [0.395950019 0.850057188 0.64697464] "rgb sigma_s" [3.58015448 3.12604731 3.32912986] "float g" [0.35]
+MakeNamedMedium "cloud-011" "string type" ["homogeneous"] "rgb sigma_a" [0.666051202 0.323759327 0.0155943233] "rgb sigma_s" [2.45281346 2.79510533 3.10327034] "float g" [0.35]
+MakeNamedMedium "cloud-012" "string type" ["homogeneous"] "rgb sigma_a" [0.727271368 0.339445906 0.198425111] "rgb sigma_s" [2.52651169 2.91433716 3.05535795] "float g" [0.35]
+MakeNamedMedium "cloud-013" "string type" ["homogeneous"] "rgb sigma_a" [0.393452792 0.294920024 0.0102166319] "rgb sigma_s" [1.64987359 1.74840636 2.03310975] "float g" [0.35]
+MakeNamedMedium "cloud-014" "string type" ["homogeneous"] "rgb sigma_a" [0.261710929 0.184441918 0.0108073505] "rgb sigma_s" [1.89975917 1.97702819 2.15066275] "float g" [0.35]
+MakeNamedMedium "cloud-015" "string type" ["homogeneous"] "rgb sigma_a" [0.588255797 0.317429901 0.0145163717] "rgb sigma_s" [2.31501854 2.58584444 2.88875797] "float g" [0.35]
+MakeNamedMedium "cloud-016" "string type" ["homogeneous"] "rgb sigma_a" [0.817797202 0.558763475 1.09100993] "rgb sigma_s" [4.51332175 4.77235547 4.24010902] "float g" [0.35]
+MakeNamedMedium "cloud-017" "string type" ["homogeneous"] "rgb sigma_a" [0.111251024 0.163006613 0.0288097467] "rgb sigma_s" [1.64000332 1.58824774 1.7224446] "float g" [0.35]
+MakeNamedMedium "cloud-018" "string type" ["homogeneous"] "rgb sigma_a" [0.389655336 0.0152774087 0.0152774087] "rgb sigma_s" [2.6658264 3.04020433 3.04020433] "float g" [0.35]
+MakeNamedMedium "cloud-019" "string type" ["homogeneous"] "rgb sigma_a" [0.284301546 0.144221593 0.325434342] "rgb sigma_s" [2.61535935 2.7554393 2.57422655] "float g" [0.35]
+MakeNamedMedium "cloud-020" "string type" ["homogeneous"] "rgb sigma_a" [0.264256502 0.413627324 0.299529747] "rgb sigma_s" [1.36818359 1.21881276 1.33291034] "float g" [0.35]
+MakeNamedMedium "cloud-021" "string type" ["homogeneous"] "rgb sigma_a" [0.731847304 0.21029197 0.0593960501] "rgb sigma_s" [2.65724955 3.17880488 3.3297008] "float g" [0.35]
+MakeNamedMedium "cloud-022" "string type" ["homogeneous"] "rgb sigma_a" [0.244156158 0.0602771774 0.0198745464] "rgb sigma_s" [3.73075313 3.91463211 3.95503474] "float g" [0.35]
+MakeNamedMedium "cloud-023" "string type" ["homogeneous"] "rgb sigma_a" [1.07906738 0.0188128363 0.038520432] "rgb sigma_s" [2.68349988 3.74375442 3.72404683] "float g" [0.35]
+MakeNamedMedium "cloud-024" "string type" ["homogeneous"] "rgb sigma_a" [0.518697043 0.0557412392 0.1015657] "rgb sigma_s" [1.79975354 2.26270935 2.21688489] "float g" [0.35]
+MakeNamedMedium "cloud-025" "string type" ["homogeneous"] "rgb sigma_a" [0.127999593 0.116044784 0.00434876386] "rgb sigma_s" [0.741753178 0.753707987 0.865404007] "float g" [0.35]
+MakeNamedMedium "cloud-026" "string type" ["homogeneous"] "rgb sigma_a" [0.40623448 0.166529199 0.138658654] "rgb sigma_s" [3.48570194 3.72540722 3.75327776] "float g" [0.35]
+MakeNamedMedium "cloud-027" "string type" ["homogeneous"] "rgb sigma_a" [0.0205053888 0.00487233675 0.00487233675] "rgb sigma_s" [0.953961961 0.969595013 0.969595013] "float g" [0.35]
+MakeNamedMedium "cloud-028" "string type" ["homogeneous"] "rgb sigma_a" [0.0356135836 0.063979563 0.400008785] "rgb sigma_s" [3.37281221 3.34444623 3.00841701] "float g" [0.35]
+MakeNamedMedium "cloud-029" "string type" ["homogeneous"] "rgb sigma_a" [0.788360895 0.238632637 0.394736563] "rgb sigma_s" [2.56585307 3.11558133 2.9594774] "float g" [0.35]
+MakeNamedMedium "cloud-030" "string type" ["homogeneous"] "rgb sigma_a" [0.603753718 0.300303695 0.218095764] "rgb sigma_s" [3.42419647 3.72764649 3.80985442] "float g" [0.35]
+MakeNamedMedium "cloud-031" "string type" ["homogeneous"] "rgb sigma_a" [0.370574035 0.265687798 0.0162898245] "rgb sigma_s" [2.88739086 2.9922771 3.24167507] "float g" [0.35]
+MakeNamedMedium "cloud-032" "string type" ["homogeneous"] "rgb sigma_a" [0.887125175 0.197462631 0.182761523] "rgb sigma_s" [2.2731376 2.96280015 2.97750126] "float g" [0.35]
+MakeNamedMedium "cloud-033" "string type" ["homogeneous"] "rgb sigma_a" [0.441748581 0.3254227 0.379884255] "rgb sigma_s" [2.96782654 3.08415242 3.02969086] "float g" [0.35]
+MakeNamedMedium "cloud-034" "string type" ["homogeneous"] "rgb sigma_a" [0.419879634 0.685562271 0.367077749] "rgb sigma_s" [2.91582022 2.65013758 2.9686221] "float g" [0.35]
+MakeNamedMedium "cloud-035" "string type" ["homogeneous"] "rgb sigma_a" [0.160359926 0.0122194554 0.0510007914] "rgb sigma_s" [2.28353115 2.43167162 2.39289028] "float g" [0.35]
+MakeNamedMedium "cloud-036" "string type" ["homogeneous"] "rgb sigma_a" [0.223797076 0.0793182321 0.0803967658] "rgb sigma_s" [1.45118677 1.59566561 1.59458708] "float g" [0.35]
+MakeNamedMedium "cloud-037" "string type" ["homogeneous"] "rgb sigma_a" [0.545235405 0.0806749797 0.0137450201] "rgb sigma_s" [2.20376861 2.66832904 2.735259] "float g" [0.35]
+MakeNamedMedium "cloud-038" "string type" ["homogeneous"] "rgb sigma_a" [1.02356098 0.466877867 0.455922734] "rgb sigma_s" [3.00587577 3.56255888 3.57351402] "float g" [0.35]
+MakeNamedMedium "cloud-039" "string type" ["homogeneous"] "rgb sigma_a" [0.421398472 0.0873301591 0.108330162] "rgb sigma_s" [3.76811039 4.1021787 4.0811787] "float g" [0.35]
+MakeNamedMedium "cloud-040" "string type" ["homogeneous"] "rgb sigma_a" [0.567304672 0.272834848 0.0158559047] "rgb sigma_s" [2.60387626 2.89834608 3.15532503] "float g" [0.35]
+MakeNamedMedium "cloud-041" "string type" ["homogeneous"] "rgb sigma_a" [0.939094931 0.325658405 0.183470227] "rgb sigma_s" [3.71310003 4.32653656 4.46872474] "float g" [0.35]
+MakeNamedMedium "cloud-042" "string type" ["homogeneous"] "rgb sigma_a" [0.736777828 0.538141851 0.273281731] "rgb sigma_s" [3.06665918 3.26529516 3.53015528] "float g" [0.35]
+MakeNamedMedium "cloud-043" "string type" ["homogeneous"] "rgb sigma_a" [0.358045739 0.36003153 0.0431857145] "rgb sigma_s" [2.7229846 2.72099881 3.03784462] "float g" [0.35]
+MakeNamedMedium "cloud-044" "string type" ["homogeneous"] "rgb sigma_a" [0.0921565693 0.0352625617 0.00938988316] "rgb sigma_s" [1.78582006 1.84271407 1.86858675] "float g" [0.35]
+MakeNamedMedium "cloud-045" "string type" ["homogeneous"] "rgb sigma_a" [0.546004482 0.196283798 0.359447801] "rgb sigma_s" [1.58934017 1.93906086 1.77589685] "float g" [0.35]
+MakeNamedMedium "cloud-046" "string type" ["homogeneous"] "rgb sigma_a" [0.245678738 0.00806095406 0.00806095406] "rgb sigma_s" [1.36651207 1.60412986 1.60412986] "float g" [0.35]
+MakeNamedMedium "cloud-047" "string type" ["homogeneous"] "rgb sigma_a" [0.057365791 0.39069878 0.127003063] "rgb sigma_s" [2.53263461 2.19930162 2.46299734] "float g" [0.35]
+MakeNamedMedium "cloud-048" "string type" ["homogeneous"] "rgb sigma_a" [0.459537464 0.689159174 0.421392694] "rgb sigma_s" [4.09983538 3.87021367 4.13798015] "float g" [0.35]
+MakeNamedMedium "cloud-049" "string type" ["homogeneous"] "rgb sigma_a" [0.11995202 0.13276179 0.128131488] "rgb sigma_s" [1.28184923 1.26903946 1.27366976] "float g" [0.35]
+MakeNamedMedium "cloud-050" "string type" ["homogeneous"] "rgb sigma_a" [0.713151073 0.446135352 0.668681709] "rgb sigma_s" [4.24090209 4.50791781 4.28537145] "float g" [0.35]
+MakeNamedMedium "cloud-051" "string type" ["homogeneous"] "rgb sigma_a" [0.190931483 0.611225969 0.0339886325] "rgb sigma_s" [2.25480562 1.83451113 2.41174847] "float g" [0.35]
+MakeNamedMedium "cloud-052" "string type" ["homogeneous"] "rgb sigma_a" [0.516440247 0.0189184296 0.0189184296] "rgb sigma_s" [3.26724568 3.7647675 3.7647675] "float g" [0.35]
+MakeNamedMedium "cloud-053" "string type" ["homogeneous"] "rgb sigma_a" [0.817231513 0.176320275 0.0938534478] "rgb sigma_s" [3.27316972 3.91408096 3.99654779] "float g" [0.35]
+MakeNamedMedium "cloud-054" "string type" ["homogeneous"] "rgb sigma_a" [0.26475795 0.347691464 0.335890741] "rgb sigma_s" [2.63045197 2.54751846 2.55931918] "float g" [0.35]
+MakeNamedMedium "cloud-055" "string type" ["homogeneous"] "rgb sigma_a" [0.320246415 0.0122188191 0.0122188191] "rgb sigma_s" [2.1235174 2.43154499 2.43154499] "float g" [0.35]
+MakeNamedMedium "cloud-056" "string type" ["homogeneous"] "rgb sigma_a" [0.243708715 0.295725958 0.211870059] "rgb sigma_s" [1.74736762 1.69535038 1.77920628] "float g" [0.35]
+MakeNamedMedium "cloud-057" "string type" ["homogeneous"] "rgb sigma_a" [0.498042926 0.255581931 0.100598769] "rgb sigma_s" [2.90735445 3.14981544 3.3047986] "float g" [0.35]
+MakeNamedMedium "cloud-058" "string type" ["homogeneous"] "rgb sigma_a" [0.357918253 0.455650409 0.264085055] "rgb sigma_s" [3.98638307 3.88865091 4.08021627] "float g" [0.35]
+MakeNamedMedium "cloud-059" "string type" ["homogeneous"] "rgb sigma_a" [0.625264017 0.669504774 0.242033595] "rgb sigma_s" [2.43190578 2.38766502 2.8151362] "float g" [0.35]
+MakeNamedMedium "cloud-060" "string type" ["homogeneous"] "rgb sigma_a" [0.559734841 0.58208066 0.0216561245] "rgb sigma_s" [3.77149005 3.74914424 4.30956877] "float g" [0.35]
+MakeNamedMedium "cloud-061" "string type" ["homogeneous"] "rgb sigma_a" [0.00684787273 0.108297202 0.109299335] "rgb sigma_s" [1.36272667 1.26127734 1.26027521] "float g" [0.35]
+MakeNamedMedium "cloud-062" "string type" ["homogeneous"] "rgb sigma_a" [0.11439384 0.439514057 0.512356977] "rgb sigma_s" [3.02103453 2.69591431 2.62307139] "float g" [0.35]
+MakeNamedMedium "cloud-063" "string type" ["homogeneous"] "rgb sigma_a" [0.244718811 0.272572198 0.499307732] "rgb sigma_s" [3.06919717 3.04134379 2.81460825] "float g" [0.35]
+MakeNamedMedium "cloud-064" "string type" ["homogeneous"] "rgb sigma_a" [0.288028038 0.111559703 0.224902779] "rgb sigma_s" [2.66478661 2.84125495 2.72791187] "float g" [0.35]
+MakeNamedMedium "cloud-065" "string type" ["homogeneous"] "rgb sigma_a" [0.262789354 0.162042897 0.0112547902] "rgb sigma_s" [1.98816868 2.08891513 2.23970324] "float g" [0.35]
+MakeNamedMedium "cloud-066" "string type" ["homogeneous"] "rgb sigma_a" [0.300674114 0.0906983828 0.139285739] "rgb sigma_s" [1.03401354 1.24398928 1.19540192] "float g" [0.35]
+MakeNamedMedium "cloud-067" "string type" ["homogeneous"] "rgb sigma_a" [0.157158481 0.0725373073 0.251772699] "rgb sigma_s" [2.98653686 3.07115803 2.89192264] "float g" [0.35]
+MakeNamedMedium "cloud-068" "string type" ["homogeneous"] "rgb sigma_a" [0.0784887075 0.123869192 0.256063269] "rgb sigma_s" [3.07359 3.02820952 2.89601544] "float g" [0.35]
+MakeNamedMedium "cloud-069" "string type" ["homogeneous"] "rgb sigma_a" [0.573013637 0.315850433 0.358389726] "rgb sigma_s" [2.69351068 2.95067388 2.90813459] "float g" [0.35]
+MakeNamedMedium "cloud-070" "string type" ["homogeneous"] "rgb sigma_a" [0.436417974 0.424416373 0.152717453] "rgb sigma_s" [2.77502903 2.78703063 3.05872955] "float g" [0.35]
+MakeNamedMedium "cloud-071" "string type" ["homogeneous"] "rgb sigma_a" [0.411553021 0.426648637 0.466697079] "rgb sigma_s" [3.40954528 3.39444966 3.35440122] "float g" [0.35]
+MakeNamedMedium "cloud-072" "string type" ["homogeneous"] "rgb sigma_a" [0.431151886 0.154036961 0.253701532] "rgb sigma_s" [2.79268829 3.06980321 2.97013864] "float g" [0.35]
+MakeNamedMedium "cloud-073" "string type" ["homogeneous"] "rgb sigma_a" [0.349707657 0.0136967689 0.0169092879] "rgb sigma_s" [2.38964612 2.725657 2.72244448] "float g" [0.35]
+MakeNamedMedium "cloud-074" "string type" ["homogeneous"] "rgb sigma_a" [0.0984862063 0.00864156815 0.0943101108] "rgb sigma_s" [1.62982742 1.71967206 1.63400352] "float g" [0.35]
+MakeNamedMedium "cloud-075" "string type" ["homogeneous"] "rgb sigma_a" [0.533470171 0.259334821 0.274720183] "rgb sigma_s" [2.79054646 3.06468181 3.04929645] "float g" [0.35]
+MakeNamedMedium "cloud-076" "string type" ["homogeneous"] "rgb sigma_a" [0.75045214 0.715321329 0.0222918877] "rgb sigma_s" [3.7079254 3.74305621 4.43608565] "float g" [0.35]
+MakeNamedMedium "cloud-077" "string type" ["homogeneous"] "rgb sigma_a" [0.844105291 0.146733434 0.154708885] "rgb sigma_s" [2.26578883 2.96316068 2.95518523] "float g" [0.35]
+MakeNamedMedium "cloud-078" "string type" ["homogeneous"] "rgb sigma_a" [0.551922216 0.56111837 0.350552303] "rgb sigma_s" [3.75547547 3.74627931 3.95684538] "float g" [0.35]
+MakeNamedMedium "cloud-079" "string type" ["homogeneous"] "rgb sigma_a" [0.41170428 0.662615849 0.326587281] "rgb sigma_s" [2.89079947 2.6398879 2.97591646] "float g" [0.35]
+MakeNamedMedium "cloud-080" "string type" ["homogeneous"] "rgb sigma_a" [0.640325847 0.202715166 0.0136024133] "rgb sigma_s" [2.08015681 2.51776749 2.70688024] "float g" [0.35]
+MakeNamedMedium "cloud-081" "string type" ["homogeneous"] "rgb sigma_a" [0.30728872 0.181555059 0.29489672] "rgb sigma_s" [1.57026507 1.69599873 1.58265707] "float g" [0.35]
+MakeNamedMedium "cloud-082" "string type" ["homogeneous"] "rgb sigma_a" [0.267498809 0.270920438 0.208571672] "rgb sigma_s" [2.57980446 2.57638283 2.63873159] "float g" [0.35]
+MakeNamedMedium "cloud-083" "string type" ["homogeneous"] "rgb sigma_a" [0.272986942 0.397791639 0.252971463] "rgb sigma_s" [2.66110734 2.53630264 2.68112282] "float g" [0.35]
+MakeNamedMedium "cloud-084" "string type" ["homogeneous"] "rgb sigma_a" [0.313096886 0.129691819 0.0316687568] "rgb sigma_s" [1.94622099 2.12962606 2.22764912] "float g" [0.35]
+MakeNamedMedium "cloud-085" "string type" ["homogeneous"] "rgb sigma_a" [0.376599269 0.0114317104 0.154113409] "rgb sigma_s" [1.90974281 2.27491036 2.13222867] "float g" [0.35]
+MakeNamedMedium "cloud-086" "string type" ["homogeneous"] "rgb sigma_a" [0.92053057 0.333669384 0.0206529052] "rgb sigma_s" [3.21005047 3.79691166 4.10992813] "float g" [0.35]
+MakeNamedMedium "cloud-087" "string type" ["homogeneous"] "rgb sigma_a" [0.344693787 0.531760408 0.121993423] "rgb sigma_s" [3.16356166 2.97649504 3.38626203] "float g" [0.35]
+MakeNamedMedium "cloud-088" "string type" ["homogeneous"] "rgb sigma_a" [0.503693649 0.850874679 0.391407731] "rgb sigma_s" [3.51173744 3.16455641 3.62402336] "float g" [0.35]
+MakeNamedMedium "cloud-089" "string type" ["homogeneous"] "rgb sigma_a" [0.156685644 0.01435898 0.0254809367] "rgb sigma_s" [2.71511035 2.85743701 2.84631506] "float g" [0.35]
+MakeNamedMedium "cloud-090" "string type" ["homogeneous"] "rgb sigma_a" [0.113623499 0.0175771433 0.0175771433] "rgb sigma_s" [3.40180517 3.49785152 3.49785152] "float g" [0.35]
+MakeNamedMedium "cloud-091" "string type" ["homogeneous"] "rgb sigma_a" [0.835542802 0.400189735 0.0176544887] "rgb sigma_s" [2.69535494 3.13070801 3.51324326] "float g" [0.35]
+MakeNamedMedium "cloud-092" "string type" ["homogeneous"] "rgb sigma_a" [0.449889827 0.721738092 0.0172285863] "rgb sigma_s" [2.99582744 2.72397918 3.42848868] "float g" [0.35]
+MakeNamedMedium "cloud-093" "string type" ["homogeneous"] "rgb sigma_a" [0.0943161471 0.151462981 0.0109533162] "rgb sigma_s" [2.09634709 2.03920025 2.17970992] "float g" [0.35]
+MakeNamedMedium "cloud-094" "string type" ["homogeneous"] "rgb sigma_a" [0.880579658 0.0178138481 0.73924111] "rgb sigma_s" [2.68218996 3.54495577 2.8235285] "float g" [0.35]
+MakeNamedMedium "cloud-095" "string type" ["homogeneous"] "rgb sigma_a" [0.224813132 0.237074834 0.13365502] "rgb sigma_s" [1.32125367 1.30899197 1.41241179] "float g" [0.35]
+MakeNamedMedium "cloud-096" "string type" ["homogeneous"] "rgb sigma_a" [0.12051618 0.486546486 0.0343997528] "rgb sigma_s" [2.88408541 2.5180551 2.97020183] "float g" [0.35]
+MakeNamedMedium "cloud-097" "string type" ["homogeneous"] "rgb sigma_a" [0.370087541 0.561462018 0.231323905] "rgb sigma_s" [3.10023947 2.90886499 3.23900311] "float g" [0.35]
+MakeNamedMedium "cloud-098" "string type" ["homogeneous"] "rgb sigma_a" [0.660220105 0.222203133 0.0871751478] "rgb sigma_s" [3.01626262 3.45427959 3.58930757] "float g" [0.35]
+MakeNamedMedium "cloud-099" "string type" ["homogeneous"] "rgb sigma_a" [0.41896341 0.325869184 0.147395403] "rgb sigma_s" [2.29562647 2.3887207 2.56719448] "float g" [0.35]
+MakeNamedMedium "cloud-100" "string type" ["homogeneous"] "rgb sigma_a" [1.08319903 0.501165884 0.253364515] "rgb sigma_s" [4.39402851 4.97606165 5.22386302] "float g" [0.35]
+MakeNamedMedium "cloud-101" "string type" ["homogeneous"] "rgb sigma_a" [0.200504672 0.32414151 0.0871256436] "rgb sigma_s" [1.28291759 1.15928075 1.39629661] "float g" [0.35]
+MakeNamedMedium "cloud-102" "string type" ["homogeneous"] "rgb sigma_a" [0.526986803 0.191347636 0.0473041565] "rgb sigma_s" [2.54211178 2.87775094 3.02179442] "float g" [0.35]
+MakeNamedMedium "cloud-103" "string type" ["homogeneous"] "rgb sigma_a" [0.0100851894 0.173155276 0.0609217647] "rgb sigma_s" [2.00695269 1.8438826 1.95611612] "float g" [0.35]
+MakeNamedMedium "cloud-104" "string type" ["homogeneous"] "rgb sigma_a" [0.182458737 0.103934295 0.230511439] "rgb sigma_s" [1.68494609 1.76347054 1.63689339] "float g" [0.35]
+MakeNamedMedium "cloud-105" "string type" ["homogeneous"] "rgb sigma_a" [0.554571378 0.14750558 0.0199131628] "rgb sigma_s" [3.42806118 3.83512697 3.96271939] "float g" [0.35]
+MakeNamedMedium "cloud-106" "string type" ["homogeneous"] "rgb sigma_a" [0.332077513 0.266725277 0.00772556332] "rgb sigma_s" [1.21303515 1.27838739 1.5373871] "float g" [0.35]
+MakeNamedMedium "cloud-107" "string type" ["homogeneous"] "rgb sigma_a" [0.170551668 0.473839884 0.0137336921] "rgb sigma_s" [2.57618676 2.27289854 2.73300473] "float g" [0.35]
+MakeNamedMedium "cloud-108" "string type" ["homogeneous"] "rgb sigma_a" [0.702640888 0.419935245 0.106829252] "rgb sigma_s" [2.30303789 2.58574354 2.89884953] "float g" [0.35]
+MakeNamedMedium "cloud-109" "string type" ["homogeneous"] "rgb sigma_a" [0.903349683 0.45672482 0.215327549] "rgb sigma_s" [2.81511883 3.26174369 3.50314096] "float g" [0.35]
+MakeNamedMedium "cloud-110" "string type" ["homogeneous"] "rgb sigma_a" [0.346155691 0.0585770965 0.28324] "rgb sigma_s" [2.42088555 2.70846415 2.48380125] "float g" [0.35]
+MakeNamedMedium "cloud-111" "string type" ["homogeneous"] "rgb sigma_a" [0.462286193 0.518075293 0.218067743] "rgb sigma_s" [2.86203612 2.80624702 3.10625457] "float g" [0.35]
+MakeNamedMedium "cloud-112" "string type" ["homogeneous"] "rgb sigma_a" [0.499294842 0.259440172 0.115237066] "rgb sigma_s" [1.56877923 1.8086339 1.95283701] "float g" [0.35]
+MakeNamedMedium "cloud-113" "string type" ["homogeneous"] "rgb sigma_a" [0.23033349 0.448269596 0.172226724] "rgb sigma_s" [3.24282427 3.02488816 3.30093104] "float g" [0.35]
+MakeNamedMedium "cloud-114" "string type" ["homogeneous"] "rgb sigma_a" [0.443039798 0.556136661 0.129197609] "rgb sigma_s" [3.6426546 3.52955774 3.95649679] "float g" [0.35]
+MakeNamedMedium "cloud-115" "string type" ["homogeneous"] "rgb sigma_a" [0.294489071 0.303541181 0.0115605496] "rgb sigma_s" [2.01762086 2.00856875 2.30054938] "float g" [0.35]
+MakeNamedMedium "cloud-116" "string type" ["homogeneous"] "rgb sigma_a" [0.259114157 0.428891453 0.0879431381] "rgb sigma_s" [2.37090455 2.20112725 2.54207556] "float g" [0.35]
+MakeNamedMedium "cloud-117" "string type" ["homogeneous"] "rgb sigma_a" [0.273520474 0.025699278 0.0326753973] "rgb sigma_s" [2.07532224 2.32314344 2.31616732] "float g" [0.35]
+MakeNamedMedium "cloud-118" "string type" ["homogeneous"] "rgb sigma_a" [0.244360653 0.251717782 0.0767181926] "rgb sigma_s" [1.4406342 1.43327707 1.60827666] "float g" [0.35]
+MakeNamedMedium "cloud-119" "string type" ["homogeneous"] "rgb sigma_a" [0.0618241453 0.186610402 0.00659789754] "rgb sigma_s" [1.25775536 1.13296911 1.31298161] "float g" [0.35]
+MakeNamedMedium "cloud-120" "string type" ["homogeneous"] "rgb sigma_a" [0.338309512 0.360367325 0.0763095368] "rgb sigma_s" [2.13638016 2.11432235 2.39838014] "float g" [0.35]
+MakeNamedMedium "cloud-121" "string type" ["homogeneous"] "rgb sigma_a" [0.0715255708 0.17285282 0.111809419] "rgb sigma_s" [2.48240937 2.38108212 2.44212552] "float g" [0.35]
+MakeNamedMedium "cloud-122" "string type" ["homogeneous"] "rgb sigma_a" [0.37009254 0.0588611901 0.0460059389] "rgb sigma_s" [3.27571646 3.58694781 3.59980306] "float g" [0.35]
+MakeNamedMedium "cloud-123" "string type" ["homogeneous"] "rgb sigma_a" [0.628633881 0.406941864 0.32498363] "rgb sigma_s" [2.95520174 3.17689376 3.25885199] "float g" [0.35]
+MakeNamedMedium "cloud-124" "string type" ["homogeneous"] "rgb sigma_a" [0.240755438 0.157096024 0.171299304] "rgb sigma_s" [1.89605835 1.97971776 1.96551448] "float g" [0.35]
+MakeNamedMedium "cloud-125" "string type" ["homogeneous"] "rgb sigma_a" [0.512040983 0.321814594 0.133663167] "rgb sigma_s" [2.93552748 3.12575387 3.3139053] "float g" [0.35]
+MakeNamedMedium "cloud-126" "string type" ["homogeneous"] "rgb sigma_a" [0.337060285 0.376946289 0.388263305] "rgb sigma_s" [2.87299654 2.83311054 2.82179352] "float g" [0.35]
+MakeNamedMedium "cloud-127" "string type" ["homogeneous"] "rgb sigma_a" [0.766944574 0.18685071 0.0180115648] "rgb sigma_s" [2.83536839 3.41546226 3.5843014] "float g" [0.35]
+MakeNamedMedium "cloud-128" "string type" ["homogeneous"] "rgb sigma_a" [0.332793456 0.4724079 0.0182567735] "rgb sigma_s" [3.31856125 3.1789468 3.63309793] "float g" [0.35]
+MakeNamedMedium "cloud-129" "string type" ["homogeneous"] "rgb sigma_a" [0.365953845 0.444037461 0.146062472] "rgb sigma_s" [3.32966295 3.25157933 3.54955432] "float g" [0.35]
+MakeNamedMedium "cloud-130" "string type" ["homogeneous"] "rgb sigma_a" [0.60249304 0.0523582177 0.230076281] "rgb sigma_s" [1.79750963 2.34764445 2.16992639] "float g" [0.35]
+MakeNamedMedium "cloud-131" "string type" ["homogeneous"] "rgb sigma_a" [0.198260539 0.0744243938 0.0107706824] "rgb sigma_s" [1.95587595 2.07971209 2.1433658] "float g" [0.35]
+MakeNamedMedium "cloud-132" "string type" ["homogeneous"] "rgb sigma_a" [0.100999061 0.00270050063 0.0463264797] "rgb sigma_s" [0.439101066 0.537399626 0.493773647] "float g" [0.35]
+MakeNamedMedium "cloud-133" "string type" ["homogeneous"] "rgb sigma_a" [0.00845660463 0.201918365 0.20128511] "rgb sigma_s" [1.68286432 1.48940256 1.49003582] "float g" [0.35]
+MakeNamedMedium "cloud-134" "string type" ["homogeneous"] "rgb sigma_a" [0.270629321 0.245844815 0.0636842477] "rgb sigma_s" [1.9535489 1.97833341 2.16049398] "float g" [0.35]
+MakeNamedMedium "cloud-135" "string type" ["homogeneous"] "rgb sigma_a" [0.281331426 0.11012894 0.162774598] "rgb sigma_s" [2.45504642 2.62624891 2.57360325] "float g" [0.35]
+MakeNamedMedium "cloud-136" "string type" ["homogeneous"] "rgb sigma_a" [0.229224238 0.238621679 0.0601899723] "rgb sigma_s" [2.10229621 2.09289877 2.27133048] "float g" [0.35]
+MakeNamedMedium "cloud-137" "string type" ["homogeneous"] "rgb sigma_a" [0.0873997676 0.111129352 0.444184122] "rgb sigma_s" [3.56100714 3.53727755 3.20422278] "float g" [0.35]
+MakeNamedMedium "cloud-138" "string type" ["homogeneous"] "rgb sigma_a" [0.152484024 0.0106041899 0.130813789] "rgb sigma_s" [1.96835396 2.11023379 1.99002419] "float g" [0.35]
+MakeNamedMedium "cloud-139" "string type" ["homogeneous"] "rgb sigma_a" [0.388908632 0.111175775 0.0117457242] "rgb sigma_s" [1.9602362 2.23796906 2.33739911] "float g" [0.35]
+MakeNamedMedium "cloud-140" "string type" ["homogeneous"] "rgb sigma_a" [0.735934004 0.195533459 0.152361742] "rgb sigma_s" [3.30918553 3.84958607 3.89275779] "float g" [0.35]
+MakeNamedMedium "cloud-141" "string type" ["homogeneous"] "rgb sigma_a" [0.202266846 0.293411053 0.0118164568] "rgb sigma_s" [2.16102452 2.06988031 2.35147491] "float g" [0.35]
+MakeNamedMedium "cloud-142" "string type" ["homogeneous"] "rgb sigma_a" [0.0616258762 0.361987929 0.345682637] "rgb sigma_s" [3.51252495 3.21216289 3.22846819] "float g" [0.35]
+MakeNamedMedium "cloud-143" "string type" ["homogeneous"] "rgb sigma_a" [0.107804042 0.0168243994 0.138862541] "rgb sigma_s" [3.25707584 3.34805549 3.22601735] "float g" [0.35]
+MakeNamedMedium "cloud-144" "string type" ["homogeneous"] "rgb sigma_a" [0.354107699 0.406588589 0.0366188916] "rgb sigma_s" [2.28923068 2.23674979 2.60671948] "float g" [0.35]
+MakeNamedMedium "cloud-145" "string type" ["homogeneous"] "rgb sigma_a" [0.0446697775 0.0853061014 0.157448644] "rgb sigma_s" [2.46833331 2.42769698 2.35555444] "float g" [0.35]
+MakeNamedMedium "cloud-146" "string type" ["homogeneous"] "rgb sigma_a" [0.0960059431 0.115096068 0.273283899] "rgb sigma_s" [1.9784388 1.95934868 1.80116085] "float g" [0.35]
+MakeNamedMedium "cloud-147" "string type" ["homogeneous"] "rgb sigma_a" [0.105820818 0.121909878 0.137372236] "rgb sigma_s" [2.2519076 2.23581854 2.22035618] "float g" [0.35]
+MakeNamedMedium "cloud-148" "string type" ["homogeneous"] "rgb sigma_a" [0.545432917 0.724217996 0.0970990031] "rgb sigma_s" [2.82635201 2.64756693 3.27468592] "float g" [0.35]
+MakeNamedMedium "cloud-149" "string type" ["homogeneous"] "rgb sigma_a" [0.14530336 0.18977647 0.0305244113] "rgb sigma_s" [2.20215965 2.15768654 2.3169386] "float g" [0.35]
+MakeNamedMedium "cloud-150" "string type" ["homogeneous"] "rgb sigma_a" [0.239839758 0.0572817482 0.0137898517] "rgb sigma_s" [2.51813059 2.7006886 2.7441805] "float g" [0.35]
+MakeNamedMedium "cloud-151" "string type" ["homogeneous"] "rgb sigma_a" [0.393643796 0.32860054 0.173604855] "rgb sigma_s" [2.61512961 2.68017287 2.83516855] "float g" [0.35]
+MakeNamedMedium "cloud-152" "string type" ["homogeneous"] "rgb sigma_a" [0.803945824 0.673178943 0.366319495] "rgb sigma_s" [3.65317555 3.78394243 4.09080188] "float g" [0.35]
+MakeNamedMedium "cloud-153" "string type" ["homogeneous"] "rgb sigma_a" [0.78067735 0.27302121 0.13524911] "rgb sigma_s" [4.08499191 4.59264805 4.73042015] "float g" [0.35]
+MakeNamedMedium "cloud-154" "string type" ["homogeneous"] "rgb sigma_a" [0.436647513 0.550882173 0.174068952] "rgb sigma_s" [2.40430988 2.29007522 2.66688844] "float g" [0.35]
+MakeNamedMedium "cloud-155" "string type" ["homogeneous"] "rgb sigma_a" [0.153268898 0.65568358 0.0199432281] "rgb sigma_s" [3.83537673 3.33296205 3.9687024] "float g" [0.35]
+MakeNamedMedium "cloud-156" "string type" ["homogeneous"] "rgb sigma_a" [0.635605025 0.184091527 0.195411852] "rgb sigma_s" [3.13649124 3.58800474 3.57668442] "float g" [0.35]
+MakeNamedMedium "cloud-157" "string type" ["homogeneous"] "rgb sigma_a" [0.280088701 0.564256331 0.0162372331] "rgb sigma_s" [2.96735793 2.6831903 3.2312094] "float g" [0.35]
+MakeNamedMedium "cloud-158" "string type" ["homogeneous"] "rgb sigma_a" [0.0169057417 0.30466105 0.0169057417] "rgb sigma_s" [3.36424259 3.07648728 3.36424259] "float g" [0.35]
+MakeNamedMedium "cloud-159" "string type" ["homogeneous"] "rgb sigma_a" [0.644838706 0.793650237 0.444681916] "rgb sigma_s" [3.23635326 3.08754173 3.43651005] "float g" [0.35]
+MakeNamedMedium "cloud-160" "string type" ["homogeneous"] "rgb sigma_a" [0.214372054 0.0166827818 0.568319013] "rgb sigma_s" [3.1221843 3.31987357 2.76823734] "float g" [0.35]
+MakeNamedMedium "cloud-161" "string type" ["homogeneous"] "rgb sigma_a" [0.234466037 0.0178502206 0.216938596] "rgb sigma_s" [3.33557808 3.5521939 3.35310552] "float g" [0.35]
+MakeNamedMedium "cloud-162" "string type" ["homogeneous"] "rgb sigma_a" [0.221009494 0.0142349599 0.108197024] "rgb sigma_s" [2.62598249 2.83275702 2.73879496] "float g" [0.35]
+MakeNamedMedium "cloud-163" "string type" ["homogeneous"] "rgb sigma_a" [1.0758321 0.726398273 0.165060573] "rgb sigma_s" [2.79558148 3.14501532 3.70635302] "float g" [0.35]
+MakeNamedMedium "cloud-164" "string type" ["homogeneous"] "rgb sigma_a" [0.973361879 0.0714808338 0.0974848017] "rgb sigma_s" [3.36565784 4.26753889 4.24153492] "float g" [0.35]
+MakeNamedMedium "cloud-165" "string type" ["homogeneous"] "rgb sigma_a" [0.400623824 0.43134213 0.121191669] "rgb sigma_s" [2.89941598 2.86869767 3.17884813] "float g" [0.35]
+MakeNamedMedium "cloud-166" "string type" ["homogeneous"] "rgb sigma_a" [0.817280589 0.507072844 0.623398127] "rgb sigma_s" [3.26237468 3.57258242 3.45625714] "float g" [0.35]
+MakeNamedMedium "cloud-167" "string type" ["homogeneous"] "rgb sigma_a" [0.24485336 0.0714258982 0.16042467] "rgb sigma_s" [1.21018991 1.38361737 1.2946186] "float g" [0.35]
+MakeNamedMedium "cloud-168" "string type" ["homogeneous"] "rgb sigma_a" [0.417064194 0.272750142 0.0201670729] "rgb sigma_s" [3.61635039 3.76066444 4.01324751] "float g" [0.35]
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-000" ""
+Translate 7.81665533 2.09527488 -10.7252873
+Shape "sphere" "float radius" [0.9070837463919105]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-001" ""
+Translate 10.6656765 0.416149133 2.52786695
+Shape "sphere" "float radius" [0.4619164055464287]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-002" ""
+Translate -8.42512256 2.10482086 -5.0511822
+Shape "sphere" "float radius" [0.49013439243620077]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-003" ""
+Translate 10.8407352 -0.403592012 -2.62453634
+Shape "sphere" "float radius" [0.9293529271787341]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-004" ""
+Translate 1.16055314 1.25264575 -15.7630681
+Shape "sphere" "float radius" [0.7623265291499463]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-005" ""
+Translate 5.11833227 1.0292481 -14.006688
+Shape "sphere" "float radius" [0.3232591740105561]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-006" ""
+Translate 0.65586362 1.59379268 -13.1457616
+Shape "sphere" "float radius" [0.6048304508623075]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-007" ""
+Translate 10.1945636 -0.325552603 5.2851048
+Shape "sphere" "float radius" [0.5360783933368897]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-008" ""
+Translate -3.94591154 1.63255388 -6.79435278
+Shape "sphere" "float radius" [0.4475466031272481]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-009" ""
+Translate 7.26355795 -0.240601555 -3.7284601
+Shape "sphere" "float radius" [0.378809834562358]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-010" ""
+Translate 0.164584185 2.43434248 -7.99656484
+Shape "sphere" "float radius" [0.5731426285935063]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-011" ""
+Translate 7.42061946 0.446217516 1.31601475
+Shape "sphere" "float radius" [0.7201708692355712]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-012" ""
+Translate 6.33023742 0.77901629 -3.10065046
+Shape "sphere" "float radius" [0.781594802907411]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-013" ""
+Translate 10.1290797 1.76656283 1.47744259
+Shape "sphere" "float radius" [0.8551966773328349]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-014" ""
+Translate -0.7404743 0.0645150124 -4.20462395
+Shape "sphere" "float radius" [0.6049150832328932]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-015" ""
+Translate 1.81885324 1.37079675 -7.06810111
+Shape "sphere" "float radius" [0.42188171818891196]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-016" ""
+Translate -7.04989529 1.90289686 4.80890859
+Shape "sphere" "float radius" [0.7215039135701193]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-017" ""
+Translate -5.32751584 -0.398822354 -10.0111907
+Shape "sphere" "float radius" [0.735718889008764]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-018" ""
+Translate -8.98702468 -0.377413384 -14.3091314
+Shape "sphere" "float radius" [0.6319105419839216]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-019" ""
+Translate 0.579429314 -0.487662788 -0.384409546
+Shape "sphere" "float radius" [0.453678768295905]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-020" ""
+Translate -4.01734396 1.51522428 3.90906587
+Shape "sphere" "float radius" [1.1150165064549997]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-021" ""
+Translate 2.09764307 1.47129064 -5.59630898
+Shape "sphere" "float radius" [0.6094104603075089]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-022" ""
+Translate -5.32141402 0.853067736 -13.108688
+Shape "sphere" "float radius" [0.5614339452517548]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-023" ""
+Translate -3.89887837 1.20496816 0.710152151
+Shape "sphere" "float radius" [0.6980211976305332]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-024" ""
+Translate 2.03256686 2.67785974 -14.1456603
+Shape "sphere" "float radius" [0.49675376971235186]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-025" ""
+Translate -5.21968936 0.738627247 -5.38396159
+Shape "sphere" "float radius" [0.31582405941049746]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-026" ""
+Translate -0.151513888 1.32078666 -4.48679605
+Shape "sphere" "float radius" [0.5832158826333392]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-027" ""
+Translate -6.53782725 1.16466848 -6.49839176
+Shape "sphere" "float radius" [0.2956192266519339]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-028" ""
+Translate 8.08129638 0.577194344 -4.54772179
+Shape "sphere" "float radius" [0.3783824859413344]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-029" ""
+Translate -8.11518288 1.15136949 -7.5800696
+Shape "sphere" "float radius" [0.682607095056182]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-030" ""
+Translate 0.0679910741 1.63195013 4.46537115
+Shape "sphere" "float radius" [0.6415512222183]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-031" ""
+Translate 6.62272469 2.58209426 -12.8994761
+Shape "sphere" "float radius" [0.18]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-032" ""
+Translate 0.217841328 0.174044541 -8.38060403
+Shape "sphere" "float radius" [0.18]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-033" ""
+Translate 10.9877398 -0.117930551 4.15673011
+Shape "sphere" "float radius" [0.32426370211935973]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-034" ""
+Translate -0.758374969 1.98029075 -1.749667
+Shape "sphere" "float radius" [0.5194904920326725]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-035" ""
+Translate 0.748074557 0.730377806 -6.91308654
+Shape "sphere" "float radius" [0.7217844074358281]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-036" ""
+Translate -8.71078893 2.31280128 -0.283987121
+Shape "sphere" "float radius" [0.6423248262825519]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-037" ""
+Translate 7.16328114 -0.485608563 5.8388941
+Shape "sphere" "float radius" [0.4884330321823233]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-038" ""
+Translate 8.02129403 0.0702010609 -8.79038924
+Shape "sphere" "float radius" [0.6970780728008394]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-039" ""
+Translate -10.1340827 0.345017586 -11.0165443
+Shape "sphere" "float radius" [0.7767417625310759]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-040" ""
+Translate 6.00141176 1.19422831 -14.043708
+Shape "sphere" "float radius" [0.18]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-041" ""
+Translate 9.17379453 1.53117382 -16.3892147
+Shape "sphere" "float radius" [0.46074760466805753]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-042" ""
+Translate -0.336806931 0.760244347 -11.1579111
+Shape "sphere" "float radius" [0.47313306414064926]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-043" ""
+Translate -9.27533821 -0.0158320805 -9.80038962
+Shape "sphere" "float radius" [0.5929173630797252]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-044" ""
+Translate 3.12577502 1.92251953 1.49372172
+Shape "sphere" "float radius" [0.8921839629777324]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-045" ""
+Translate 0.500762317 0.512215943 -2.1350492
+Shape "sphere" "float radius" [0.27185644496188827]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-046" ""
+Translate -7.10398839 0.283585649 -15.6623723
+Shape "sphere" "float radius" [0.517990561549019]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-047" ""
+Translate 0.832654361 0.515775933 4.71409377
+Shape "sphere" "float radius" [0.5080354214395614]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-048" ""
+Translate -7.94704464 0.984251945 0.496395534
+Shape "sphere" "float radius" [0.35168083394355765]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-049" ""
+Translate -1.76867576 2.40275113 3.23313563
+Shape "sphere" "float radius" [0.4691575118568914]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-050" ""
+Translate 2.9018704 1.55608247 3.76663114
+Shape "sphere" "float radius" [0.5509459756241184]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-051" ""
+Translate 3.79195708 -0.371749697 -16.2506852
+Shape "sphere" "float radius" [0.4648075737638066]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-052" ""
+Translate -6.9521063 -0.397039513 2.07856345
+Shape "sphere" "float radius" [0.5259454103789623]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-053" ""
+Translate -6.44900909 1.98491317 -15.299855
+Shape "sphere" "float radius" [0.5622091957442643]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-054" ""
+Translate 4.7920725 1.31412306 -3.05606258
+Shape "sphere" "float radius" [0.4689911005909626]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-055" ""
+Translate 7.63175414 0.593719261 -14.5938749
+Shape "sphere" "float radius" [0.5105687583738424]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-056" ""
+Translate -2.0141004 0.763213679 -14.3470016
+Shape "sphere" "float radius" [0.5086125107962954]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-057" ""
+Translate 1.29264997 1.47771797 -0.412217069
+Shape "sphere" "float radius" [1.3228519294523702]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-058" ""
+Translate -0.848073509 2.25626145 -6.85024255
+Shape "sphere" "float radius" [0.673582040310925]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-059" ""
+Translate -3.1775493 -0.0871098446 -3.24013353
+Shape "sphere" "float radius" [0.5968740382034293]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-060" ""
+Translate -3.19075924 1.24085793 -1.66929497
+Shape "sphere" "float radius" [0.494655655230263]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-061" ""
+Translate -5.23194106 1.97858554 -2.07119768
+Shape "sphere" "float radius" [0.6187648275790878]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-062" ""
+Translate -9.43272837 1.70626704 -15.6269389
+Shape "sphere" "float radius" [1.0918664501582263]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-063" ""
+Translate 6.19054063 2.23591389 -13.6408267
+Shape "sphere" "float radius" [0.6384188616616389]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-064" ""
+Translate -3.20807739 2.10111299 -3.16864404
+Shape "sphere" "float radius" [0.7236459822433148]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-065" ""
+Translate 2.60659508 2.04930301 2.81714303
+Shape "sphere" "float radius" [0.4136919146690935]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-066" ""
+Translate -0.568299618 2.27881601 2.26190549
+Shape "sphere" "float radius" [0.43184242400012307]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-067" ""
+Translate -6.00108412 0.752316204 -8.53183514
+Shape "sphere" "float radius" [0.4303809163530086]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-068" ""
+Translate -1.04833573 -0.388820586 2.05101983
+Shape "sphere" "float radius" [0.5530349137102198]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-069" ""
+Translate -1.79986906 1.88238087 -4.26269775
+Shape "sphere" "float radius" [0.5892106074356497]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-070" ""
+Translate 9.52325804 2.53861238 -8.80991971
+Shape "sphere" "float radius" [0.9430237790108548]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-071" ""
+Translate 3.65550201 1.02874878 5.19743712
+Shape "sphere" "float radius" [0.7093215894548537]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-072" ""
+Translate 4.24427113 -0.477018441 0.0401988971
+Shape "sphere" "float radius" [0.43634110770317486]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-073" ""
+Translate -8.97260556 -0.487455143 5.31692504
+Shape "sphere" "float radius" [0.9717833062399962]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-074" ""
+Translate 3.26782923 1.08589998 -1.30732709
+Shape "sphere" "float radius" [0.6711596092061647]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-075" ""
+Translate -5.12924185 1.1212463 -14.5492118
+Shape "sphere" "float radius" [0.7878668771317644]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-076" ""
+Translate 6.60749511 -0.48600127 -9.3770371
+Shape "sphere" "float radius" [0.18732691616971442]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-077" ""
+Translate -9.13275154 1.79428948 -10.818972
+Shape "sphere" "float radius" [0.3662015487797816]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-078" ""
+Translate 6.8081956 1.90625761 -14.9484589
+Shape "sphere" "float radius" [0.787727837920575]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-079" ""
+Translate 3.77143841 0.828963946 -9.06648985
+Shape "sphere" "float radius" [0.721421451773636]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-080" ""
+Translate -10.9291712 1.82629807 -12.4408223
+Shape "sphere" "float radius" [0.6250000030199176]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-081" ""
+Translate -4.56452947 0.9530255 -4.60997621
+Shape "sphere" "float radius" [0.5909160258953611]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-082" ""
+Translate 4.12556293 0.863327408 1.13725674
+Shape "sphere" "float radius" [0.5169552576767913]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-083" ""
+Translate -10.3393422 1.79816692 -6.22731398
+Shape "sphere" "float radius" [0.2918408214258128]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-084" ""
+Translate 4.61987439 2.33164874 5.50418722
+Shape "sphere" "float radius" [0.5760122144079557]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-085" ""
+Translate 0.0636920009 1.44816539 -14.7209192
+Shape "sphere" "float radius" [0.3184933005576645]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-086" ""
+Translate -6.47501963 1.32474402 -11.3520521
+Shape "sphere" "float radius" [0.7601070407883813]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-087" ""
+Translate -9.31847384 0.193108195 -12.996508
+Shape "sphere" "float radius" [0.6895975360730938]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-088" ""
+Translate -1.62632595 1.16337842 -5.49667827
+Shape "sphere" "float radius" [0.6048702416055545]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-089" ""
+Translate 4.30200696 -0.161205158 -5.00378878
+Shape "sphere" "float radius" [0.9062855368505003]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-090" ""
+Translate 2.1988817 2.51661994 -8.9866954
+Shape "sphere" "float radius" [0.7113034086145519]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-091" ""
+Translate 2.81422263 0.89345137 -16.9896414
+Shape "sphere" "float radius" [0.776390188788221]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-092" ""
+Translate 4.98368371 2.33015627 4.19009988
+Shape "sphere" "float radius" [0.540237600429546]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-093" ""
+Translate 4.59968317 2.34369946 -3.41596766
+Shape "sphere" "float radius" [0.571610140829986]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-094" ""
+Translate 6.96688269 -0.318006524 -15.7473091
+Shape "sphere" "float radius" [0.6611400834437737]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-095" ""
+Translate -9.85464526 2.20105394 1.8546854
+Shape "sphere" "float radius" [0.407578387908531]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-096" ""
+Translate -3.41665402 -0.341096934 -4.69633259
+Shape "sphere" "float radius" [0.6112670557855842]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-097" ""
+Translate 0.760563322 0.1619197 -13.6927555
+Shape "sphere" "float radius" [0.46976803453706534]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-098" ""
+Translate -10.8062108 1.22372936 -3.57103724
+Shape "sphere" "float radius" [0.7401974406338458]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-099" ""
+Translate -1.07727158 0.306146662 -2.22005411
+Shape "sphere" "float radius" [0.3618611623171887]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-100" ""
+Translate 1.54303602 1.24239362 -4.40973055
+Shape "sphere" "float radius" [0.5268143776263832]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-101" ""
+Translate -6.62429737 -0.372140793 -11.8711486
+Shape "sphere" "float radius" [0.8013122097291447]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-102" ""
+Translate -2.34968214 -0.316365372 -5.94091845
+Shape "sphere" "float radius" [0.7178395048143527]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-103" ""
+Translate -2.05393752 -0.366101044 -14.0018055
+Shape "sphere" "float radius" [0.6241597746062734]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-104" ""
+Translate 8.7544064 -0.100558092 -2.50011115
+Shape "sphere" "float radius" [0.5968580725227672]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-105" ""
+Translate -8.82711285 2.53590512 4.84938783
+Shape "sphere" "float radius" [0.6075157168617814]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-106" ""
+Translate 5.42530137 1.46976263 -12.0759547
+Shape "sphere" "float radius" [0.7476533529974847]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-107" ""
+Translate -3.44231572 2.52065776 -12.5913415
+Shape "sphere" "float radius" [0.7320446141878317]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-108" ""
+Translate -0.447624319 2.10693007 -8.41952007
+Shape "sphere" "float radius" [0.18532451434513794]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-109" ""
+Translate 0.200444123 -0.440041743 4.96292131
+Shape "sphere" "float radius" [0.2585879298315058]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-110" ""
+Translate 6.38148062 0.615178251 -5.82097891
+Shape "sphere" "float radius" [0.5902342780127033]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-111" ""
+Translate -2.54898975 0.124198388 -11.6826678
+Shape "sphere" "float radius" [0.49117972578300956]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-112" ""
+Translate 3.53447471 2.63631016 -6.32488057
+Shape "sphere" "float radius" [0.5676802797257157]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-113" ""
+Translate -1.48579588 0.738763887 5.26947217
+Shape "sphere" "float radius" [0.5895454757007063]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-114" ""
+Translate -10.6357063 1.44997862 -7.98852396
+Shape "sphere" "float radius" [0.8282432308127505]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-115" ""
+Translate -9.27501667 -0.306450564 -1.0724188
+Shape "sphere" "float radius" [0.5096986921439165]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-116" ""
+Translate 5.53090211 -0.0404528925 3.79726177
+Shape "sphere" "float radius" [0.4646654794192114]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-117" ""
+Translate 8.91115083 2.03446333 -1.73474353
+Shape "sphere" "float radius" [0.5324766005225723]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-118" ""
+Translate 5.49122351 1.25393219 0.161768125
+Shape "sphere" "float radius" [0.7774158072340797]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-119" ""
+Translate -4.13230687 2.68128344 -1.14045905
+Shape "sphere" "float radius" [0.7059603749280997]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-120" ""
+Translate 10.5088826 1.02887957 -5.6101256
+Shape "sphere" "float radius" [0.542034610363681]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-121" ""
+Translate 10.6288455 2.09021646 4.94782169
+Shape "sphere" "float radius" [0.573362508264954]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-122" ""
+Translate 10.5542181 -0.115586809 -0.024570243
+Shape "sphere" "float radius" [0.8531187634432768]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-123" ""
+Translate -9.4790309 0.423195133 6.82992157
+Shape "sphere" "float radius" [0.5847839379794872]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-124" ""
+Translate 1.35237226 0.348174652 -11.7651403
+Shape "sphere" "float radius" [0.5832704900335302]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-125" ""
+Translate -5.35729616 1.62941332 -12.140318
+Shape "sphere" "float radius" [0.5545209803807575]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-126" ""
+Translate 4.30408735 1.82513751 -2.7776064
+Shape "sphere" "float radius" [0.21555445382847735]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-127" ""
+Translate 9.43262404 2.19802733 -3.64673136
+Shape "sphere" "float radius" [0.5354229077787898]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-128" ""
+Translate 2.92437059 2.60822792 -4.49163939
+Shape "sphere" "float radius" [0.7133965933517517]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-129" ""
+Translate 1.8569736 -0.386332267 -16.0893191
+Shape "sphere" "float radius" [0.3273716742604665]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-130" ""
+Translate 5.45905831 1.02146796 2.71329211
+Shape "sphere" "float radius" [0.6549228424291468]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-131" ""
+Translate -3.73774097 2.29908494 1.61305211
+Shape "sphere" "float radius" [0.39916007171261686]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-132" ""
+Translate -1.4235183 0.937995539 -7.64044914
+Shape "sphere" "float radius" [0.8623028596236902]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-133" ""
+Translate -6.93042527 -0.112725689 -8.33980626
+Shape "sphere" "float radius" [0.6584806569636764]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-134" ""
+Translate -7.48646887 0.606911156 -5.92757661
+Shape "sphere" "float radius" [0.8816393340131992]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-135" ""
+Translate 0.865239327 0.365127043 0.993792806
+Shape "sphere" "float radius" [0.41909859759655643]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-136" ""
+Translate -10.3906271 0.390346997 4.54455516
+Shape "sphere" "float radius" [0.6269224535618372]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-137" ""
+Translate 8.90626575 1.01213337 -7.41499193
+Shape "sphere" "float radius" [0.21308722544115047]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-138" ""
+Translate -2.10218672 -0.381776127 0.129376181
+Shape "sphere" "float radius" [0.6027498871187066]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-139" ""
+Translate -8.28865303 2.05911267 -6.63276968
+Shape "sphere" "float radius" [0.48131690171049774]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-140" ""
+Translate -4.64713716 1.65646754 -16.4986747
+Shape "sphere" "float radius" [0.5784402286475016]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-141" ""
+Translate 4.66802101 1.01178515 -15.6120318
+Shape "sphere" "float radius" [0.689954269778816]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-142" ""
+Translate -4.56501638 0.325225814 5.40822633
+Shape "sphere" "float radius" [0.7473266601833348]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-143" ""
+Translate -10.461232 0.839645907 1.53986325
+Shape "sphere" "float radius" [0.9610123131938826]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-144" ""
+Translate 8.52723253 1.14267861 1.98199354
+Shape "sphere" "float radius" [0.42776373067980294]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-145" ""
+Translate -3.23406564 1.41438675 -11.635612
+Shape "sphere" "float radius" [0.6620260988721031]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-146" ""
+Translate 6.91960696 2.60834566 -6.46079098
+Shape "sphere" "float radius" [0.7913651563786364]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-147" ""
+Translate 3.51102508 2.43227343 -10.9503503
+Shape "sphere" "float radius" [0.41455023417443737]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-148" ""
+Translate -0.936150236 0.310951863 6.43358658
+Shape "sphere" "float radius" [0.5564682847165355]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-149" ""
+Translate 8.32111651 1.63745859 -13.2212515
+Shape "sphere" "float radius" [0.7039094008183879]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-150" ""
+Translate -6.59181275 2.6377642 1.68446261
+Shape "sphere" "float radius" [0.8263080925990833]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-151" ""
+Translate 10.741548 1.91504178 -11.0923165
+Shape "sphere" "float radius" [0.5811551667267958]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-152" ""
+Translate -7.20888077 1.61887676 -9.81508843
+Shape "sphere" "float radius" [0.36229161792599296]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-153" ""
+Translate 1.27111383 1.2073177 1.90982186
+Shape "sphere" "float radius" [0.21054691792581126]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-154" ""
+Translate 4.99016974 -0.350500629 -10.8693863
+Shape "sphere" "float radius" [0.5270586569759654]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-155" ""
+Translate -6.41482316 2.40843804 -7.1541501
+Shape "sphere" "float radius" [0.8848789103647803]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-156" ""
+Translate 4.85535188 2.3837242 -0.9124656
+Shape "sphere" "float radius" [0.8292797949033638]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-157" ""
+Translate 7.56627155 1.53406624 -0.975931214
+Shape "sphere" "float radius" [0.4879679926061997]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-158" ""
+Translate -2.39585156 2.42287697 -16.0109856
+Shape "sphere" "float radius" [0.48488682800037025]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-159" ""
+Translate -3.42390824 2.02285944 -0.167688667
+Shape "sphere" "float radius" [0.4680229888829872]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-160" ""
+Translate 4.89020005 0.0407231696 -13.0672696
+Shape "sphere" "float radius" [0.7489367670640716]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-161" ""
+Translate -10.1595738 1.93588588 -2.65637385
+Shape "sphere" "float radius" [0.41273836539139147]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-162" ""
+Translate 8.22066461 0.0947768944 -13.0710846
+Shape "sphere" "float radius" [0.18]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-163" ""
+Translate 5.99753003 -0.137249368 -8.78837749
+Shape "sphere" "float radius" [0.4847165022806598]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-164" ""
+Translate -3.78090761 1.30615329 6.82170188
+Shape "sphere" "float radius" [0.6693735307145021]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-165" ""
+Translate 1.19359858 0.868480041 3.6888346
+Shape "sphere" "float radius" [0.3202343322029678]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-166" ""
+Translate 8.07587687 0.598993036 4.6784504
+Shape "sphere" "float radius" [0.7174458610562162]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-167" ""
+Translate -10.5576431 0.188493136 -5.02690043
+Shape "sphere" "float radius" [0.809966883003075]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "cloud-168" ""
+Translate -2.66194191 2.55327827 -7.4531487
+Shape "sphere" "float radius" [0.522254801719118]
+AttributeEnd
+LightSource "infinite" "string filename" ["textures/sky-equal-area.exr"]

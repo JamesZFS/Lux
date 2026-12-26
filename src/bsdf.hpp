@@ -22,6 +22,8 @@ class BSDF {
 
     virtual bool delta() const { return true; }
 
+    virtual bool isNull() const { return false; }
+
     virtual RGB evaluate([[maybe_unused]] Vec3 wo, [[maybe_unused]] Vec3 wi,
                          [[maybe_unused]] Vec3 normal, [[maybe_unused]] Vec2 uv = {}) const {
         return {};
@@ -31,6 +33,15 @@ class BSDF {
                       [[maybe_unused]] Vec3 normal) const {
         return 0.f;
     }
+};
+
+class NullBSDF final : public BSDF {
+  public:
+    ScatterRecord sample(Vec3 wo, Vec3, bool, Sampler &, Vec2 = {}) const override {
+        return {-wo, RGB::gray(1), 0, true};
+    }
+
+    bool isNull() const override { return true; }
 };
 
 class DiffuseBSDF final : public BSDF {

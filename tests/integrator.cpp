@@ -81,6 +81,8 @@ TEST_CASE("Integrator factory selects a concrete estimator once per render", "[i
     CHECK(dynamic_cast<DepthIntegrator *>(makeIntegrator("depth").get()) != nullptr);
     CHECK(dynamic_cast<DirectIntegrator *>(makeIntegrator("direct").get()) != nullptr);
     CHECK(dynamic_cast<SimplePathIntegrator *>(makeIntegrator("simplepath").get()) != nullptr);
+    CHECK(dynamic_cast<SimpleVolPathIntegrator *>(makeIntegrator("simplevolpath").get()) !=
+          nullptr);
     CHECK_THROWS_AS(makeIntegrator("plain"), std::invalid_argument);
     CHECK(dynamic_cast<PathIntegrator *>(makeIntegrator("path").get()) != nullptr);
     CHECK_THROWS_AS(makeIntegrator("unknown"), std::invalid_argument);

@@ -24,6 +24,7 @@ SCENES = (
     "classroom",
     "hall",
 )
+VOLUME_SCENES = ("cbox-fog", "cloud-balls", "bunny")
 RENDERERS = ("lux", "pbrt", "mitsuba")
 
 
@@ -61,10 +62,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("label")
     parser.add_argument("--lux", type=Path, default=ROOT / "build/lux")
-    parser.add_argument("--spp", type=int, default=64)
+    parser.add_argument("--spp", type=int, default=8)
     parser.add_argument("--threads", type=int, default=8)
     parser.add_argument("--repeat", type=int, default=3)
-    parser.add_argument("--scene", choices=SCENES, action="append")
+    parser.add_argument("--scene", choices=SCENES + VOLUME_SCENES, action="append")
     args = parser.parse_args()
     if not args.label.replace("-", "").replace("_", "").isalnum():
         parser.error("Use a label made of letters, digits, hyphens or underscores")

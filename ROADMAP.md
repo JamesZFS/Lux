@@ -1,6 +1,6 @@
 # Implementation roadmap
 
-**Current milestone — S6 complete for the three production fixtures. V1 is next.** The renderer can trace RGB surface paths and compare them with PBRT v4. Participating media are the next major transport feature. The research goal is to sample emissive volumes efficiently, both along a ray and from a scattering vertex.
+**Current milestone — V1–V2 implements forward homogeneous volume transport.** Lux traces RGB paths through homogeneous media and verifies them against Mitsuba on three volume fixtures. The research goal is to sample emissive volumes efficiently, both along a ray and from a scattering vertex.
 
 ## Design principles
 
@@ -40,9 +40,9 @@ The following breakdown is proposed. Decide the detailed validation scenes and t
 | Stage | Implementation | What to establish before moving on |
 | --- | --- | --- |
 | V1 · Homogeneous transport | Introduce `Medium`, homogeneous coefficients, medium boundaries, analytic transmittance and exponential free flights. Define how RGB channel selection affects event and escape weights. | Recover the surface renderer in vacuum. Check attenuation and escape probabilities against analytic values. |
-| V2 · Volumetric path tracing | Add isotropic and Henyey–Greenstein phase functions, multiple scattering, NEE and transmittance along shadow rays. Keep a simple random walk as a reference. | Verify phase sampling and direction conventions. Compare direct and indirect transport with the reference where both have support. |
+| V2 · Volumetric path tracing | Add isotropic and Henyey–Greenstein phase functions and multiple scattering in the forward-only `simplevolpath` reference integrator. | Verify phase sampling and direction conventions. Compare Cornell Box Fog, Cloud Balls and Bunny against Mitsuba. |
 | V3 · Heterogeneous free flights | Add procedural and grid media, conservative extinction majorants and delta tracking. Keep null collisions separate from physical scattering events. | Check the constant-density limit and diagnose invalid majorants. Verify that changing a valid majorant preserves the mean. |
-| V4 · Transmittance estimators | Introduce a common transmittance function with analytic, binary tracking and ratio tracking implementations. Use it for heterogeneous shadow rays. | Compare expected transmittance, variance and density evaluations across optical depths and majorants. |
+| V4 · Transmittance estimators | Introduce a common transmittance function with analytic, binary tracking and ratio tracking implementations. Use it for volume next-event estimation and MIS. | Compare expected transmittance, variance and density evaluations across optical depths and majorants. |
 | V5 · Emissive media | Define RGB emission per unit length independently of extinction. Implement a reference line integral estimator and explicit sampling of emissive volume points from scattering vertices. | Check directly visible and scattered emission separately. Include emission where extinction vanishes. Account for overlapping sampling strategies without double counting. |
 
 ## Research · Efficient emissive volume sampling
@@ -68,6 +68,6 @@ GPU execution and spectral transport remain longer-term possibilities outside th
 
 ## Validation practice
 
-Use Catch2 for fundamental classes and sampling primitives. Use Mitsuba 3 in `scalar_rgb` mode as the image reference. Default to 64 SPP and keep Cornell Box fixtures at 1024 × 1024. The [scene inventory](scenes/README.md) lists the paired inputs, outputs and material differences. The validation suite will be rebuilt separately.
+Use Catch2 for fundamental classes and sampling primitives. Generate Mitsuba 3 reference images in `metal_ad_rgb` with `scripts/render_references.py`. Use `scalar_rgb` for CPU benchmarks. Leave the variant unspecified in other Mitsuba render commands. Default to 64 SPP and keep Cornell Box fixtures at 1024 × 1024. The [scene inventory](scenes/README.md) lists the paired inputs, outputs and material differences. The validation suite will be rebuilt separately.
 
 Inspect signed differences when evaluating estimators. Look for persistent regions of one sign across independent seeds and check channel and regional means alongside the images. Keep viewer launches opt-in. Preserve the existing [benchmark history](benchmarks/README.md) and record issues in [HISTORY.md](HISTORY.md).

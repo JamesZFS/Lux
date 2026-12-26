@@ -3,14 +3,15 @@
 import argparse
 import json
 import math
+import os
 import xml.etree.ElementTree as ET
 from functools import lru_cache
 from pathlib import Path
 
+import drjit as dr
 import mitsuba as mi
-from scripts.format_lux import format_lux
 
-mi.set_variant("scalar_rgb")
+from scripts.format_lux import format_lux
 
 
 def prop(node, name, fallback=None):
@@ -33,6 +34,13 @@ def columns(node):
 @lru_cache
 def coat_data(kind, eta, alpha):
     """Read the diffuse response of Mitsuba's coat, independently of scene radiance."""
+    if mi.variant() is None:
+        variant = os.getenv("MITSUBA_VARIANT")
+        if not variant:
+            raise RuntimeError(
+                "Set MITSUBA_VARIANT to an RGB variant for BSDF queries."
+            )
+        mi.set_variant(variant)
     config = {"type": kind, "int_ior": eta, "ext_ior": 1.0, "diffuse_reflectance": 0.5}
     if kind == "roughplastic":
         config.update(alpha=alpha, distribution="ggx")
@@ -44,7 +52,7 @@ def coat_data(kind, eta, alpha):
     def diffuse(bsdf, cosine):
         si = mi.SurfaceInteraction3f()
         si.wi = mi.Vector3f(math.sqrt(1 - cosine * cosine), 0, cosine)
-        return float(bsdf.eval(ctx, si, mi.Vector3f(0, 0, 1))[0])
+        return float(dr.slice(bsdf.eval(ctx, si, mi.Vector3f(0, 0, 1))[0], 0))
 
     normal = diffuse(linear, 1)
     ratio = diffuse(nonlinear, 1) / normal

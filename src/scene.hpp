@@ -1,6 +1,7 @@
 #pragma once
 #include "camera.hpp"
 #include "light.hpp"
+#include "medium.hpp"
 #include "mesh.hpp"
 
 #include <memory>
@@ -12,6 +13,7 @@ namespace lux {
 
 class Scene {
     struct Backend;
+    std::vector<std::unique_ptr<Medium>> media;
     std::vector<std::unique_ptr<Mesh>> meshes;
     std::unique_ptr<Backend> backend;
     std::vector<std::unique_ptr<Light>> lights;
@@ -22,7 +24,8 @@ class Scene {
 
   public:
     int width, height, depth, spp;
-    std::string output;
+    std::string output, integrator;
+    const Medium *cameraMedium = nullptr;
     bool triangleFilter;
     std::unique_ptr<Camera> camera;
     Bounds bounds;

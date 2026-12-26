@@ -19,8 +19,8 @@ BUILD = ROOT / "build"
 SCENES = ROOT / "scenes"
 MAX_SEED = 2**31 - 1
 
-REPORT_HTML = Path(__file__).with_name("report_template.html").read_text(
-    encoding="utf-8"
+REPORT_HTML = (
+    Path(__file__).with_name("report_template.html").read_text(encoding="utf-8")
 )
 
 
@@ -35,8 +35,7 @@ def parse_args():
     parser.add_argument(
         "-i",
         "--integrator",
-        help='Lux\' integrator to use. By default "path".',
-        default="path",
+        help="Override the integrator selected by the Lux scene.",
     )
     parser.add_argument(
         "--silence", action="store_true", help="Skip opening the browser."
@@ -256,8 +255,7 @@ def validate(args):
                 seed,
                 "-o",
                 folder / "lux.exr",
-                "--integrator",
-                args.integrator,
+                *(("--integrator", args.integrator) if args.integrator else ()),
             ],
             log,
             scene,

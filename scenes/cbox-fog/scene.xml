@@ -1,0 +1,122 @@
+<?xml version='1.0' encoding='utf-8'?>
+<scene version="3.0.0">
+    <integrator type="volpathmis">
+        <integer name="max_depth" value="11" />
+    </integrator>
+    <sensor type="perspective">
+        <float name="fov" value="19.5" />
+        <string name="fov_axis" value="smaller" />
+        <transform name="to_world">
+            <matrix value="-1 0 0 0 0 1 0 1 0 0 -1 6.8 0 0 0 1" />
+        </transform>
+        <sampler type="independent">
+            <integer name="sample_count" value="64" />
+        </sampler>
+        <film type="hdrfilm">
+            <integer name="width" value="1024" />
+            <integer name="height" value="1024" />
+            <string name="file_format" value="openexr" />
+            <string name="pixel_format" value="rgb" />
+            <string name="component_format" value="float32" />
+            <rfilter type="tent" />
+        </film>
+    </sensor>
+    <medium type="homogeneous" id="fog">
+        <float name="scale" value="1.0" />
+        <rgb name="sigma_t" value="0.42 0.42 0.42" />
+        <rgb name="albedo" value="0.88 0.88 0.88" />
+        <phase type="isotropic" />
+    </medium>
+    <bsdf type="twosided" id="LeftWall">
+        <bsdf type="diffuse">
+            <rgb name="reflectance" value="0.63 0.065 0.05" />
+        </bsdf>
+    </bsdf>
+    <bsdf type="twosided" id="RightWall">
+        <bsdf type="diffuse">
+            <rgb name="reflectance" value="0.14 0.45 0.091" />
+        </bsdf>
+    </bsdf>
+    <bsdf type="twosided" id="Floor">
+        <bsdf type="diffuse">
+            <rgb name="reflectance" value="0.725 0.71 0.68" />
+        </bsdf>
+    </bsdf>
+    <bsdf type="twosided" id="Ceiling">
+        <bsdf type="diffuse">
+            <rgb name="reflectance" value="0.725 0.71 0.68" />
+        </bsdf>
+    </bsdf>
+    <bsdf type="twosided" id="BackWall">
+        <bsdf type="diffuse">
+            <rgb name="reflectance" value="0.725 0.71 0.68" />
+        </bsdf>
+    </bsdf>
+    <bsdf type="twosided" id="ShortBox">
+        <bsdf type="diffuse">
+            <rgb name="reflectance" value="0.725 0.71 0.68" />
+        </bsdf>
+    </bsdf>
+    <bsdf type="twosided" id="TallBox">
+        <bsdf type="diffuse">
+            <rgb name="reflectance" value="0.725 0.71 0.68" />
+        </bsdf>
+    </bsdf>
+    <bsdf type="twosided" id="Light">
+        <bsdf type="diffuse">
+            <rgb name="reflectance" value="0 0 0" />
+        </bsdf>
+    </bsdf>
+    <bsdf type="null" id="FrontBoundary" />
+    <shape type="ply">
+        <string name="filename" value="models/mesh-00.ply" />
+        <boolean name="face_normals" value="true" />
+        <ref id="Floor" />
+        <ref name="exterior" id="fog" />
+    </shape>
+    <shape type="ply">
+        <string name="filename" value="models/mesh-01.ply" />
+        <boolean name="face_normals" value="true" />
+        <ref id="Ceiling" />
+        <ref name="exterior" id="fog" />
+    </shape>
+    <shape type="ply">
+        <string name="filename" value="models/mesh-02.ply" />
+        <boolean name="face_normals" value="true" />
+        <ref id="BackWall" />
+        <ref name="exterior" id="fog" />
+    </shape>
+    <shape type="ply">
+        <string name="filename" value="models/mesh-03.ply" />
+        <boolean name="face_normals" value="true" />
+        <ref id="RightWall" />
+        <ref name="exterior" id="fog" />
+    </shape>
+    <shape type="ply">
+        <string name="filename" value="models/mesh-04.ply" />
+        <boolean name="face_normals" value="true" />
+        <ref id="LeftWall" />
+        <ref name="exterior" id="fog" />
+    </shape>
+    <shape type="ply">
+        <string name="filename" value="models/mesh-05.ply" />
+        <ref id="ShortBox" />
+    </shape>
+    <shape type="ply">
+        <string name="filename" value="models/mesh-06.ply" />
+        <ref id="TallBox" />
+    </shape>
+    <shape type="ply">
+        <string name="filename" value="models/mesh-07.ply" />
+        <ref id="Light" />
+        <emitter type="area">
+            <rgb name="radiance" value="17 12 4" />
+        </emitter>
+    </shape>
+    <shape type="ply">
+        <string name="filename" value="models/mesh-08.ply" />
+        <boolean name="face_normals" value="true" />
+        <ref id="FrontBoundary" />
+        <ref name="exterior" id="fog" />
+    </shape>
+</scene>

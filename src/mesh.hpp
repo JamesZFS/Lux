@@ -10,6 +10,7 @@ namespace lux {
 
 using Material = std::shared_ptr<const BSDF>;
 
+class Medium;
 class Mesh;
 
 struct Hit {
@@ -45,6 +46,9 @@ class Mesh {
     Material material;
     Texture alpha, opacity;
     RGB absorption{}, emission{};
+    const Medium *interior = nullptr, *exterior = nullptr;
+
+    bool isMediumBoundary() const { return interior != exterior; }
 
     virtual ~Mesh() = default;
     virtual Bounds bounds() const = 0;

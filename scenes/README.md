@@ -1,6 +1,6 @@
 # Scene fixtures
 
-Each scene folder holds `scene.lux`, `scene.pbrt` and `scene.xml`. Lux inputs use JSON syntax. All three inputs specify 64 samples per pixel and use the same film size within a fixture. Mitsuba 3 in `scalar_rgb` is the reference for future validation.
+Each scene folder holds `scene.lux`, `scene.pbrt` and `scene.xml`. Lux inputs use JSON syntax. All three inputs specify 64 samples per pixel and use the same film size within a fixture. The reference script uses Mitsuba 3 in `metal_ad_rgb`. The validation script compares against the saved reference EXRs.
 
 | Folder | Scene | Film |
 | --- | --- | --- |
@@ -12,8 +12,11 @@ Each scene folder holds `scene.lux`, `scene.pbrt` and `scene.xml`. Lux inputs us
 | `kitchen` | Country Kitchen | 1280 × 720 |
 | `classroom` | Japanese Classroom | 1280 × 720 |
 | `hall` | Modern Hall | 1024 × 1024 |
+| `cbox-fog` | Cornell Box with homogeneous fog | 1024 × 1024 |
+| `cloud-balls` | Nonoverlapping spherical clouds under a gradient sky | 1280 × 720 |
+| `bunny` | Stanford bunny with a glass boundary and jade medium | 1280 × 720 |
 
-The Cornell Box XML files were converted from the project's Lux geometry. The glass scene's PBRT file was exported by the C++ converter. The other fixtures use the [PBRT and Mitsuba exports from Benedikt Bitterli](https://benedikt-bitterli.me/resources/), with source and license notices in the scene directories. The two exports share the local `models/` and `textures/` directories. Distinct assets with the same filename have separate names.
+The Cornell Box XML files were converted from the project's Lux geometry. The glass scene's PBRT file was exported by the C++ converter. The third-party surface fixtures use the [PBRT and Mitsuba exports from Benedikt Bitterli](https://benedikt-bitterli.me/resources/), with source and license notices in the scene directories. The two exports share the local `models/` and `textures/` directories. Distinct assets with the same filename have separate names.
 
 ## Render a fixture
 
@@ -22,7 +25,7 @@ With a Release build in `build/`, run from a scene directory such as `scenes/cbo
 ```sh
 ../../build/lux scene.lux
 pbrt scene.pbrt
-mitsuba -m scalar_rgb -o MitsubaRender.exr scene.xml
+mitsuba -o MitsubaRender.exr scene.xml
 ```
 
 The Lux and PBRT scenes name `LuxRender.exr` and `PbrtRender.exr` directly. Mitsuba's XML sets the film format to OpenEXR, and its CLI selects the output filename with `-o`. OpenEXR outputs are generated locally and ignored by Git.
@@ -39,12 +42,40 @@ The Lux and PBRT scenes name `LuxRender.exr` and `PbrtRender.exr` directly. Mits
 
 ## Regenerate the matched interiors
 
-Use the Python interpreter that provides the Mitsuba 3 bindings.
+Use the Python interpreter that provides the Mitsuba 3 bindings. The Python API needs an active variant for BSDF queries. Set `MITSUBA_VARIANT` to your chosen RGB variant before running the helper.
 
 ```sh
-python scripts/sync_mitsuba_interiors.py scenes/hall scenes/bathroom scenes/classroom scenes/kitchen
+python -m scripts.sync_mitsuba_interior_scenes scenes/hall scenes/bathroom scenes/classroom scenes/kitchen
 ```
 
 The script generates Lux scene descriptions from the reference XML. For plastic it tabulates the directional transmission of the dielectric coat through pointwise Mitsuba BSDF queries. Lux evaluates and samples the BSDF in C++. The script does not read rendered images or adjust scene exposure.
 
 Classroom's refreshed Lux and Mitsuba EXRs were rendered at 128 SPP with seed 11 during the material alignment check. The scene inputs keep their default of 64 SPP. The synchronization uses the existing Lux skydome for the paired Mitsuba latitude–longitude map and preserves the directional light.
+
+## Homogeneous volume fixtures
+
+The [generator](../scripts/generate_volume_scenes.py) writes the Lux, Mitsuba and PBRT fixture files together. It requires NumPy and OpenEXR. Cloud Balls also writes equal-area and latitude–longitude versions of the same sky. Bunny uses a curved checkerboard backdrop, a warm area softbox, and a neutral environment fill in all three renderers. The checked-in Bunny mesh is closed for medium tracking. Its [license](bunny/LICENSE.txt) identifies the original Stanford scan. Supply `bunny --bunny-source /path/to/bun_zipper.ply` to rebuild the mesh from the source scan.
+
+```sh
+python scripts/generate_volume_scenes.py cbox-fog
+python scripts/generate_volume_scenes.py cloud-balls --seed 13 --density 0.10 --size-mean 0.56 --size-std 0.19 --mu-t-mean 3.0 --mu-t-std 0.9 --albedo-mean 0.87 0.92 0.95 --albedo-std 0.07
+python scripts/generate_volume_scenes.py bunny
+python scripts/render_references.py cbox-fog 2048
+python scripts/render_references.py --spp-per-pass 1024 cloud-balls 1024 bunny 1024
+```
+
+All three fixtures use gray extinction, so each medium has the same `mu_t` in all RGB channels. Cloud Balls and Bunny use RGB albedo to produce color. The cloud placement rejects sphere overlaps. Cornell Box Fog uses inward-facing wall normals, so its medium occupies the walls’ `exterior` side by convention. The front opening uses a null boundary, and the camera starts in vacuum. Bunny crosses into jade on dielectric transmission.
+
+Compare the references with Lux at 1,024 SPP using the headless validation report. The native volume scenes select `simplevolpath` automatically.
+
+```sh
+python scripts/validate.py --scenes cbox-fog cloud-balls bunny --spp 1024 --seed 23 --silence --no-pixels-js
+```
+
+The comparison below uses mean signed linear luminance difference divided by the Mitsuba mean luminance. All Lux comparisons used seed 23. The values describe whole-image means, and local Monte Carlo noise remains visible.
+
+| Fixture | Lux SPP | Mitsuba SPP | Lux − Mitsuba mean luminance |
+| --- | ---: | ---: | ---: |
+| `cbox-fog` | 1,024 | 2,048 | +0.078% |
+| `cloud-balls` | 512 | 1,024 | +0.021% |
+| `bunny` | 512 | 1,024 | +0.060% |

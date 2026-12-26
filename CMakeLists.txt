@@ -16,7 +16,8 @@ else()
 endif()
 
 add_library(transport STATIC 
-  src/texture.cpp src/mesh.cpp src/light.cpp src/scene.cpp src/integrator.cpp src/render.cpp)
+  src/texture.cpp src/mesh.cpp src/light.cpp src/scene.cpp src/integrator.cpp src/render.cpp
+  src/medium.cpp src/phase.cpp)
 target_include_directories(transport PUBLIC src PRIVATE third_party/embree/include third_party/stb)
 target_link_libraries(transport PRIVATE tinyobj miniply OpenEXR::OpenEXR embree nlohmann_json::nlohmann_json Threads::Threads)
 
@@ -31,6 +32,7 @@ if(BUILD_TESTING)
     tests/bsdf.cpp
     tests/film.cpp
     tests/integrator.cpp
+    tests/medium.cpp
     tests/scene.cpp
     tests/texture.cpp
   )

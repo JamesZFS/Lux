@@ -1,0 +1,2563 @@
+<?xml version='1.0' encoding='utf-8'?>
+<scene version="3.0.0">
+    <integrator type="volpath">
+        <integer name="max_depth" value="11" />
+    </integrator>
+    <sensor type="perspective">
+        <float name="fov" value="33" />
+        <string name="fov_axis" value="smaller" />
+        <transform name="to_world">
+            <matrix value="-1 0 0 0 0 0.973635621 -0.228108917 4.8 -0 -0.228108917 -0.973635621 11 0 0 0 1" />
+        </transform>
+        <sampler type="independent">
+            <integer name="sample_count" value="64" />
+        </sampler>
+        <film type="hdrfilm">
+            <integer name="width" value="1280" />
+            <integer name="height" value="720" />
+            <string name="file_format" value="openexr" />
+            <string name="pixel_format" value="rgb" />
+            <string name="component_format" value="float32" />
+            <rfilter type="box" />
+        </film>
+    </sensor>
+    <medium type="homogeneous" id="cloud-000">
+        <float name="scale" value="3.0285693832365896" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.962277502 0.946994047 0.995" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-001">
+        <float name="scale" value="2.5554591927883377" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.852688732 0.970360847 0.995" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-002">
+        <float name="scale" value="3.3757190344264676" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.987544523 0.904299639 0.995" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-003">
+        <float name="scale" value="3.3089127308168367" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.803491353 0.995 0.846370346" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-004">
+        <float name="scale" value="2.7640816833316437" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.846003999 0.99357876 0.995" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-005">
+        <float name="scale" value="3.6689386892138534" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.804078334 0.882840157 0.898562014" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-006">
+        <float name="scale" value="3.570235018008815" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.907483319 0.995 0.947426013" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-007">
+        <float name="scale" value="2.699250530503754" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.89438961 0.995 0.924719459" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-008">
+        <float name="scale" value="1.0" />
+        <rgb name="sigma_t" value="0.5852068 0.5852068 0.5852068" />
+        <rgb name="albedo" value="0.920923238 0.995 0.990204604" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-009">
+        <float name="scale" value="3.6289404703550496" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.995 0.898482101 0.898518796" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-010">
+        <float name="scale" value="3.9761045029666433" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.900417603 0.78620854 0.837284297" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-011">
+        <float name="scale" value="3.118864659155879" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.78644434 0.896193211 0.995" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-012">
+        <float name="scale" value="3.253783061428828" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.776484371 0.89567654 0.939017105" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-013">
+        <float name="scale" value="2.0433263846271648" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.807444961 0.855666708 0.995" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-014">
+        <float name="scale" value="2.1614701033747457" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.87891994 0.9146683 0.995" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-015">
+        <float name="scale" value="2.903274340897721" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.797381946 0.890664862 0.995" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-016">
+        <float name="scale" value="5.331118948769671" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.846599333 0.895188331 0.795350668" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-017">
+        <float name="scale" value="1.7512543487100283" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.93647352 0.906920081 0.983549079" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-018">
+        <float name="scale" value="3.055481734015526" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.872473355 0.995 0.995" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-019">
+        <float name="scale" value="2.899660891876097" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.901953519 0.9502626 0.887768138" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-020">
+        <float name="scale" value="1.6324400875887253" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.838121776 0.746620212 0.816514095" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-021">
+        <float name="scale" value="3.389096850321538" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.784058309 0.937950439 0.982474372" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-022">
+        <float name="scale" value="3.974909287746103" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.938575666 0.984835584 0.995" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-023">
+        <float name="scale" value="3.7625672589349963" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.71320981 0.995 0.989762194" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-024">
+        <float name="scale" value="2.3184505855566506" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.776274273 0.975957547 0.956192424" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-025">
+        <float name="scale" value="1.0" />
+        <rgb name="sigma_t" value="0.869752771 0.869752771 0.869752771" />
+        <rgb name="albedo" value="0.85283221 0.866577276 0.995" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-026">
+        <float name="scale" value="3.891936415569614" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.895621501 0.957211737 0.964372837" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-027">
+        <float name="scale" value="1.0" />
+        <rgb name="sigma_t" value="0.97446735 0.97446735 0.97446735" />
+        <rgb name="albedo" value="0.978957336 0.995 0.995" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-028">
+        <float name="scale" value="3.4084257967033333" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.98955131 0.981228999 0.882641193" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-029">
+        <float name="scale" value="3.354213964219178" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.764964041 0.928855869 0.882316224" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-030">
+        <float name="scale" value="4.0279501841586915" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.850108941 0.925445033 0.945854404" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-031">
+        <float name="scale" value="3.257964894637982" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.886255977 0.918449766 0.995" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-032">
+        <float name="scale" value="3.160262779838436" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.719287529 0.937517022 0.942168884" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-033">
+        <float name="scale" value="3.409575116587599" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.870438819 0.904556231 0.88858311" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-034">
+        <float name="scale" value="3.3356998523727346" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.874125475 0.794477231 0.889954802" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-035">
+        <float name="scale" value="2.4438910718450426" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.934383358 0.995 0.979131316" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-036">
+        <float name="scale" value="1.674983842345462" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.866388516 0.952645375 0.952001468" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-037">
+        <float name="scale" value="2.7490040171148453" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.801660746 0.970653015 0.995" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-038">
+        <float name="scale" value="4.029436751440233" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.745979141 0.884133219 0.886851994" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-039">
+        <float name="scale" value="4.189508862842651" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.899415782 0.979155037 0.974142515" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-040">
+        <float name="scale" value="3.1711809319292703" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.821106179 0.913964276 0.995" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-041">
+        <float name="scale" value="4.65219496497737" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.798139386 0.929998977 0.960562653" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-042">
+        <float name="scale" value="3.8034370121601" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.806286307 0.858511696 0.928148743" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-043">
+        <float name="scale" value="3.081030337226525" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.883790259 0.883145737 0.985983353" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-044">
+        <float name="scale" value="1.8779766326690683" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.950927734 0.981223109 0.995" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-045">
+        <float name="scale" value="2.1353446558076588" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.744301474 0.908078634 0.831667548" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-046">
+        <float name="scale" value="1.612190811340374" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.847611873 0.995 0.995" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-047">
+        <float name="scale" value="2.590000401468624" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.977851049 0.849151074 0.950964076" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-048">
+        <float name="scale" value="4.559372840216964" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.899210378 0.848847813 0.90757661" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-049">
+        <float name="scale" value="1.4018012497858419" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.91443008 0.905292002 0.908595111" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-050">
+        <float name="scale" value="4.9540531633196965" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.856046948 0.909945385 0.865023308" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-051">
+        <float name="scale" value="2.4457370997022108" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.921932949 0.750085171 0.986102908" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-052">
+        <float name="scale" value="3.783685925451433" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.86350869 0.995 0.995" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-053">
+        <float name="scale" value="4.090401237307942" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.800207494 0.956894137 0.977055198" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-054">
+        <float name="scale" value="2.895209923846469" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.908553108 0.87990803 0.883983977" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-055">
+        <float name="scale" value="2.4437638113339144" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.868953614 0.995 0.995" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-056">
+        <float name="scale" value="1.9910763343812046" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.877599512 0.851474324 0.893590188" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-057">
+        <float name="scale" value="3.4053973721721214" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.853748955 0.924947986 0.970459022" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-058">
+        <float name="scale" value="4.344301320795822" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.91761201 0.895115376 0.939211156" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-059">
+        <float name="scale" value="3.0571697985587476" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.795476189 0.781005041 0.92083083" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-060">
+        <float name="scale" value="4.331224895554088" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.870767542 0.865608304 0.995" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-061">
+        <float name="scale" value="1.369574545296344" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.995 0.920926391 0.92019468" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-062">
+        <float name="scale" value="3.135428368819129" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.963515722 0.859823282 0.836591076" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-063">
+        <float name="scale" value="3.3139159850091184" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.92615419 0.917749213 0.849329997" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-064">
+        <float name="scale" value="2.952814651807576" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.902456445 0.962219199 0.923834441" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-065">
+        <float name="scale" value="2.2509580305761" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.883254441 0.928011587 0.995" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-066">
+        <float name="scale" value="1.3346876591486494" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.774723238 0.932045238 0.895641697" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-067">
+        <float name="scale" value="3.1436953422728897" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.950008362 0.976926101 0.919911864" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-068">
+        <float name="scale" value="3.1520787072830903" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.975099382 0.96070238 0.918763682" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-069">
+        <float name="scale" value="3.266524313243524" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.824580018 0.903306878 0.890284078" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-070">
+        <float name="scale" value="3.2114470001543873" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.864105503 0.867842635 0.952445906" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-071">
+        <float name="scale" value="3.82109830120266" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.892294574 0.888343978 0.877863106" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-072">
+        <float name="scale" value="3.2238401726579" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.866261395 0.952219418 0.921304556" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-073">
+        <float name="scale" value="2.7393537725904857" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.87233936 0.995 0.993827271" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-074">
+        <float name="scale" value="1.7283136299524484" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.94301601 0.995 0.945432294" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-075">
+        <float name="scale" value="3.324016629744686" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.839510379 0.921981491 0.917352946" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-076">
+        <float name="scale" value="4.458377542477792" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.831675955 0.839555685 0.995" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-077">
+        <float name="scale" value="3.109894119110017" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.728574267 0.952817225 0.950252684" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-078">
+        <float name="scale" value="4.307397683956993" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.871866436 0.869731469 0.918616221" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-079">
+        <float name="scale" value="3.3025037448146897" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.875335711 0.799359547 0.901109187" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-080">
+        <float name="scale" value="2.7204826526808237" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.764627852 0.925485588 0.995" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-081">
+        <float name="scale" value="1.877553789595391" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.836335597 0.903302339 0.842935675" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-082">
+        <float name="scale" value="2.847303265307763" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.906051873 0.904850164 0.926747644" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-083">
+        <float name="scale" value="2.934094278523121" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.906960406 0.864424384 0.913782095" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-084">
+        <float name="scale" value="2.2593178794220923" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.861419728 0.942596914 0.985983045" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-085">
+        <float name="scale" value="2.2863420744576524" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.835283061 0.995 0.932593897" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-086">
+        <float name="scale" value="4.130581038891933" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.777142595 0.919219746 0.995" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-087">
+        <float name="scale" value="3.508255449655643" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.901747808 0.848425973 0.965226756" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-088">
+        <float name="scale" value="4.015431086666846" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.874560505 0.788098797 0.902524107" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-089">
+        <float name="scale" value="2.8717959933217294" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.945439842 0.995 0.991127177" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-090">
+        <float name="scale" value="3.5154286676530213" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.967678622 0.995 0.995" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-091">
+        <float name="scale" value="3.530897743863618" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.763362504 0.886660627 0.995" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-092">
+        <float name="scale" value="3.44571726990801" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.869435072 0.790540536 0.995" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-093">
+        <float name="scale" value="2.190663234664764" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.956946305 0.93085976 0.995" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-094">
+        <float name="scale" value="3.5627696145085" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.752838451 0.995 0.792509427" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-095">
+        <float name="scale" value="1.5460668071500616" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.854590286 0.846659386 0.913551588" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-096">
+        <float name="scale" value="3.0046015863185143" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.959889464 0.838066222 0.988550977" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-097">
+        <float name="scale" value="3.4703270100588397" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.89335658 0.838210631 0.933342332" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-098">
+        <float name="scale" value="3.676482720885904" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.820420724 0.939560947 0.976288438" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-099">
+        <float name="scale" value="2.714589881407236" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.845662355 0.879956384 0.945702515" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-100">
+        <float name="scale" value="5.47722753534608" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.80223589 0.908500079 0.953742197" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-101">
+        <float name="scale" value="1.4834222575379572" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.864836414 0.781490733 0.941267132" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-102">
+        <float name="scale" value="3.0690985804673185" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.828292644 0.937653474 0.984586954" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-103">
+        <float name="scale" value="2.017037880526797" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.995 0.914153681 0.96979642" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-104">
+        <float name="scale" value="1.867404831571876" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.902292886 0.944342923 0.876560543" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-105">
+        <float name="scale" value="3.9826325534842866" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.860752562 0.962962795 0.995" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-106">
+        <float name="scale" value="1.5451126648784912" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.785078771 0.827374868 0.995" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-107">
+        <float name="scale" value="2.746738424739767" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.937907568 0.827489986 0.995" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-108">
+        <float name="scale" value="3.005678782742868" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.766228882 0.860286053 0.964457529" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-109">
+        <float name="scale" value="3.7184685097119616" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.757064049 0.877173944 0.94209241" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-110">
+        <float name="scale" value="2.7670412454063955" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.874900423 0.978830422 0.897637955" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-111">
+        <float name="scale" value="3.324322314001223" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.860938216 0.844156119 0.934402347" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-112">
+        <float name="scale" value="2.0680740713052708" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.758570136 0.874549865 0.944278076" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-113">
+        <float name="scale" value="3.473157760949394" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.933681823 0.870933131 0.950412064" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-114">
+        <float name="scale" value="4.085694397454443" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.891563158 0.863881973 0.968378054" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-115">
+        <float name="scale" value="2.3121099289458704" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.87263189 0.868716804 0.995" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-116">
+        <float name="scale" value="2.6300187019680834" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.901478208 0.836924561 0.966561782" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-117">
+        <float name="scale" value="2.348842714914417" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.883550962 0.989058749 0.986088725" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-118">
+        <float name="scale" value="1.6849948501182639" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.854978398 0.850612136 0.954469776" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-119">
+        <float name="scale" value="1.3195795074563932" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.953148602 0.858583435 0.995" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-120">
+        <float name="scale" value="2.4746896738834763" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.863292147 0.854378782 0.969163998" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-121">
+        <float name="scale" value="2.5539349399059135" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.971993973 0.93231902 0.956220725" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-122">
+        <float name="scale" value="3.6458089977405286" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.898488226 0.983855109 0.987381144" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-123">
+        <float name="scale" value="3.5838356196992267" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.824591877 0.886450745 0.909319605" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-124">
+        <float name="scale" value="2.1368137879421547" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.887329706 0.926481182 0.919834239" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-125">
+        <float name="scale" value="3.447568467661509" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.851477646 0.906654618 0.961229728" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-126">
+        <float name="scale" value="3.2100568293279745" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.894998655 0.882573328 0.879047841" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-127">
+        <float name="scale" value="3.6023129646446996" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.787096629 0.948130351 0.995" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-128">
+        <float name="scale" value="3.6513547011648755" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.908857538 0.870621197 0.995" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-129">
+        <float name="scale" value="3.6956167913115476" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.900976247 0.879847537 0.960476835" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-130">
+        <float name="scale" value="2.4000026675588573" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.748961512 0.9781841 0.904134989" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-131">
+        <float name="scale" value="2.154136486998689" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.907962871 0.965450474 0.995" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-132">
+        <float name="scale" value="1.0" />
+        <rgb name="sigma_t" value="0.540100127 0.540100127 0.540100127" />
+        <rgb name="albedo" value="0.812999376 0.995 0.914226127" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-133">
+        <float name="scale" value="1.6913209254838706" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.995 0.880614991 0.880989405" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-134">
+        <float name="scale" value="2.2241782235105156" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.878323905 0.889467124 0.971367291" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-135">
+        <float name="scale" value="2.736377850917379" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.897188385 0.959753753 0.940514576" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-136">
+        <float name="scale" value="2.3315204510437773" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.901684655 0.897654048 0.97418424" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-137">
+        <float name="scale" value="3.6484069059200683" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.976044402 0.969540308 0.878252582" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-138">
+        <float name="scale" value="2.1208379825963037" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.928101993 0.995 0.938319763" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-139">
+        <float name="scale" value="2.3491448315433714" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.83444672 0.952673937 0.995" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-140">
+        <float name="scale" value="4.045119530696314" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.818068663 0.951661883 0.962334428" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-141">
+        <float name="scale" value="2.3632913676179976" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.914413073 0.875846433 0.995" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-142">
+        <float name="scale" value="3.5741508234972836" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.982757897 0.898720578 0.903282583" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-143">
+        <float name="scale" value="3.3648798869017433" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.967961994 0.995 0.958731798" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-144">
+        <float name="scale" value="2.643338375114231" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.866037696 0.846183677 0.986146726" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-145">
+        <float name="scale" value="2.51300308501373" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.982224543 0.96605412 0.937346418" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-146">
+        <float name="scale" value="2.0744447452770887" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.953719691 0.944517169 0.868261664" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-147">
+        <float name="scale" value="2.357728415168469" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.955117469 0.948293503 0.941735343" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-148">
+        <float name="scale" value="3.3717849274003897" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.838236148 0.78521228 0.971202492" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-149">
+        <float name="scale" value="2.347463012111055" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.93810196 0.91915678 0.986996851" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-150">
+        <float name="scale" value="2.757970347706616" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.913037586 0.97923047 0.995" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-151">
+        <float name="scale" value="3.008773405796343" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.869168015 0.89078588 0.942300456" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-152">
+        <float name="scale" value="4.457121375607562" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.81962667 0.848965535 0.917812538" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-153">
+        <float name="scale" value="4.865669261760088" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.839553963 0.943888251 0.97220339" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-154">
+        <float name="scale" value="2.8409573938064083" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.846302689 0.806092772 0.938728771" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-155">
+        <float name="scale" value="3.988645626348515" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.961573699 0.835612476 0.995" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-156">
+        <float name="scale" value="3.772096269137205" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.831498196 0.951196493 0.948195423" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-157">
+        <float name="scale" value="3.247446629630902" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.9137511 0.826246157 0.995" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-158">
+        <float name="scale" value="3.381148331713412" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.995 0.909894207 0.995" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-159">
+        <float name="scale" value="3.8811919664777124" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.833855498 0.79551379 0.885426457" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-160">
+        <float name="scale" value="3.3365563562036105" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.935750507 0.995 0.82966899" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-161">
+        <float name="scale" value="3.5700441162754353" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.93432405 0.995 0.939233637" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-162">
+        <float name="scale" value="2.8469919828532304" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.922370876 0.995 0.961996021" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-163">
+        <float name="scale" value="3.8714135882449536" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.722108713 0.812368724 0.957364263" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-164">
+        <float name="scale" value="4.339019722546304" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.7756724 0.983526041 0.977532989" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-165">
+        <float name="scale" value="3.300039799399709" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.878600305 0.86929184 0.963275695" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-166">
+        <float name="scale" value="4.07965526756572" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.799669203 0.875706938 0.84719343" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-167">
+        <float name="scale" value="1.4550432665600261" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.831720908 0.950911495 0.889745773" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <medium type="homogeneous" id="cloud-168">
+        <float name="scale" value="4.033414585718592" />
+        <rgb name="sigma_t" value="1 1 1" />
+        <rgb name="albedo" value="0.896597738 0.93237736 0.995" />
+        <phase type="hg">
+            <float name="g" value="0.35" />
+        </phase>
+        <boolean name="sample_emitters" value="false" />
+    </medium>
+    <bsdf type="null" id="Boundary" />
+    <shape type="sphere">
+        <point name="center" value="7.81665533 2.09527488 -10.7252873" />
+        <float name="radius" value="0.9070837463919105" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-000" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="10.6656765 0.416149133 2.52786695" />
+        <float name="radius" value="0.4619164055464287" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-001" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="-8.42512256 2.10482086 -5.0511822" />
+        <float name="radius" value="0.49013439243620077" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-002" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="10.8407352 -0.403592012 -2.62453634" />
+        <float name="radius" value="0.9293529271787341" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-003" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="1.16055314 1.25264575 -15.7630681" />
+        <float name="radius" value="0.7623265291499463" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-004" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="5.11833227 1.0292481 -14.006688" />
+        <float name="radius" value="0.3232591740105561" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-005" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="0.65586362 1.59379268 -13.1457616" />
+        <float name="radius" value="0.6048304508623075" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-006" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="10.1945636 -0.325552603 5.2851048" />
+        <float name="radius" value="0.5360783933368897" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-007" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="-3.94591154 1.63255388 -6.79435278" />
+        <float name="radius" value="0.4475466031272481" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-008" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="7.26355795 -0.240601555 -3.7284601" />
+        <float name="radius" value="0.378809834562358" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-009" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="0.164584185 2.43434248 -7.99656484" />
+        <float name="radius" value="0.5731426285935063" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-010" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="7.42061946 0.446217516 1.31601475" />
+        <float name="radius" value="0.7201708692355712" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-011" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="6.33023742 0.77901629 -3.10065046" />
+        <float name="radius" value="0.781594802907411" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-012" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="10.1290797 1.76656283 1.47744259" />
+        <float name="radius" value="0.8551966773328349" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-013" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="-0.7404743 0.0645150124 -4.20462395" />
+        <float name="radius" value="0.6049150832328932" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-014" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="1.81885324 1.37079675 -7.06810111" />
+        <float name="radius" value="0.42188171818891196" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-015" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="-7.04989529 1.90289686 4.80890859" />
+        <float name="radius" value="0.7215039135701193" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-016" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="-5.32751584 -0.398822354 -10.0111907" />
+        <float name="radius" value="0.735718889008764" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-017" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="-8.98702468 -0.377413384 -14.3091314" />
+        <float name="radius" value="0.6319105419839216" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-018" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="0.579429314 -0.487662788 -0.384409546" />
+        <float name="radius" value="0.453678768295905" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-019" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="-4.01734396 1.51522428 3.90906587" />
+        <float name="radius" value="1.1150165064549997" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-020" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="2.09764307 1.47129064 -5.59630898" />
+        <float name="radius" value="0.6094104603075089" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-021" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="-5.32141402 0.853067736 -13.108688" />
+        <float name="radius" value="0.5614339452517548" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-022" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="-3.89887837 1.20496816 0.710152151" />
+        <float name="radius" value="0.6980211976305332" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-023" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="2.03256686 2.67785974 -14.1456603" />
+        <float name="radius" value="0.49675376971235186" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-024" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="-5.21968936 0.738627247 -5.38396159" />
+        <float name="radius" value="0.31582405941049746" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-025" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="-0.151513888 1.32078666 -4.48679605" />
+        <float name="radius" value="0.5832158826333392" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-026" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="-6.53782725 1.16466848 -6.49839176" />
+        <float name="radius" value="0.2956192266519339" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-027" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="8.08129638 0.577194344 -4.54772179" />
+        <float name="radius" value="0.3783824859413344" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-028" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="-8.11518288 1.15136949 -7.5800696" />
+        <float name="radius" value="0.682607095056182" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-029" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="0.0679910741 1.63195013 4.46537115" />
+        <float name="radius" value="0.6415512222183" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-030" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="6.62272469 2.58209426 -12.8994761" />
+        <float name="radius" value="0.18" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-031" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="0.217841328 0.174044541 -8.38060403" />
+        <float name="radius" value="0.18" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-032" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="10.9877398 -0.117930551 4.15673011" />
+        <float name="radius" value="0.32426370211935973" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-033" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="-0.758374969 1.98029075 -1.749667" />
+        <float name="radius" value="0.5194904920326725" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-034" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="0.748074557 0.730377806 -6.91308654" />
+        <float name="radius" value="0.7217844074358281" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-035" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="-8.71078893 2.31280128 -0.283987121" />
+        <float name="radius" value="0.6423248262825519" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-036" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="7.16328114 -0.485608563 5.8388941" />
+        <float name="radius" value="0.4884330321823233" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-037" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="8.02129403 0.0702010609 -8.79038924" />
+        <float name="radius" value="0.6970780728008394" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-038" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="-10.1340827 0.345017586 -11.0165443" />
+        <float name="radius" value="0.7767417625310759" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-039" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="6.00141176 1.19422831 -14.043708" />
+        <float name="radius" value="0.18" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-040" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="9.17379453 1.53117382 -16.3892147" />
+        <float name="radius" value="0.46074760466805753" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-041" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="-0.336806931 0.760244347 -11.1579111" />
+        <float name="radius" value="0.47313306414064926" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-042" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="-9.27533821 -0.0158320805 -9.80038962" />
+        <float name="radius" value="0.5929173630797252" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-043" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="3.12577502 1.92251953 1.49372172" />
+        <float name="radius" value="0.8921839629777324" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-044" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="0.500762317 0.512215943 -2.1350492" />
+        <float name="radius" value="0.27185644496188827" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-045" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="-7.10398839 0.283585649 -15.6623723" />
+        <float name="radius" value="0.517990561549019" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-046" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="0.832654361 0.515775933 4.71409377" />
+        <float name="radius" value="0.5080354214395614" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-047" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="-7.94704464 0.984251945 0.496395534" />
+        <float name="radius" value="0.35168083394355765" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-048" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="-1.76867576 2.40275113 3.23313563" />
+        <float name="radius" value="0.4691575118568914" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-049" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="2.9018704 1.55608247 3.76663114" />
+        <float name="radius" value="0.5509459756241184" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-050" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="3.79195708 -0.371749697 -16.2506852" />
+        <float name="radius" value="0.4648075737638066" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-051" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="-6.9521063 -0.397039513 2.07856345" />
+        <float name="radius" value="0.5259454103789623" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-052" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="-6.44900909 1.98491317 -15.299855" />
+        <float name="radius" value="0.5622091957442643" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-053" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="4.7920725 1.31412306 -3.05606258" />
+        <float name="radius" value="0.4689911005909626" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-054" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="7.63175414 0.593719261 -14.5938749" />
+        <float name="radius" value="0.5105687583738424" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-055" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="-2.0141004 0.763213679 -14.3470016" />
+        <float name="radius" value="0.5086125107962954" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-056" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="1.29264997 1.47771797 -0.412217069" />
+        <float name="radius" value="1.3228519294523702" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-057" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="-0.848073509 2.25626145 -6.85024255" />
+        <float name="radius" value="0.673582040310925" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-058" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="-3.1775493 -0.0871098446 -3.24013353" />
+        <float name="radius" value="0.5968740382034293" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-059" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="-3.19075924 1.24085793 -1.66929497" />
+        <float name="radius" value="0.494655655230263" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-060" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="-5.23194106 1.97858554 -2.07119768" />
+        <float name="radius" value="0.6187648275790878" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-061" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="-9.43272837 1.70626704 -15.6269389" />
+        <float name="radius" value="1.0918664501582263" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-062" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="6.19054063 2.23591389 -13.6408267" />
+        <float name="radius" value="0.6384188616616389" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-063" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="-3.20807739 2.10111299 -3.16864404" />
+        <float name="radius" value="0.7236459822433148" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-064" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="2.60659508 2.04930301 2.81714303" />
+        <float name="radius" value="0.4136919146690935" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-065" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="-0.568299618 2.27881601 2.26190549" />
+        <float name="radius" value="0.43184242400012307" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-066" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="-6.00108412 0.752316204 -8.53183514" />
+        <float name="radius" value="0.4303809163530086" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-067" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="-1.04833573 -0.388820586 2.05101983" />
+        <float name="radius" value="0.5530349137102198" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-068" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="-1.79986906 1.88238087 -4.26269775" />
+        <float name="radius" value="0.5892106074356497" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-069" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="9.52325804 2.53861238 -8.80991971" />
+        <float name="radius" value="0.9430237790108548" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-070" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="3.65550201 1.02874878 5.19743712" />
+        <float name="radius" value="0.7093215894548537" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-071" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="4.24427113 -0.477018441 0.0401988971" />
+        <float name="radius" value="0.43634110770317486" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-072" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="-8.97260556 -0.487455143 5.31692504" />
+        <float name="radius" value="0.9717833062399962" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-073" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="3.26782923 1.08589998 -1.30732709" />
+        <float name="radius" value="0.6711596092061647" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-074" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="-5.12924185 1.1212463 -14.5492118" />
+        <float name="radius" value="0.7878668771317644" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-075" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="6.60749511 -0.48600127 -9.3770371" />
+        <float name="radius" value="0.18732691616971442" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-076" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="-9.13275154 1.79428948 -10.818972" />
+        <float name="radius" value="0.3662015487797816" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-077" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="6.8081956 1.90625761 -14.9484589" />
+        <float name="radius" value="0.787727837920575" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-078" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="3.77143841 0.828963946 -9.06648985" />
+        <float name="radius" value="0.721421451773636" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-079" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="-10.9291712 1.82629807 -12.4408223" />
+        <float name="radius" value="0.6250000030199176" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-080" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="-4.56452947 0.9530255 -4.60997621" />
+        <float name="radius" value="0.5909160258953611" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-081" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="4.12556293 0.863327408 1.13725674" />
+        <float name="radius" value="0.5169552576767913" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-082" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="-10.3393422 1.79816692 -6.22731398" />
+        <float name="radius" value="0.2918408214258128" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-083" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="4.61987439 2.33164874 5.50418722" />
+        <float name="radius" value="0.5760122144079557" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-084" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="0.0636920009 1.44816539 -14.7209192" />
+        <float name="radius" value="0.3184933005576645" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-085" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="-6.47501963 1.32474402 -11.3520521" />
+        <float name="radius" value="0.7601070407883813" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-086" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="-9.31847384 0.193108195 -12.996508" />
+        <float name="radius" value="0.6895975360730938" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-087" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="-1.62632595 1.16337842 -5.49667827" />
+        <float name="radius" value="0.6048702416055545" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-088" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="4.30200696 -0.161205158 -5.00378878" />
+        <float name="radius" value="0.9062855368505003" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-089" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="2.1988817 2.51661994 -8.9866954" />
+        <float name="radius" value="0.7113034086145519" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-090" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="2.81422263 0.89345137 -16.9896414" />
+        <float name="radius" value="0.776390188788221" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-091" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="4.98368371 2.33015627 4.19009988" />
+        <float name="radius" value="0.540237600429546" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-092" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="4.59968317 2.34369946 -3.41596766" />
+        <float name="radius" value="0.571610140829986" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-093" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="6.96688269 -0.318006524 -15.7473091" />
+        <float name="radius" value="0.6611400834437737" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-094" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="-9.85464526 2.20105394 1.8546854" />
+        <float name="radius" value="0.407578387908531" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-095" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="-3.41665402 -0.341096934 -4.69633259" />
+        <float name="radius" value="0.6112670557855842" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-096" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="0.760563322 0.1619197 -13.6927555" />
+        <float name="radius" value="0.46976803453706534" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-097" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="-10.8062108 1.22372936 -3.57103724" />
+        <float name="radius" value="0.7401974406338458" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-098" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="-1.07727158 0.306146662 -2.22005411" />
+        <float name="radius" value="0.3618611623171887" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-099" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="1.54303602 1.24239362 -4.40973055" />
+        <float name="radius" value="0.5268143776263832" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-100" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="-6.62429737 -0.372140793 -11.8711486" />
+        <float name="radius" value="0.8013122097291447" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-101" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="-2.34968214 -0.316365372 -5.94091845" />
+        <float name="radius" value="0.7178395048143527" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-102" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="-2.05393752 -0.366101044 -14.0018055" />
+        <float name="radius" value="0.6241597746062734" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-103" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="8.7544064 -0.100558092 -2.50011115" />
+        <float name="radius" value="0.5968580725227672" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-104" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="-8.82711285 2.53590512 4.84938783" />
+        <float name="radius" value="0.6075157168617814" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-105" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="5.42530137 1.46976263 -12.0759547" />
+        <float name="radius" value="0.7476533529974847" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-106" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="-3.44231572 2.52065776 -12.5913415" />
+        <float name="radius" value="0.7320446141878317" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-107" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="-0.447624319 2.10693007 -8.41952007" />
+        <float name="radius" value="0.18532451434513794" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-108" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="0.200444123 -0.440041743 4.96292131" />
+        <float name="radius" value="0.2585879298315058" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-109" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="6.38148062 0.615178251 -5.82097891" />
+        <float name="radius" value="0.5902342780127033" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-110" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="-2.54898975 0.124198388 -11.6826678" />
+        <float name="radius" value="0.49117972578300956" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-111" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="3.53447471 2.63631016 -6.32488057" />
+        <float name="radius" value="0.5676802797257157" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-112" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="-1.48579588 0.738763887 5.26947217" />
+        <float name="radius" value="0.5895454757007063" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-113" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="-10.6357063 1.44997862 -7.98852396" />
+        <float name="radius" value="0.8282432308127505" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-114" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="-9.27501667 -0.306450564 -1.0724188" />
+        <float name="radius" value="0.5096986921439165" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-115" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="5.53090211 -0.0404528925 3.79726177" />
+        <float name="radius" value="0.4646654794192114" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-116" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="8.91115083 2.03446333 -1.73474353" />
+        <float name="radius" value="0.5324766005225723" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-117" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="5.49122351 1.25393219 0.161768125" />
+        <float name="radius" value="0.7774158072340797" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-118" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="-4.13230687 2.68128344 -1.14045905" />
+        <float name="radius" value="0.7059603749280997" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-119" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="10.5088826 1.02887957 -5.6101256" />
+        <float name="radius" value="0.542034610363681" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-120" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="10.6288455 2.09021646 4.94782169" />
+        <float name="radius" value="0.573362508264954" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-121" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="10.5542181 -0.115586809 -0.024570243" />
+        <float name="radius" value="0.8531187634432768" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-122" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="-9.4790309 0.423195133 6.82992157" />
+        <float name="radius" value="0.5847839379794872" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-123" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="1.35237226 0.348174652 -11.7651403" />
+        <float name="radius" value="0.5832704900335302" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-124" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="-5.35729616 1.62941332 -12.140318" />
+        <float name="radius" value="0.5545209803807575" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-125" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="4.30408735 1.82513751 -2.7776064" />
+        <float name="radius" value="0.21555445382847735" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-126" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="9.43262404 2.19802733 -3.64673136" />
+        <float name="radius" value="0.5354229077787898" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-127" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="2.92437059 2.60822792 -4.49163939" />
+        <float name="radius" value="0.7133965933517517" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-128" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="1.8569736 -0.386332267 -16.0893191" />
+        <float name="radius" value="0.3273716742604665" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-129" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="5.45905831 1.02146796 2.71329211" />
+        <float name="radius" value="0.6549228424291468" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-130" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="-3.73774097 2.29908494 1.61305211" />
+        <float name="radius" value="0.39916007171261686" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-131" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="-1.4235183 0.937995539 -7.64044914" />
+        <float name="radius" value="0.8623028596236902" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-132" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="-6.93042527 -0.112725689 -8.33980626" />
+        <float name="radius" value="0.6584806569636764" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-133" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="-7.48646887 0.606911156 -5.92757661" />
+        <float name="radius" value="0.8816393340131992" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-134" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="0.865239327 0.365127043 0.993792806" />
+        <float name="radius" value="0.41909859759655643" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-135" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="-10.3906271 0.390346997 4.54455516" />
+        <float name="radius" value="0.6269224535618372" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-136" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="8.90626575 1.01213337 -7.41499193" />
+        <float name="radius" value="0.21308722544115047" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-137" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="-2.10218672 -0.381776127 0.129376181" />
+        <float name="radius" value="0.6027498871187066" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-138" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="-8.28865303 2.05911267 -6.63276968" />
+        <float name="radius" value="0.48131690171049774" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-139" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="-4.64713716 1.65646754 -16.4986747" />
+        <float name="radius" value="0.5784402286475016" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-140" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="4.66802101 1.01178515 -15.6120318" />
+        <float name="radius" value="0.689954269778816" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-141" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="-4.56501638 0.325225814 5.40822633" />
+        <float name="radius" value="0.7473266601833348" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-142" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="-10.461232 0.839645907 1.53986325" />
+        <float name="radius" value="0.9610123131938826" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-143" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="8.52723253 1.14267861 1.98199354" />
+        <float name="radius" value="0.42776373067980294" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-144" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="-3.23406564 1.41438675 -11.635612" />
+        <float name="radius" value="0.6620260988721031" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-145" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="6.91960696 2.60834566 -6.46079098" />
+        <float name="radius" value="0.7913651563786364" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-146" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="3.51102508 2.43227343 -10.9503503" />
+        <float name="radius" value="0.41455023417443737" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-147" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="-0.936150236 0.310951863 6.43358658" />
+        <float name="radius" value="0.5564682847165355" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-148" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="8.32111651 1.63745859 -13.2212515" />
+        <float name="radius" value="0.7039094008183879" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-149" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="-6.59181275 2.6377642 1.68446261" />
+        <float name="radius" value="0.8263080925990833" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-150" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="10.741548 1.91504178 -11.0923165" />
+        <float name="radius" value="0.5811551667267958" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-151" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="-7.20888077 1.61887676 -9.81508843" />
+        <float name="radius" value="0.36229161792599296" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-152" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="1.27111383 1.2073177 1.90982186" />
+        <float name="radius" value="0.21054691792581126" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-153" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="4.99016974 -0.350500629 -10.8693863" />
+        <float name="radius" value="0.5270586569759654" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-154" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="-6.41482316 2.40843804 -7.1541501" />
+        <float name="radius" value="0.8848789103647803" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-155" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="4.85535188 2.3837242 -0.9124656" />
+        <float name="radius" value="0.8292797949033638" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-156" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="7.56627155 1.53406624 -0.975931214" />
+        <float name="radius" value="0.4879679926061997" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-157" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="-2.39585156 2.42287697 -16.0109856" />
+        <float name="radius" value="0.48488682800037025" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-158" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="-3.42390824 2.02285944 -0.167688667" />
+        <float name="radius" value="0.4680229888829872" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-159" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="4.89020005 0.0407231696 -13.0672696" />
+        <float name="radius" value="0.7489367670640716" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-160" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="-10.1595738 1.93588588 -2.65637385" />
+        <float name="radius" value="0.41273836539139147" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-161" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="8.22066461 0.0947768944 -13.0710846" />
+        <float name="radius" value="0.18" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-162" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="5.99753003 -0.137249368 -8.78837749" />
+        <float name="radius" value="0.4847165022806598" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-163" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="-3.78090761 1.30615329 6.82170188" />
+        <float name="radius" value="0.6693735307145021" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-164" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="1.19359858 0.868480041 3.6888346" />
+        <float name="radius" value="0.3202343322029678" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-165" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="8.07587687 0.598993036 4.6784504" />
+        <float name="radius" value="0.7174458610562162" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-166" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="-10.5576431 0.188493136 -5.02690043" />
+        <float name="radius" value="0.809966883003075" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-167" />
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="-2.66194191 2.55327827 -7.4531487" />
+        <float name="radius" value="0.522254801719118" />
+        <ref id="Boundary" />
+        <ref name="interior" id="cloud-168" />
+    </shape>
+    <emitter type="envmap">
+        <string name="filename" value="textures/sky-latlong.exr" />
+    </emitter>
+</scene>

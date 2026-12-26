@@ -46,6 +46,13 @@ class SimplePathIntegrator final : public Integrator {
     RGB radiance(const Scene &, Ray, Sampler &) const override;
 };
 
+// Forward sampling of free flights, phase functions, and surface BSDFs.
+class SimpleVolPathIntegrator final : public Integrator {
+  public:
+    using Integrator::Integrator;
+    RGB radiance(const Scene &, Ray, Sampler &) const override;
+};
+
 // Path tracing with MIS and NEE
 class PathIntegrator final : public Integrator {
   public:

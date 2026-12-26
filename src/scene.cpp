@@ -156,7 +156,11 @@ std::optional<EmitterRecord> SphereMesh::sample(const Hit &reference, Vec2 u) co
     Vec3 wi = Frame(unit(toCenter))
                   .world({sine * std::cos(azimuth), sine * std::sin(azimuth), 1 - offsetCos});
     float density = 1 / (2 * pi * height);
-    return EmitterRecord{wi, emission / density, density, {reference.offsetOrigin(wi), wi}, this};
+    return EmitterRecord{wi,
+                         emission / density,
+                         density,
+                         {reference.offsetOrigin(wi), wi},
+                         this}; // ? Why do we need to track the shadowTarget for sphere light
 }
 
 float SphereMesh::pdf(Point origin, const Hit &lightHit) const {
@@ -437,6 +441,48 @@ Scene::Scene(const std::string &path) : backend(std::make_unique<Backend>()) {
     camera = std::make_unique<Camera>(point(c.at("origin")), point(c.at("target")), vec(c.at("up")),
                                       c.at("fov").get<float>(), c.value("radius", 0.f),
                                       c.value("focus", 1.f), c.value("flipX", false));
+    std::map<std::string, std::shared_ptr<const PhaseFunction>> phases;
+    const auto isotropic = std::make_shared<IsotropicPhase>();
+    if (j.contains("phases") && !j.at("phases").is_object())
+        throw std::invalid_argument("Expected phases keyed by name");
+    const auto phaseDefinitions = j.value("phases", Json::object());
+    for (auto &[name, definition] : phaseDefinitions.items()) {
+        auto type = definition.at("type");
+        if (type == "isotropic")
+            phases[name] = isotropic;
+        else if (type == "hg")
+            phases[name] = std::make_shared<HenyeyGreensteinPhase>(definition.at("g"));
+        else
+            throw std::invalid_argument("Unknown phase function " + name);
+    }
+    std::map<std::string, const Medium *> byName;
+    if (j.contains("media") && !j.at("media").is_object())
+        throw std::invalid_argument("Expected media keyed by name");
+    const auto mediumDefinitions = j.value("media", Json::object());
+    for (auto &[name, definition] : mediumDefinitions.items()) {
+        if (definition.at("type") != "homogeneous")
+            throw std::invalid_argument("Unknown medium type for " + name);
+        auto phase = definition.contains("phase")
+                         ? phases.at(definition.at("phase").get<std::string>())
+                         : isotropic;
+        auto medium = std::make_unique<HomogeneousMedium>(readSceneColor(definition.at("mu_t")),
+                                                          readSceneColor(definition.at("albedo")),
+                                                          std::move(phase));
+        byName.emplace(name, medium.get());
+        media.push_back(std::move(medium));
+    }
+    const auto lookupMedium = [&](const Json &params, const char *key) -> const Medium * {
+        return params.contains(key) && !params.at(key).is_null()
+                   ? byName.at(params.at(key).get<std::string>())
+                   : nullptr;
+    };
+    cameraMedium = lookupMedium(c, "medium");
+    integrator = j.value("integrator", media.empty() ? "path" : "simplevolpath");
+    const auto setMedia = [&](Mesh &mesh, const Json &object) {
+        mesh.interior = lookupMedium(object, "interior");
+        mesh.exterior = lookupMedium(object, "exterior");
+    };
+
     auto root = std::filesystem::path(path).parent_path();
     std::map<std::string, std::shared_ptr<Image>> images;
     auto texture = [&](const Json &params, const std::string &key) {
@@ -475,7 +521,9 @@ Scene::Scene(const std::string &path) : backend(std::make_unique<Backend>()) {
         if (r.maxChannel() > 1 || eta <= 0)
             throw std::invalid_argument(std::format("Invalid material {}", name));
         auto type = a.at("type");
-        if (type == "mirror")
+        if (type == "null")
+            materials[name] = std::make_shared<NullBSDF>();
+        else if (type == "mirror")
             materials[name] = std::make_shared<MirrorBSDF>(r);
         else if (type == "dielectric")
             materials[name] = std::make_shared<DielectricBSDF>(r, eta);
@@ -530,8 +578,11 @@ Scene::Scene(const std::string &path) : backend(std::make_unique<Backend>()) {
         } else if (type == "mesh") {
             auto mesh = std::make_unique<TriangleMesh>(
                 readMesh(object, materials.at(object.at("material").get<std::string>()), root));
+            setMedia(*mesh, object);
             mesh->alpha = texture(object, "alpha");
             mesh->opacity = texture(object, "opacity");
+            if (mesh->isMediumBoundary() && (mesh->hasAlpha() || mesh->hasOpacity()))
+                throw std::invalid_argument("Masked medium boundaries are unsupported");
             hasOpacity |= mesh->hasOpacity();
             mesh->absorption = readSceneColor(object.value("absorption", Json(0)));
             const auto power = readAreaLightPower(object);
@@ -555,6 +606,7 @@ Scene::Scene(const std::string &path) : backend(std::make_unique<Backend>()) {
                 throw std::invalid_argument("Invalid sphere radius");
             auto mesh = std::make_unique<SphereMesh>(point(object.at("center")), radius);
             mesh->material = materials.at(object.at("material").get<std::string>());
+            setMedia(*mesh, object);
             const auto power = readAreaLightPower(object);
             mesh->emission = power ? areaLightRadiance(*power, sphereSurfaceArea(radius))
                                    : readSceneColor(object.value("emission", Json(0)));

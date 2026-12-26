@@ -1,0 +1,13 @@
+Stanford Bunny scan model
+Stanford University Computer Graphics Laboratory
+Greg Turk and Marc Levoy, 1994
+Source: https://graphics.stanford.edu/data/3Dscanrep/
+Archive: https://graphics.stanford.edu/pub/3Dscanrep/bunny.tar.gz
+
+The included bunny.ply is derived from the archive's bun_zipper.ply.
+Scan holes were closed, unused vertices removed, and the mesh was
+rescaled and given vertex normals for the enclosed-medium fixture.
+
+Stanford permits research use and free redistribution with attribution.
+Commercial use or appearance in products for sale requires permission
+from Stanford, subject to the scholarly exceptions on the repository page.
