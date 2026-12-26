@@ -6,7 +6,7 @@
 #include <numbers>
 #include <stdexcept>
 
-namespace vr {
+namespace lux {
 
 constexpr float pi = std::numbers::pi_v<float>, infinity = std::numeric_limits<float>::infinity();
 
@@ -117,4 +117,4 @@ inline Vec3 sphere(float u, float v) {
     return {r * std::cos(2 * pi * v), r * std::sin(2 * pi * v), z};
 }
 
-} // namespace vr
+} // namespace lux

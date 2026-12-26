@@ -61,7 +61,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("label")
     parser.add_argument("--lux", type=Path, default=ROOT / "build/lux")
-    parser.add_argument("--spp", type=int, default=8)
+    parser.add_argument("--spp", type=int, default=64)
     parser.add_argument("--threads", type=int, default=8)
     parser.add_argument("--repeat", type=int, default=3)
     parser.add_argument("--scene", choices=SCENES, action="append")

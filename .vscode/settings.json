@@ -1,0 +1,10 @@
+{
+  "C_Cpp.files.exclude": {
+    "**/.vscode": true,
+    "**/.vs": true,
+    "**/third_party": true
+  },
+  "C_Cpp.codeAnalysis.exclude": {
+    "**/third_party/**": true
+  }
+}

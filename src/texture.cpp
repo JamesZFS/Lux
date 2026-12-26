@@ -2,17 +2,18 @@
 #include <ImfRgbaFile.h>
 #include <ImfStandardAttributes.h>
 #include <array>
+#include <format>
 #define STB_IMAGE_IMPLEMENTATION
 #include <stb_image.h>
 
-namespace vr {
+namespace lux {
 
 Image::Image(const std::string &filename) {
     int channels;
     std::unique_ptr<unsigned char, decltype(&stbi_image_free)> data(
         stbi_load(filename.c_str(), &width, &height, &channels, 3), stbi_image_free);
     if (!data)
-        throw std::runtime_error("Cannot load texture " + filename);
+        throw std::runtime_error(std::format("Cannot load texture {}", filename));
     pixels.assign(data.get(), data.get() + size_t(width) * height * 3);
 }
 
@@ -109,4 +110,4 @@ float EnvironmentMap::pdf(Vec3 direction) const {
                  (4 * pi));
 }
 
-} // namespace vr
+} // namespace lux

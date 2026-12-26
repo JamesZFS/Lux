@@ -28,6 +28,8 @@ The output path is selected in this order, relative to the working directory unl
 2. The scene's top-level `"output": "file.exr"` field
 3. `render.exr`
 
+Lux saves linear RGB EXRs with 16-bit half channels by default. Values beyond the finite half range saturate when written. Use `--float32` to store the full 32-bit film values. Rendering and film accumulation use the same precision in both modes.
+
 | Integrator | Purpose |
 |---|---|
 | normal | Shading normals mapped from [-1,1] to [0,1] |
@@ -56,7 +58,11 @@ The driver selects a concrete [Integrator](src/integrator.hpp) once per render. 
 - [BSDFs](src/bsdf.hpp) use outward directions. A continuous sample returns the weight f times absolute cosine divided by its solid-angle density. Discrete mirror and Fresnel branches carry the probability correction in the weight and use zero as a delta PDF marker.
 - [Integrator](src/integrator.cpp) accumulates radiance along one camera path. For a light chosen uniformly from N entries, a triangle of area A at distance r has solid-angle density r²/(N A cos θ_light). The light sample and the BSDF emitter hit use complementary power weights. A delta event has no competing continuous sample. Roulette uses the maximum throughput channel clamped to [0.05, 0.95]. All three surviving channels are divided by that same probability.
 - [Driver](src/main.cpp) handles options, scheduling and progressive display. [Film](src/film.hpp) accumulates [linear RGB](src/rgb.hpp) samples and writes the unmodified channel means.
-- Catch2 tests cover [math, cameras and samplers](tests/unit.cpp) and [color, BSDFs, film, geometry and lighting](tests/color.cpp). CTest discovers individual cases. Run a subset with `build/unittest "[camera]"` from the project root.
+- The [Catch2 suite](tests/) groups cases by subsystem. CTest discovers each case. From the project root, run `build/unittest "[scene]"` for scene, mesh, and light tests or `build/unittest "[camera]"` for camera tests.
+
+The `[furnace]` and `[sphere-light]` tests exercise the production render loop at 64 SPP. The sphere test compares the lower half of the image with its reference and skips the ideal point light for `simplepath`.
+
+The default `[reference-suite]` test renders Cornell Box and Bathroom at 1024 × 1024 and 64 SPP. The absolute mean signed RGB difference must be below `5e-4` for each scene. Fetch the reference EXRs with Git LFS before running the tests. Use `scripts/validate.py` for detailed comparisons across a broader selection of scenes.
 
 ## Native scenes
 
@@ -64,9 +70,22 @@ Lux scene files use JSON syntax and the `.lux` extension. They take an integer `
 
 See [Cornell Box scene](scenes/cbox/scene.lux). Positions and indices are flat xyz and triangle triples. Optional normals and UVs are arrays of per-vertex tuples. Meshes accept optional scale (three components), rotateY (degrees) and translate (three components), in that order. Emission is one-sided according to triangle winding. Materials support diffuse, mirror and dielectric, with per-channel reflectance in [0,1] and dielectric eta defaulting to 1.5. Dielectrics assume an air exterior and outward geometric normals.
 
-A scene may define a constant `environment` and an array `points` of objects with `position` and `intensity`. Use linear [R, G, B] triples for `reflectance`, `emission`, `environment` and `intensity`. A single number is shorthand for three equal values. Light values can exceed one. For example, the Cornell panel has `"emission": [17, 12, 4]`. Camera FOV spans the shorter image axis, with optional `flipX`, `radius` and axial `focus`. The pixel filter is box or a radius-one separable triangle.
+Put geometry and explicit lights in the top-level `scene` array. Every entry specifies its `type`.
 
-A `conductor` material takes RGB `eta`, RGB `k` and an isotropic GGX `roughness` in (0, 1]. The value is the distribution parameter α. The BSDF samples visible normals and uses correlated Smith masking. Each entry in `spheres` has a `center`, `radius`, `material` and optional `emission`. Direct illumination samples the visible solid angle of each spherical emitter. See [the Veach scene](scenes/veach-mis/scene.lux).
+| Type | Fields |
+|---|---|
+| `mesh` | `material`, inline `positions` and `indices` or a `file`, and optional `power` or `emission` |
+| `sphere` | `material`, `center`, `radius`, and optional `power` or `emission` |
+| `pointLight` | `position` and `power` |
+| `distantLight` | `direction` toward the light and `intensity` |
+
+The renderer and converter also read older files with top-level `meshes`, `spheres`, `points`, and `distantLights` arrays. Use one layout per file. `environment` remains a top-level setting in either layout.
+
+For a one-sided uniform area light, `power` is total emitted flux Φ and Lux computes radiance as L = Φ / (πA). A mesh uses its total world-space triangle area and a sphere uses A = 4πr². Use either `power` or `emission` to specify an area light. For an isotropic point light, Lux computes intensity as I = Φ / (4π). Existing point lights using `intensity` retain their original intensity.
+
+Use linear [R, G, B] triples for `reflectance`, `power`, `emission`, `environment` and `intensity`. A single number is shorthand for three equal values. Light values can exceed one. For example, the Cornell panel has `"emission": [17, 12, 4]`. Camera FOV spans the shorter image axis, with optional `flipX`, `radius` and axial `focus`. The pixel filter is box or a radius-one separable triangle.
+
+A `conductor` material takes RGB `eta`, RGB `k` and an isotropic GGX `roughness` in (0, 1]. The value is the distribution parameter α. The BSDF samples visible normals and uses correlated Smith masking. Direct illumination samples the visible solid angle of each spherical emitter. See [the Veach scene](scenes/veach-mis/scene.lux).
 
 A mesh can reference an external PLY or OBJ through `file` instead of inline positions and indices. Asset paths resolve relative to the JSON file. `matrix` is a column-major affine 4 × 4 transform. An `instances` array supplies placement matrices for a shared prototype. Masked or instanced emitters are unsupported.
 
@@ -82,11 +101,23 @@ The [C++ converter](tools/scene_convert.cpp) selects the direction from the file
 build/scene_convert scenes/veach-mis/scene.pbrt build/veach.lux
 build/scene_convert build/veach.lux build/veach.pbrt
 build/scene_convert scenes/cbox/scene.lux build/cbox.pbrt
+build/scene_convert scenes/cbox/scene.lux build/cbox.xml
+build/scene_convert build/cbox.xml build/from-mitsuba.lux
 ```
 
-Cornell Box and Veach MIS support both conversion directions. Export covers perspective cameras, box and triangle filters, untextured diffuse and isotropic conductor materials, inline meshes, translated spheres and diffuse area lights. PBRT sampler and sample count are retained as metadata. Native renders use PCG and the scene sample count unless overridden on the CLI.
+Cornell Box and Veach MIS support both conversion directions. Export covers perspective cameras, box and triangle filters, untextured diffuse and isotropic conductor materials, inline meshes with transforms baked into their vertices and normals, translated spheres and diffuse area lights. PBRT sampler and sample count are retained as metadata. Native renders use PCG and the scene sample count unless overridden on the CLI.
 
-PBRT import also covers the [three production fixtures](scenes/README.md), including includes, PLY meshes, affine placements, named objects, image textures, additional BSDFs and rotated equal-area infinite lighting. The [Mitsuba importer](tools/mitsuba.cpp) converts a subset of Mitsuba 3 XML to JSON. See [known approximations](HISTORY.md) before comparing references.
+PBRT import also covers the [three production fixtures](scenes/README.md), including includes, PLY meshes, affine placements, named objects, image textures, additional BSDFs and rotated equal-area infinite lighting. See [known approximations](HISTORY.md) before comparing references.
+
+The [Mitsuba converter](tools/mitsuba.cpp) handles perspective and thin-lens cameras, mesh and sphere shapes, common BSDFs, area, point and directional lights, and constant environments. Inline Lux meshes become OBJ files in a sibling `<output-stem>.meshes/` directory. Keep that directory with the XML. Existing OBJ, PLY and bitmap assets are referenced relative to the output file.
+
+Mitsuba conversion covers a subset of both formats. Environment-map reprojection, Lux instances, and volumetric absorption are unsupported. Export of area-light `power` requires inline geometry or a sphere. Coated materials and binary alpha masks have approximate Mitsuba equivalents, and GGX masking can differ.
+
+Generated Lux scenes use two-space indentation. Value arrays occupy one line at any nesting depth or length, and arrays containing objects are indented. To format existing scenes in place, run:
+
+```sh
+python3 tools/format_lux.py scenes/*/scene.lux
+```
 
 ## Scene fixtures
 

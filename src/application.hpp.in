@@ -1,7 +1,7 @@
 #pragma once
 
-namespace vr {
+namespace lux {
 
 inline constexpr char applicationName[] = "@PROJECT_NAME@";
 
-} // namespace vr
+} // namespace lux

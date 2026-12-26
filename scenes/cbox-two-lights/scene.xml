@@ -1,0 +1,146 @@
+<?xml version="1.0"?>
+<scene version="3.0.0">
+    <integrator type="path">
+        <integer name="max_depth" value="66" />
+    </integrator>
+    <sensor type="perspective">
+        <float name="fov" value="19.5" />
+        <string name="fov_axis" value="smaller" />
+        <transform name="to_world">
+            <matrix value="-1 0 0 0 0 0.99999994 0 1 0 0 -0.99999994 6.80000019 0 0 0 1" />
+        </transform>
+        <sampler type="independent">
+            <integer name="sample_count" value="64" />
+        </sampler>
+        <film type="hdrfilm">
+            <integer name="width" value="1024" />
+            <integer name="height" value="1024" />
+            <string name="file_format" value="openexr" />
+            <string name="pixel_format" value="rgb" />
+            <rfilter type="tent" />
+        </film>
+    </sensor>
+    <bsdf id="BackWall" type="twosided">
+        <bsdf type="diffuse">
+            <rgb name="reflectance" value="0.936999977 0.940999985 0.859000027" />
+        </bsdf>
+    </bsdf>
+    <bsdf id="Ceiling" type="twosided">
+        <bsdf type="diffuse">
+            <rgb name="reflectance" value="0.936999977 0.940999985 0.859000027" />
+        </bsdf>
+    </bsdf>
+    <bsdf id="Floor" type="twosided">
+        <bsdf type="diffuse">
+            <rgb name="reflectance" value="0.936999977 0.940999985 0.859000027" />
+        </bsdf>
+    </bsdf>
+    <bsdf id="LeftWall" type="twosided">
+        <bsdf type="diffuse">
+            <rgb name="reflectance" value="0.192000002 0.361000001 0.611999989" />
+        </bsdf>
+    </bsdf>
+    <bsdf id="Light" type="twosided">
+        <bsdf type="diffuse">
+            <rgb name="reflectance" value="0 0 0" />
+        </bsdf>
+    </bsdf>
+    <bsdf id="RightWall" type="twosided">
+        <bsdf type="diffuse">
+            <rgb name="reflectance" value="0.611999989 0.344999999 0.192000002" />
+        </bsdf>
+    </bsdf>
+    <bsdf id="ShortBox" type="twosided">
+        <bsdf type="diffuse">
+            <rgb name="reflectance" value="0.936999977 0.940999985 0.859000027" />
+        </bsdf>
+    </bsdf>
+    <bsdf id="TallBox" type="twosided">
+        <bsdf type="diffuse">
+            <rgb name="reflectance" value="0.936999977 0.940999985 0.859000027" />
+        </bsdf>
+    </bsdf>
+    <shape type="obj">
+        <string name="filename" value="scene.meshes/mesh-0.obj" />
+        <boolean name="face_normals" value="false" />
+        <boolean name="flip_tex_coords" value="false" />
+        <transform name="to_world">
+            <matrix value="1 0 0 0 0 1 0 0 -0 0 1 0 0 0 0 1" />
+        </transform>
+        <ref id="Floor" />
+    </shape>
+    <shape type="obj">
+        <string name="filename" value="scene.meshes/mesh-1.obj" />
+        <boolean name="face_normals" value="false" />
+        <boolean name="flip_tex_coords" value="false" />
+        <transform name="to_world">
+            <matrix value="1 0 0 0 0 1 0 0 -0 0 1 0 0 0 0 1" />
+        </transform>
+        <ref id="Ceiling" />
+    </shape>
+    <shape type="obj">
+        <string name="filename" value="scene.meshes/mesh-2.obj" />
+        <boolean name="face_normals" value="false" />
+        <boolean name="flip_tex_coords" value="false" />
+        <transform name="to_world">
+            <matrix value="1 0 0 0 0 1 0 0 -0 0 1 0 0 0 0 1" />
+        </transform>
+        <ref id="BackWall" />
+    </shape>
+    <shape type="obj">
+        <string name="filename" value="scene.meshes/mesh-3.obj" />
+        <boolean name="face_normals" value="false" />
+        <boolean name="flip_tex_coords" value="false" />
+        <transform name="to_world">
+            <matrix value="1 0 0 0 0 1 0 0 -0 0 1 0 0 0 0 1" />
+        </transform>
+        <ref id="RightWall" />
+    </shape>
+    <shape type="obj">
+        <string name="filename" value="scene.meshes/mesh-4.obj" />
+        <boolean name="face_normals" value="false" />
+        <boolean name="flip_tex_coords" value="false" />
+        <transform name="to_world">
+            <matrix value="1 0 0 0 0 1 0 0 -0 0 1 0 0 0 0 1" />
+        </transform>
+        <ref id="LeftWall" />
+    </shape>
+    <shape type="obj">
+        <string name="filename" value="scene.meshes/mesh-5.obj" />
+        <boolean name="face_normals" value="false" />
+        <boolean name="flip_tex_coords" value="false" />
+        <transform name="to_world">
+            <matrix value="1 0 0 0 0 1 0 0 -0 0 1 0 0 0 0 1" />
+        </transform>
+        <ref id="ShortBox" />
+    </shape>
+    <shape type="obj">
+        <string name="filename" value="scene.meshes/mesh-6.obj" />
+        <boolean name="face_normals" value="false" />
+        <boolean name="flip_tex_coords" value="false" />
+        <transform name="to_world">
+            <matrix value="1 0 0 0 0 1 0 0 -0 0 1 0 0 0 0 1" />
+        </transform>
+        <ref id="TallBox" />
+    </shape>
+    <shape type="obj">
+        <string name="filename" value="scene.meshes/mesh-7.obj" />
+        <boolean name="face_normals" value="false" />
+        <boolean name="flip_tex_coords" value="false" />
+        <transform name="to_world">
+            <matrix value="1 0 0 0 0 1 0 0 -0 0 1 0 0 0 0 1" />
+        </transform>
+        <ref id="Light" />
+        <emitter type="area">
+            <rgb name="radiance" value="17 12 4" />
+        </emitter>
+    </shape>
+    <shape type="sphere">
+        <point name="center" value="0 1.79999995 0" />
+        <float name="radius" value="0.100000001" />
+        <ref id="Light" />
+        <emitter type="area">
+            <rgb name="radiance" value="20.2642365 25.3302956 22.797266" />
+        </emitter>
+    </shape>
+</scene>

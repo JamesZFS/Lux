@@ -42,7 +42,7 @@ The Lux and PBRT scenes name `LuxRender.exr` and `PbrtRender.exr` directly. Mits
 Use the Python interpreter that provides the Mitsuba 3 bindings.
 
 ```sh
-python tools/sync_mitsuba_interiors.py scenes/hall scenes/bathroom scenes/classroom scenes/kitchen
+python scripts/sync_mitsuba_interiors.py scenes/hall scenes/bathroom scenes/classroom scenes/kitchen
 ```
 
 The script generates Lux scene descriptions from the reference XML. For plastic it tabulates the directional transmission of the dielectric coat through pointwise Mitsuba BSDF queries. Lux evaluates and samples the BSDF in C++. The script does not read rendered images or adjust scene exposure.

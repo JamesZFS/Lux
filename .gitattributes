@@ -3,3 +3,4 @@ scenes/**/geometry/** filter=lfs diff=lfs merge=lfs -text
 scenes/**/textures/** filter=lfs diff=lfs merge=lfs -text
 scenes/**/*.obj filter=lfs diff=lfs merge=lfs -text
 scenes/**/*.ply filter=lfs diff=lfs merge=lfs -text
+scenes/*/reference.exr filter=lfs diff=lfs merge=lfs -text

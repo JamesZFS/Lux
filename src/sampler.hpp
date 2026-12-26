@@ -2,7 +2,7 @@
 #include "math.hpp"
 #include <bit>
 
-namespace vr {
+namespace lux {
 
 // PCG-XSH-RR 64/32. A path owns its stream regardless of worker scheduling.
 class Sampler {
@@ -33,4 +33,4 @@ class IndependentSampler final : public Sampler {
     float next() override { return float(bits() >> 8) * 0x1p-24f; }
 };
 
-} // namespace vr
+} // namespace lux

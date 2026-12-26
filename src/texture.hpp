@@ -5,7 +5,7 @@
 #include <string>
 #include <vector>
 
-namespace vr {
+namespace lux {
 
 class Image {
     int width, height;
@@ -44,4 +44,4 @@ class EnvironmentMap {
     RGB evaluate(Vec3 direction) const { return pixels[index(direction)]; }
 };
 
-} // namespace vr
+} // namespace lux

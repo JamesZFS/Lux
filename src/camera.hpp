@@ -1,7 +1,7 @@
 #pragma once
 #include "math.hpp"
 
-namespace vr {
+namespace lux {
 
 class Camera {
     Point eye;
@@ -31,4 +31,4 @@ class Camera {
     }
 };
 
-} // namespace vr
+} // namespace lux

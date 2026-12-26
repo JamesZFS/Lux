@@ -6,4 +6,5 @@ __pycache__/
 .DS_Store
 /scenes/assets/
 !/scenes/**/textures/**/*.exr
+!/scenes/*/reference.exr
 /scenes/**/*Render.exr

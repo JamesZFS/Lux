@@ -1,0 +1,197 @@
+#include "integrator.hpp"
+#include "film.hpp"
+#include "fixtures.hpp"
+#include "render.hpp"
+#include <ImfChannelList.h>
+#include <ImfInputFile.h>
+#include <algorithm>
+#include <array>
+#include <catch2/catch_approx.hpp>
+#include <catch2/catch_test_macros.hpp>
+#include <cmath>
+#include <filesystem>
+#include <fstream>
+#include <nlohmann/json.hpp>
+#include <thread>
+#include <type_traits>
+
+using namespace lux;
+using Catch::Approx;
+using lux::test::TemporaryFile;
+
+namespace {
+
+RenderOptions validationOptions() {
+    return {64, int(std::max(1u, std::thread::hardware_concurrency())), 23};
+}
+
+std::vector<RGB> readReference(const std::filesystem::path &path, int width, int height) {
+    namespace exr = OPENEXR_IMF_NAMESPACE;
+    INFO(path.string());
+    REQUIRE(std::filesystem::is_regular_file(path));
+    exr::InputFile input(path.string().c_str());
+    const auto &window = input.header().dataWindow();
+    REQUIRE(window.min.x == 0);
+    REQUIRE(window.min.y == 0);
+    REQUIRE(window.max.x == width - 1);
+    REQUIRE(window.max.y == height - 1);
+
+    std::vector<RGB> image(size_t(width) * height);
+    exr::FrameBuffer frame;
+    size_t offset = 0;
+    for (const auto name : {"R", "G", "B"}) {
+        REQUIRE(input.header().channels().findChannel(name));
+        frame.insert(name, exr::Slice(exr::FLOAT, reinterpret_cast<char *>(image.data()) + offset,
+                                      sizeof(RGB), sizeof(RGB) * width));
+        offset += sizeof(float);
+    }
+    input.setFrameBuffer(frame);
+    input.readPixels(0, height - 1);
+    return image;
+}
+
+struct Region {
+    int x0, y0, x1, y1;
+};
+
+std::array<double, 3> signedDifference(const Film &film, const std::vector<RGB> &reference,
+                                       Region region) {
+    auto [x0, y0, x1, y1] = region;
+    std::array<double, 3> sums{};
+    for (int y = y0; y < y1; ++y)
+        for (int x = x0; x < x1; ++x) {
+            const auto index = size_t(y) * film.width + x;
+            const auto &[r, g, b] = film.image[index];
+            const auto &expected = reference[index];
+            sums[0] += double(r) - expected.r;
+            sums[1] += double(g) - expected.g;
+            sums[2] += double(b) - expected.b;
+        }
+    const double pixels = double(x1 - x0) * (y1 - y0);
+    for (double &sum : sums)
+        sum /= pixels;
+    return sums;
+}
+
+} // namespace
+
+TEST_CASE("Integrator factory selects a concrete estimator once per render", "[integrator]") {
+    static_assert(std::is_abstract_v<Integrator>);
+    CHECK(dynamic_cast<NormalIntegrator *>(makeIntegrator("normal").get()) != nullptr);
+    CHECK(dynamic_cast<DepthIntegrator *>(makeIntegrator("depth").get()) != nullptr);
+    CHECK(dynamic_cast<DirectIntegrator *>(makeIntegrator("direct").get()) != nullptr);
+    CHECK(dynamic_cast<SimplePathIntegrator *>(makeIntegrator("simplepath").get()) != nullptr);
+    CHECK_THROWS_AS(makeIntegrator("plain"), std::invalid_argument);
+    CHECK(dynamic_cast<PathIntegrator *>(makeIntegrator("path").get()) != nullptr);
+    CHECK_THROWS_AS(makeIntegrator("unknown"), std::invalid_argument);
+}
+
+TEST_CASE("Diffuse furnace converges to the analytical radiance", "[integrator][furnace]") {
+    // All windings point inward. Uniform incident radiance satisfies L = Le + rho * L
+    // because the Lambertian cosine integral over the hemisphere equals pi.
+    TemporaryFile file;
+    std::ofstream(file.path) << R"({
+        "resolution": [1, 1],
+        "depth": 24,
+        "camera": {"origin":[0,0,0],"target":[0,0,1],"up":[0,1,0],"fov":60},
+        "materials": {"wall":{"type":"diffuse","reflectance":[0.2,0.35,0.5]}},
+        "scene": [{
+            "type":"mesh","material":"wall","emission":[0.4,0.7,1.1],
+            "positions":[-1,-1,-1, 1,-1,-1, 1,1,-1, -1,1,-1, -1,-1,1, 1,-1,1, 1,1,1, -1,1,1],
+            "indices":[0,1,2, 0,2,3, 4,6,5, 4,7,6, 0,3,7, 0,7,4,
+                       1,5,6, 1,6,2, 0,4,5, 0,5,1, 3,2,6, 3,6,7]
+        }]
+    })";
+    Scene scene(file.path.string());
+    constexpr RGB expected{.4f / (1 - .2f), .7f / (1 - .35f), 1.1f / (1 - .5f)};
+
+    for (std::string_view name : {"simplepath", "path"}) {
+        DYNAMIC_SECTION(name) {
+            Film film(scene.width, scene.height);
+            // Disable roulette so the finite-depth error is a small geometric tail.
+            const auto integrator = makeIntegrator(name, {scene.depth, scene.depth + 1});
+            render(scene, *integrator, validationOptions(), film);
+            const auto [red, green, blue] = film.image.front();
+            // The BSDF-only estimate is deterministic in a furnace. NEE and MIS
+            // have sampling variance even when every wall has identical radiance.
+            const double tolerance = name == "simplepath" ? 1e-6 : .05;
+            CHECK(red == Approx(expected.r).epsilon(tolerance));
+            CHECK(green == Approx(expected.g).epsilon(tolerance));
+            CHECK(blue == Approx(expected.b).epsilon(tolerance));
+        }
+    }
+}
+
+TEST_CASE("Sphere and point lights illuminate the plane at fixed flux",
+          "[integrator][sphere-light]") {
+    const std::filesystem::path folder = "scenes/sphere-above-plane";
+    std::ifstream input(folder / "scene.lux");
+    REQUIRE(input);
+    const auto original = nlohmann::json::parse(input);
+    const int width = original.at("resolution").at(0), height = original.at("resolution").at(1);
+    const auto reference = readReference(folder / "reference.exr", width, height);
+    constexpr double tolerance = 5e-4;
+
+    for (float radius : {.1f, .5f, 0.f}) {
+        for (std::string_view name : {"direct", "simplepath", "path"}) {
+            // A continuous BSDF direction has zero probability of hitting a point light.
+            if (radius == 0 && name == "simplepath")
+                continue;
+            DYNAMIC_SECTION(name << " radius " << radius) {
+                auto fixture = original;
+                auto &objects = fixture.at("scene");
+                auto emitter = std::ranges::find_if(
+                    objects, [](const auto &object) { return object.at("type") == "sphere"; });
+                REQUIRE(emitter != objects.end());
+                if (radius > 0) {
+                    (*emitter)["radius"] = radius;
+                } else {
+                    // Keep the sphere's center and total flux for the ideal point emitter.
+                    *emitter = {{"type", "pointLight"},
+                                {"position", emitter->at("center")},
+                                {"power", emitter->at("power")}};
+                }
+                TemporaryFile file;
+                std::ofstream(file.path) << fixture;
+                const Scene scene(file.path.string());
+                Film film(width, height);
+                const auto integrator = makeIntegrator(name, {scene.depth});
+                render(scene, *integrator, validationOptions(), film);
+
+                // Check four regions of the lower half, which excludes the visible emitter.
+                // Separate regional and channel means prevent cancellation across the image.
+                for (int row = 0; row < 2; ++row)
+                    for (int column = 0; column < 2; ++column) {
+                        const int x0 = column * width / 2, x1 = (column + 1) * width / 2;
+                        const int y0 = (row + 2) * height / 4, y1 = (row + 3) * height / 4;
+                        const auto delta = signedDifference(film, reference, {x0, y0, x1, y1});
+                        CAPTURE(row, column, delta[0], delta[1], delta[2]);
+                        for (double channel : delta)
+                            CHECK(std::abs(channel) < tolerance);
+                    }
+            }
+        }
+    }
+}
+
+TEST_CASE("Path integrator agrees with Cornell box and Bathroom references",
+          "[integrator][reference-suite]") {
+    constexpr double tolerance = 5e-4;
+    for (std::string_view name : {"cbox", "bathroom"}) {
+        DYNAMIC_SECTION(name) {
+            const auto folder = std::filesystem::path("scenes") / name;
+            const Scene scene((folder / "scene.lux").string());
+            REQUIRE(scene.width == 1024);
+            REQUIRE(scene.height == 1024);
+            const auto reference =
+                readReference(folder / "reference.exr", scene.width, scene.height);
+            Film film(scene.width, scene.height);
+            const PathIntegrator integrator({scene.depth});
+            render(scene, integrator, validationOptions(), film);
+            const auto delta = signedDifference(film, reference, {0, 0, scene.width, scene.height});
+            const double mean = (delta[0] + delta[1] + delta[2]) / 3;
+            CAPTURE(delta[0], delta[1], delta[2], mean);
+            CHECK(std::abs(mean) < tolerance);
+        }
+    }
+}

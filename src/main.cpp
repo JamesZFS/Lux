@@ -1,25 +1,26 @@
 #include "application.hpp"
 #include "film.hpp"
 #include "integrator.hpp"
+#include "render.hpp"
 #include <CLI/CLI.hpp>
 #include <SDL3/SDL.h>
-#include <atomic>
-#include <barrier>
 #include <chrono>
+#include <cstdio>
+#include <format>
 #include <future>
-#include <iostream>
 #include <mutex>
+#include <print>
 #include <string>
 #include <thread>
 
-namespace vr {
+namespace lux {
 
 struct Options {
     std::string input, output;
     std::string integrator = "path";
     Settings settings;
     int spp = 0, threads = std::max(1u, std::thread::hardware_concurrency()), size = 0, seed = 1;
-    bool interactive = false;
+    bool interactive = false, float32 = false;
     std::string schedule = "tile";
 };
 
@@ -30,6 +31,8 @@ void configureArguments(CLI::App &app, Options &options) {
         ->check(CLI::ExistingFile);
     app.add_flag("-i,--interactive", options.interactive, "Show the preview until closed");
     app.add_option("-o,--output", options.output, "Override the scene output EXR");
+    app.add_flag("--float32", options.float32,
+                 "Save 32-bit float EXR channels (default: 16-bit half)");
     app.add_option("--integrator", options.integrator, "Estimator")
         ->check(CLI::IsMember({"normal", "depth", "direct", "simplepath", "path"}))
         ->capture_default_str();
@@ -53,72 +56,6 @@ void configureArguments(CLI::App &app, Options &options) {
         ->capture_default_str();
 }
 
-void render(const Scene &scene, const Integrator &integrator, const Options &options, Film &film) {
-    const bool progressive = options.schedule == "sample";
-    constexpr int tileSize = 16;
-    int width = film.width, height = film.height, tilesAcross = (width + tileSize - 1) / tileSize,
-        tileCount = tilesAcross * ((height + tileSize - 1) / tileSize);
-    int workerCount = std::min({tileCount, options.threads, 256});
-    std::atomic<int> nextTile = 0;
-    std::barrier pass(workerCount, [&]() noexcept { nextTile = 0; });
-    std::exception_ptr failure;
-    auto tile = [&](int tileIndex, int firstSample, int sampleEnd) {
-        int x0 = tileIndex % tilesAcross * tileSize, y0 = tileIndex / tilesAcross * tileSize,
-            x1 = std::min(width, x0 + tileSize), y1 = std::min(height, y0 + tileSize);
-        for (int y = y0; y < y1; y++)
-            for (int x = x0; x < x1; x++) {
-                int pixel = y * width + x;
-                for (int sampleIndex = firstSample; sampleIndex < sampleEnd; sampleIndex++) {
-                    IndependentSampler rng(options.seed, pixel, sampleIndex);
-                    auto jitter = rng.pair();
-                    if (scene.triangleFilter) {
-                        auto tent = [](float u) {
-                            return u < .5f ? std::sqrt(2 * u) - .5f : 1.5f - std::sqrt(2 - 2 * u);
-                        };
-                        jitter = {tent(jitter.x), tent(jitter.y)};
-                    }
-                    auto ray = scene.camera->generate(x + jitter.x, y + jitter.y, width, height,
-                                                      rng.pair());
-                    auto value = integrator.radiance(scene, ray, rng);
-                    if (!value.finite())
-                        throw std::runtime_error("Nonfinite radiance");
-                    film.sums[pixel].add(value);
-                }
-            }
-        // Workers own disjoint sums. Only the completed preview tileCount are shared.
-        std::lock_guard lock(film.mutex);
-        for (int y = y0; y < y1; y++)
-            for (int x = x0; x < x1; x++)
-                film.image[y * width + x] = film.sums[y * width + x].mean(sampleEnd);
-        film.done += uint64_t(x1 - x0) * (y1 - y0) * (sampleEnd - firstSample);
-    };
-    auto worker = [&] {
-        try {
-            for (int i = 0; i < (progressive ? options.spp : 1); i++) {
-                for (int tileIndex = nextTile++; tileIndex < tileCount; tileIndex = nextTile++)
-                    tile(tileIndex, i, progressive ? i + 1 : options.spp);
-                pass.arrive_and_wait();
-            }
-        } catch (...) {
-            std::lock_guard lock(film.mutex);
-            failure = std::current_exception();
-            pass.arrive_and_drop();
-        }
-    };
-    std::vector<std::jthread> pool;
-    try {
-        for (int i = 0; i < workerCount; i++)
-            pool.emplace_back(worker);
-    } catch (...) {
-        for (int i = pool.size(); i < workerCount; i++)
-            pass.arrive_and_drop();
-        throw;
-    }
-    pool.clear();
-    if (failure)
-        std::rethrow_exception(failure);
-}
-
 void preview(Film &film, int spp, std::future<void> &job) {
     if (!SDL_Init(SDL_INIT_VIDEO))
         throw std::runtime_error(SDL_GetError());
@@ -136,13 +73,45 @@ void preview(Film &film, int spp, std::future<void> &job) {
         }
     } ui;
 
-    int width = film.width, height = film.height;
-    if (!SDL_CreateWindowAndRenderer(applicationName, width, height, SDL_WINDOW_RESIZABLE,
-                                     &ui.window, &ui.renderer))
+    const int width = film.width, height = film.height;
+    auto fit = [&](int availableWidth, int availableHeight) {
+        const double scale =
+            std::min({1.0, double(availableWidth) / width, double(availableHeight) / height});
+        return SDL_Point{std::max(1, int(std::lround(width * scale))),
+                         std::max(1, int(std::lround(height * scale)))};
+    };
+
+    SDL_Rect workArea{};
+    SDL_Point initialSize{width, height};
+    if (SDL_GetDisplayUsableBounds(SDL_GetPrimaryDisplay(), &workArea))
+        initialSize = fit(workArea.w, workArea.h);
+    if (!SDL_CreateWindowAndRenderer(applicationName, initialSize.x, initialSize.y,
+                                     SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIDDEN, &ui.window,
+                                     &ui.renderer))
         throw std::runtime_error(SDL_GetError());
+
+    const auto display = SDL_GetDisplayForWindow(ui.window);
+    if (SDL_GetDisplayUsableBounds(display, &workArea)) {
+        int top = 0, left = 0, bottom = 0, right = 0;
+        // Allow room for the title bar on backends that don't report decorations.
+        if (!SDL_GetWindowBordersSize(ui.window, &top, &left, &bottom, &right))
+            top = 32;
+        initialSize =
+            fit(std::max(1, workArea.w - left - right), std::max(1, workArea.h - top - bottom));
+        SDL_SetWindowSize(ui.window, initialSize.x, initialSize.y);
+        SDL_SetWindowPosition(ui.window, SDL_WINDOWPOS_CENTERED_DISPLAY(display),
+                              SDL_WINDOWPOS_CENTERED_DISPLAY(display));
+    }
+
+    const float aspectRatio = float(width) / height;
+    SDL_SetWindowAspectRatio(ui.window, aspectRatio, aspectRatio);
+    if (!SDL_SetRenderLogicalPresentation(ui.renderer, width, height,
+                                          SDL_LOGICAL_PRESENTATION_LETTERBOX))
+        throw std::runtime_error(SDL_GetError());
+
     ui.texture = SDL_CreateTexture(ui.renderer, SDL_PIXELFORMAT_RGB24, SDL_TEXTUREACCESS_STREAMING,
                                    width, height);
-    if (!ui.texture)
+    if (!ui.texture || !SDL_ShowWindow(ui.window))
         throw std::runtime_error(SDL_GetError());
     std::vector<RGB> snapshot(width * height);
     std::vector<unsigned char> pixels(width * height * 3);
@@ -161,9 +130,8 @@ void preview(Film &film, int spp, std::future<void> &job) {
             for (float c : {p.r, p.g, p.b})
                 pixels[k++] =
                     static_cast<unsigned char>(255 * std::pow(std::clamp(c, 0.f, 1.f), 1 / 2.2f));
-        auto title = std::string(applicationName) + " " +
-                     std::to_string(100 * film.done.load() / (uint64_t(width) * height * spp)) +
-                     "%";
+        auto title = std::format("{} {}%", applicationName,
+                                 100 * film.done.load() / (uint64_t(width) * height * spp));
         SDL_SetWindowTitle(ui.window, title.c_str());
         if (!SDL_UpdateTexture(ui.texture, nullptr, pixels.data(), 3 * width) ||
             !SDL_RenderTexture(ui.renderer, ui.texture, nullptr, nullptr) ||
@@ -188,12 +156,14 @@ void preview(Film &film, int spp, std::future<void> &job) {
     }
 }
 
-} // namespace vr
+} // namespace lux
+
+using namespace lux;
 
 int main(int argc, char **argv) try {
-    using namespace vr;
     Options options;
-    CLI::App app{applicationName};
+    CLI::App app{std::format("{} - Physically based renderer for education and research purposes.",
+                             applicationName)};
     configureArguments(app, options);
     CLI11_PARSE(app, argc, argv);
     Scene scene(options.input);
@@ -209,20 +179,21 @@ int main(int argc, char **argv) try {
         throw std::invalid_argument("Invalid resolution");
     const auto integrator = makeIntegrator(options.integrator, options.settings);
     Film film(width, height);
+    const RenderOptions renderOptions{options.spp, options.threads, uint64_t(options.seed),
+                                      options.schedule == "sample"};
     auto start = std::chrono::steady_clock::now();
     auto job = std::async(std::launch::async, [&] {
-        render(scene, *integrator, options, film);
-        film.save(options.output);
-        std::cout << options.output << " " << width << "x" << height << " " << options.spp
-                  << " spp "
-                  << std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count()
-                  << " s" << std::endl;
+        render(scene, *integrator, renderOptions, film);
+        film.save(options.output, options.float32 ? ExrPrecision::Float : ExrPrecision::Half);
+        std::println(
+            "{} {}x{} {} spp {} s", options.output, width, height, options.spp,
+            std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count());
     });
     if (options.interactive)
         preview(film, options.spp, job);
     if (job.valid())
         job.get();
 } catch (const std::exception &e) {
-    std::cerr << "render: " << e.what() << "\n";
+    std::println(stderr, "{}: {}", applicationName, e.what());
     return 1;
 }

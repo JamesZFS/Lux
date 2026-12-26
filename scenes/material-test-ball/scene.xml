@@ -28,8 +28,13 @@
         </bsdf>
     </bsdf>
     <bsdf type="twosided" id="Material">
+        <!-- Match Lux's coated diffuse using a GGX coat and cosine-weighted diffuse fit. -->
         <bsdf type="roughplastic">
-            <rgb name="diffuse_reflectance" value="0.243117, 0.059106, 0.000849" />
+            <string name="distribution" value="ggx" />
+            <float name="int_ior" value="1.5" />
+            <float name="ext_ior" value="1.0" />
+            <boolean name="nonlinear" value="false" />
+            <rgb name="diffuse_reflectance" value="0.228885437, 0.055646058, 0.000799301" />
             <float name="alpha" value="0.01" />
         </bsdf>
     </bsdf>

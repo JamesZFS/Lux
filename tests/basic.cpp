@@ -1,14 +1,16 @@
 #include "camera.hpp"
-#include "integrator.hpp"
+#include "math.hpp"
+#include "rgb.hpp"
 #include "sampler.hpp"
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
-#include <type_traits>
-using namespace vr;
+
+using namespace lux;
 using Catch::Approx;
 
 namespace {
 
+constexpr RGB tint{.25f, .5f, 1};
 constexpr Vec3 x{1, 0, 0}, y{0, 1, 0}, z{0, 0, 1};
 
 bool close(Vec3 a, Vec3 b) {
@@ -17,31 +19,31 @@ bool close(Vec3 a, Vec3 b) {
 
 } // namespace
 
-TEST_CASE("Vec2 disk warp preserves radius and azimuth", "[math]") {
+TEST_CASE("Vec2 disk warp preserves radius and azimuth", "[basic][math]") {
     Vec2 v = disk(.25f, .25f);
     CHECK(std::abs(v.x) < 1e-6f);
     CHECK(v.y == Approx(.5f));
 }
 
-TEST_CASE("Vec3 operations use a right handed basis", "[math]") {
+TEST_CASE("Vec3 operations use a right handed basis", "[basic][math]") {
     CHECK(close(cross(x, y), z));
     CHECK(dot(x, y) == 0);
     CHECK(close(unit(x * 4), x));
     CHECK_THROWS_AS(unit({}), std::invalid_argument);
 }
 
-TEST_CASE("Point differences are displacement vectors", "[math]") {
+TEST_CASE("Point differences are displacement vectors", "[basic][math]") {
     Point p{2, 3, 4};
     CHECK(close((p + x) - p, x));
 }
 
-TEST_CASE("Ray evaluates a parametric segment", "[math]") {
+TEST_CASE("Ray evaluates a parametric segment", "[basic][math]") {
     Ray r{{1, 2, 3}, z * 2, .5f};
     CHECK(close(r.at(r.limit) - r.origin, z));
     CHECK(std::isinf(Ray{}.limit));
 }
 
-TEST_CASE("Bounds include both extreme points", "[math]") {
+TEST_CASE("Bounds include both extreme points", "[basic][math]") {
     Bounds b;
     b.extend({1, 2, -1});
     b.extend({-4, 5, 0});
@@ -49,7 +51,7 @@ TEST_CASE("Bounds include both extreme points", "[math]") {
     CHECK(close(b.hi - Point{}, {1, 5, 0}));
 }
 
-TEST_CASE("Frame is orthonormal even near a coordinate axis", "[math]") {
+TEST_CASE("Frame is orthonormal even near a coordinate axis", "[basic][math]") {
     for (auto axis : {x, -x, y, z, unit({1, 2, 3})}) {
         Frame f(axis);
         CHECK(close(cross(f.x, f.y), axis));
@@ -58,7 +60,7 @@ TEST_CASE("Frame is orthonormal even near a coordinate axis", "[math]") {
     }
 }
 
-TEST_CASE("Transform treats positions, vectors and normals separately", "[math]") {
+TEST_CASE("Transform treats positions, vectors and normals separately", "[basic][math]") {
     auto t = Transform::rotateY(90);
     t.translation = y;
     CHECK(close(t.point({1, 0, 0}) - Point{}, y - z));
@@ -67,7 +69,7 @@ TEST_CASE("Transform treats positions, vectors and normals separately", "[math]"
     CHECK(std::abs(dot(t.normal(x + y), t.vector(x - y))) < 1e-5);
 }
 
-TEST_CASE("Pinhole camera projects the shorter axis field of view", "[camera]") {
+TEST_CASE("Pinhole camera projects the shorter axis field of view", "[basic][camera]") {
     Camera pin({}, Point{0, 0, 1}, y, 90);
     CHECK(close(pin.generate(100, 50, 200, 100, {}).direction, z));
     CHECK(close(pin.generate(200, 0, 200, 100, {}).direction, unit({2, 1, 1})));
@@ -75,7 +77,7 @@ TEST_CASE("Pinhole camera projects the shorter axis field of view", "[camera]") 
     CHECK(close(reversed.generate(100, 50, 100, 100, {}).direction, unit(x - z)));
 }
 
-TEST_CASE("Thin lens rays meet on the focus plane", "[camera]") {
+TEST_CASE("Thin lens rays meet on the focus plane", "[basic][camera]") {
     Camera lens({}, Point{0, 0, 1}, y, 90, .5f, 4);
     for (Vec2 v : {Vec2{.5f, .2f}, Vec2{.3f, .6f}}) {
         auto r = lens.generate(75, 50, 100, 100, v);
@@ -83,7 +85,7 @@ TEST_CASE("Thin lens rays meet on the focus plane", "[camera]") {
     }
 }
 
-TEST_CASE("Camera rejects degenerate frames and invalid lenses", "[camera]") {
+TEST_CASE("Camera rejects degenerate frames and invalid lenses", "[basic][camera]") {
     Point target{0, 0, 1};
     CHECK_THROWS_AS(Camera({}, Point{}, y, 45), std::invalid_argument);
     CHECK_THROWS_AS(Camera({}, target, z, 45), std::invalid_argument);
@@ -92,7 +94,7 @@ TEST_CASE("Camera rejects degenerate frames and invalid lenses", "[camera]") {
     CHECK_THROWS_AS(Camera({}, target, y, 45, 1, 0), std::invalid_argument);
 }
 
-TEST_CASE("IndependentSampler streams repeat by seed, pixel and sample", "[sampler]") {
+TEST_CASE("IndependentSampler streams repeat by seed, pixel and sample", "[basic][sampler]") {
     IndependentSampler a(5, 2, 7), same(5, 2, 7), other(5, 2, 8);
     IndependentSampler newSeed(6, 2, 7), newPixel(5, 3, 7);
     float first = a.next();
@@ -111,7 +113,7 @@ TEST_CASE("IndependentSampler streams repeat by seed, pixel and sample", "[sampl
     }
 }
 
-TEST_CASE("Sampling warps produce unit lengths and expected mean cosines", "[sampler]") {
+TEST_CASE("Sampling warps produce unit lengths and expected mean cosines", "[basic][sampler]") {
     IndependentSampler rng(5, 2, 7);
     double cosine = 0, uniform = 0;
     for (int i = 0; i < 10000; i++) {
@@ -127,13 +129,13 @@ TEST_CASE("Sampling warps produce unit lengths and expected mean cosines", "[sam
     CHECK(std::abs(uniform / 10000) < .02);
 }
 
-TEST_CASE("Integrator factory selects a concrete estimator once per render", "[integrator]") {
-    static_assert(std::is_abstract_v<Integrator>);
-    CHECK(dynamic_cast<NormalIntegrator *>(makeIntegrator("normal").get()) != nullptr);
-    CHECK(dynamic_cast<DepthIntegrator *>(makeIntegrator("depth").get()) != nullptr);
-    CHECK(dynamic_cast<DirectIntegrator *>(makeIntegrator("direct").get()) != nullptr);
-    CHECK(dynamic_cast<SimplePathIntegrator *>(makeIntegrator("simplepath").get()) != nullptr);
-    CHECK_THROWS_AS(makeIntegrator("plain"), std::invalid_argument);
-    CHECK(dynamic_cast<PathIntegrator *>(makeIntegrator("path").get()) != nullptr);
-    CHECK_THROWS_AS(makeIntegrator("unknown"), std::invalid_argument);
+TEST_CASE("RGB multiplies channels independently and detects invalid samples", "[basic][rgb]") {
+    RGB c = tint * RGB{4, 1, 0};
+    CHECK(c == RGB{1, .5f, 0});
+    c += RGB{0, 0, 4};
+    CHECK(c.maxChannel() == 4);
+    CHECK(c.finite());
+    c /= 2;
+    CHECK(c == RGB{.5f, .25f, 2});
+    CHECK_FALSE((RGB{1, infinity, 0}.finite()));
 }

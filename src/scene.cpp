@@ -1,7 +1,10 @@
 #include "scene.hpp"
+#include "light.hpp"
+#include "scene_format.hpp"
 #include <array>
 #include <embree4/rtcore.h>
 #include <filesystem>
+#include <format>
 #include <fstream>
 #include <map>
 #include <miniply.h>
@@ -9,36 +12,184 @@
 #include <tiny_obj_loader.h>
 using Json = nlohmann::json;
 
-namespace vr {
+namespace lux {
 
-static Transform affine(const Json &matrix) {
-    if (matrix.size() != 16 || matrix.at(3) != 0 || matrix.at(7) != 0 || matrix.at(11) != 0 ||
-        matrix.at(15) != 1)
-        throw std::invalid_argument("Expected column-major affine matrix");
-    auto column = [&](int i) -> Vec3 { return {matrix.at(i), matrix.at(i + 1), matrix.at(i + 2)}; };
-    Transform result{column(0), column(4), column(8), column(12)};
-    if (dot(result.x, cross(result.y, result.z)) == 0)
-        throw std::invalid_argument("Singular transform");
+namespace {
+
+struct Triangle {
+    unsigned a, b, c;
+};
+
+class TriangleMesh final : public Mesh {
+    struct EmitterTriangle {
+        double cumulativeArea;
+        Point corner;
+        Vec3 edge1, edge2, normal;
+    };
+
+    std::vector<EmitterTriangle> emitterTriangles;
+    double emitterArea = 0;
+
+  public:
+    std::vector<Point> positions;
+    std::vector<Vec3> normals;
+    std::vector<Vec2> uv;
+    std::vector<Triangle> triangles;
+
+    double prepareEmitter();
+
+    bool hasSampleableArea() const { return emitterArea > 0; }
+
+    Vec2 interpolateUV(unsigned primitive, Vec2 barycentrics) const;
+    Bounds bounds() const override;
+    void surfaceHit(const Ray &ray, const Intersection &intersection, Hit &hit) const override;
+    std::optional<EmitterRecord> sample(const Hit &reference, Vec2 u) const override;
+    float pdf(Point origin, const Hit &lightHit) const override;
+};
+
+class SphereMesh final : public Mesh {
+  public:
+    Point center;
+    float radius;
+
+    SphereMesh(Point center, float radius) : center(center), radius(radius) {}
+
+    Bounds bounds() const override;
+    void surfaceHit(const Ray &ray, const Intersection &intersection, Hit &hit) const override;
+    std::optional<EmitterRecord> sample(const Hit &reference, Vec2 u) const override;
+    float pdf(Point origin, const Hit &lightHit) const override;
+};
+
+Bounds TriangleMesh::bounds() const {
+    Bounds result;
+    for (Point position : positions)
+        result.extend(position);
     return result;
 }
 
-static Vec2 interpolateUV(const Mesh &mesh, unsigned triangle, float u, float v) {
-    if (mesh.uv.empty())
-        return {u, v};
-    auto [i, j, k] = mesh.triangles[triangle];
-    const auto &a = mesh.uv;
+double TriangleMesh::prepareEmitter() {
+    emitterTriangles.reserve(triangles.size());
+    for (auto [a, b, c] : triangles) {
+        Point corner = positions[a];
+        Vec3 edge1 = positions[b] - corner, edge2 = positions[c] - corner;
+        Vec3 normal = cross(edge1, edge2);
+        float normalLength = length(normal);
+        float area = .5f * normalLength;
+        if (area > 0) {
+            emitterArea += area;
+            emitterTriangles.push_back({emitterArea, corner, edge1, edge2, normal / normalLength});
+        }
+    }
+    return emitterArea;
+}
+
+float areaToSolidAnglePdf(float distanceSquared, float cosine, double area) {
+    return cosine > 0 && area > 0 ? float(distanceSquared / (area * cosine)) : 0;
+}
+
+std::optional<EmitterRecord> TriangleMesh::sample(const Hit &reference, Vec2 u) const {
+    if (!hasSampleableArea())
+        return std::nullopt;
+    // Select a triangle by area and reuse the residual as a uniform barycentric variate.
+    const double choice = u.x * emitterArea;
+    auto triangle = std::lower_bound(emitterTriangles.begin(), emitterTriangles.end(), choice,
+                                     [](const EmitterTriangle &candidate, double value) {
+                                         return candidate.cumulativeArea < value;
+                                     });
+    const double lower = triangle == emitterTriangles.begin() ? 0 : (triangle - 1)->cumulativeArea;
+    float location = float((choice - lower) / (triangle->cumulativeArea - lower));
+    if (location + u.y > 1) {
+        location = 1 - location;
+        u.y = 1 - u.y;
+    }
+
+    Point position = triangle->corner + triangle->edge1 * location + triangle->edge2 * u.y;
+    Vec3 offset = position - reference.position;
+    float distanceSquared = dot(offset, offset);
+    if (distanceSquared == 0)
+        return std::nullopt;
+    Vec3 wi = offset / std::sqrt(distanceSquared);
+    float density = areaToSolidAnglePdf(distanceSquared, dot(triangle->normal, -wi), emitterArea);
+    if (!(density > 0))
+        return std::nullopt;
+    Point origin = reference.offsetOrigin(wi);
+    return EmitterRecord{wi, emission / density, density, {origin, position - origin, 1 - 2e-6f}};
+}
+
+float TriangleMesh::pdf(Point origin, const Hit &lightHit) const {
+    Vec3 offset = origin - lightHit.position;
+    float distanceSquared = dot(offset, offset);
+    if (distanceSquared == 0)
+        return 0;
+    float cosine = dot(lightHit.geometricNormal, offset) / std::sqrt(distanceSquared);
+    return areaToSolidAnglePdf(distanceSquared, cosine, emitterArea);
+}
+
+Bounds SphereMesh::bounds() const {
+    Vec3 extent{radius, radius, radius};
+    return {center + (-extent), center + extent};
+}
+
+void SphereMesh::surfaceHit(const Ray &ray, const Intersection &intersection, Hit &hit) const {
+    Point position = ray.at(intersection.distance);
+    Vec3 normal = unit(position - center);
+    hit = {intersection.distance, position, normal, normal, {}, this};
+}
+
+// Rationalized to avoid cancellation for distant spheres.
+float sphereConeHeight(float sinSquared) {
+    return sinSquared / (1 + std::sqrt(std::max(0.f, 1 - sinSquared)));
+}
+
+std::optional<EmitterRecord> SphereMesh::sample(const Hit &reference, Vec2 u) const {
+    Vec3 toCenter = center - reference.position;
+    float distanceSquared = dot(toCenter, toCenter);
+    if (distanceSquared <= radius * radius)
+        return std::nullopt;
+
+    float height = sphereConeHeight(radius * radius / distanceSquared);
+    if (height <= 0)
+        return std::nullopt;
+    float offsetCos = u.x * height;
+    float sine = std::sqrt(offsetCos * (2 - offsetCos));
+    float azimuth = 2 * pi * u.y;
+    Vec3 wi = Frame(unit(toCenter))
+                  .world({sine * std::cos(azimuth), sine * std::sin(azimuth), 1 - offsetCos});
+    float density = 1 / (2 * pi * height);
+    return EmitterRecord{wi, emission / density, density, {reference.offsetOrigin(wi), wi}, this};
+}
+
+float SphereMesh::pdf(Point origin, const Hit &lightHit) const {
+    Vec3 toCenter = center - origin;
+    float distanceSquared = dot(toCenter, toCenter);
+    if (distanceSquared <= radius * radius ||
+        dot(lightHit.geometricNormal, origin - lightHit.position) <= 0)
+        return 0;
+    float height = sphereConeHeight(radius * radius / distanceSquared);
+    return height > 0 ? 1 / (2 * pi * height) : 0;
+}
+
+} // namespace
+
+Vec2 TriangleMesh::interpolateUV(unsigned primitive, Vec2 barycentrics) const {
+    if (uv.empty())
+        return barycentrics;
+    auto [u, v] = barycentrics;
+    auto [i, j, k] = triangles[primitive];
+    const auto &a = uv;
     float w = 1 - u - v;
     return {w * a[i].x + u * a[j].x + v * a[k].x, w * a[i].y + u * a[j].y + v * a[k].y};
 }
 
 // Identical binary cutouts for visibility and closest-hit queries.
 static void filterAlpha(const RTCFilterFunctionNArguments *args) {
-    const auto &mesh = *static_cast<const Mesh *>(args->geometryUserPtr);
+    const auto &mesh = *static_cast<const TriangleMesh *>(args->geometryUserPtr);
     for (unsigned i = 0; i < args->N; ++i) {
         if (!args->valid[i])
             continue;
-        Vec2 uv = interpolateUV(mesh, RTCHitN_primID(args->hit, args->N, i),
-                                RTCHitN_u(args->hit, args->N, i), RTCHitN_v(args->hit, args->N, i));
+        Vec2 uv = mesh.interpolateUV(
+            RTCHitN_primID(args->hit, args->N, i),
+            {RTCHitN_u(args->hit, args->N, i), RTCHitN_v(args->hit, args->N, i)});
         if (mesh.alpha.lookup(uv).r < .5f)
             args->valid[i] = 0;
     }
@@ -58,27 +209,26 @@ struct Scene::Backend {
             rtcReleaseDevice(device);
     }
 
-    void add(const Mesh &mesh, unsigned id, const Json *placements = nullptr) {
-        if (mesh.radius > 0) {
-            auto geometry = rtcNewGeometry(device, RTC_GEOMETRY_TYPE_SPHERE_POINT);
-            if (!geometry)
-                throw std::runtime_error("Cannot create sphere");
-            auto vertex = static_cast<float *>(rtcSetNewGeometryBuffer(
-                geometry, RTC_BUFFER_TYPE_VERTEX, 0, RTC_FORMAT_FLOAT4, 4 * sizeof(float), 1));
-            if (!vertex) {
-                rtcReleaseGeometry(geometry);
-                throw std::bad_alloc();
-            }
-            vertex[0] = mesh.center.x;
-            vertex[1] = mesh.center.y;
-            vertex[2] = mesh.center.z;
-            vertex[3] = mesh.radius;
-            rtcCommitGeometry(geometry);
-            rtcAttachGeometryByID(scene, geometry, id);
+    void add(const SphereMesh &mesh, unsigned id) {
+        auto geometry = rtcNewGeometry(device, RTC_GEOMETRY_TYPE_SPHERE_POINT);
+        if (!geometry)
+            throw std::runtime_error("Cannot create sphere");
+        auto vertex = static_cast<float *>(rtcSetNewGeometryBuffer(
+            geometry, RTC_BUFFER_TYPE_VERTEX, 0, RTC_FORMAT_FLOAT4, 4 * sizeof(float), 1));
+        if (!vertex) {
             rtcReleaseGeometry(geometry);
-            return;
+            throw std::bad_alloc();
         }
+        vertex[0] = mesh.center.x;
+        vertex[1] = mesh.center.y;
+        vertex[2] = mesh.center.z;
+        vertex[3] = mesh.radius;
+        rtcCommitGeometry(geometry);
+        rtcAttachGeometryByID(scene, geometry, id);
+        rtcReleaseGeometry(geometry);
+    }
 
+    void add(const TriangleMesh &mesh, unsigned id, const Json *placements) {
         auto g = rtcNewGeometry(device, RTC_GEOMETRY_TYPE_TRIANGLE);
         if (!g)
             throw std::runtime_error("Cannot create geometry");
@@ -93,8 +243,8 @@ struct Scene::Backend {
         }
         std::copy(mesh.positions.begin(), mesh.positions.end(), vertices);
         std::copy(mesh.triangles.begin(), mesh.triangles.end(), indices);
-        if (mesh.alpha.image) {
-            rtcSetGeometryUserData(g, const_cast<Mesh *>(&mesh));
+        if (mesh.hasAlpha()) {
+            rtcSetGeometryUserData(g, const_cast<TriangleMesh *>(&mesh));
             rtcSetGeometryIntersectFilterFunction(g, filterAlpha);
             rtcSetGeometryOccludedFilterFunction(g, filterAlpha);
         }
@@ -115,7 +265,7 @@ struct Scene::Backend {
         rtcReleaseGeometry(g);
         rtcCommitScene(child);
         for (const auto &matrix : *placements) {
-            auto transform = affine(matrix);
+            auto transform = readAffineTransform(matrix);
             auto instance = rtcNewGeometry(device, RTC_GEOMETRY_TYPE_INSTANCE);
             if (!instance)
                 throw std::runtime_error("Cannot create instance");
@@ -141,25 +291,11 @@ static Vec3 vec(const Json &a) {
     return point(a) - Point{};
 }
 
-// A number remains a convenient shorthand for a neutral RGB triple.
-static RGB color(const Json &value) {
-    RGB c;
-    if (value.is_number())
-        c = RGB::gray(value.get<float>());
-    else if (value.is_array() && value.size() == 3)
-        c = {value.at(0), value.at(1), value.at(2)};
-    else
-        throw std::invalid_argument("Expected a scalar or an RGB triple");
-    if (!c.finite() || std::min({c.r, c.g, c.b}) < 0)
-        throw std::invalid_argument("Invalid RGB value");
-    return c;
-}
-
 // OBJ indexes position, texture and normal independently. Split at seams.
-static void loadObj(Mesh &mesh, const std::string &filename) {
+static void loadObj(TriangleMesh &mesh, const std::string &filename) {
     tinyobj::ObjReader reader;
     if (!reader.ParseFromFile(filename))
-        throw std::runtime_error(filename + ": " + reader.Error());
+        throw std::runtime_error(std::format("{}: {}", filename, reader.Error()));
     const auto &data = reader.GetAttrib();
     std::map<std::array<int, 3>, unsigned> vertices;
     auto vertex = [&](tinyobj::index_t index) {
@@ -185,15 +321,15 @@ static void loadObj(Mesh &mesh, const std::string &filename) {
                 {vertex(indices[i]), vertex(indices.at(i + 1)), vertex(indices.at(i + 2))});
     }
     if (mesh.triangles.empty())
-        throw std::runtime_error("Empty OBJ " + filename);
+        throw std::runtime_error(std::format("Empty OBJ {}", filename));
 }
 
-static void loadPly(Mesh &mesh, const std::string &filename) {
+static void loadPly(TriangleMesh &mesh, const std::string &filename) {
     using Type = miniply::PLYPropertyType;
     miniply::PLYReader reader(filename.c_str());
     auto check = [&](bool success) {
         if (!success)
-            throw std::runtime_error("Invalid PLY data in " + filename);
+            throw std::runtime_error(std::format("Invalid PLY data in {}", filename));
     };
     static_assert(sizeof(Point) == 12 && sizeof(Vec3) == 12 && sizeof(Vec2) == 8 &&
                   sizeof(Triangle) == 12);
@@ -225,21 +361,10 @@ static void loadPly(Mesh &mesh, const std::string &filename) {
         check(std::max({a, b, c}) < mesh.positions.size());
 }
 
-static Mesh readMesh(const Json &j, Material m, const std::filesystem::path &root) {
-    Mesh mesh;
+static TriangleMesh readMesh(const Json &j, Material m, const std::filesystem::path &root) {
+    TriangleMesh mesh;
     mesh.material = m;
-    mesh.emission = color(j.value("emission", Json(0)));
-    auto t = Transform::rotateY(j.value("rotateY", 0.f));
-    if (j.contains("translate"))
-        t.translation = vec(j.at("translate"));
-    if (j.contains("scale")) {
-        auto s = vec(j.at("scale"));
-        t.x = t.x * s.x;
-        t.y = t.y * s.y;
-        t.z = t.z * s.z;
-    }
-    if (j.contains("matrix"))
-        t = affine(j.at("matrix"));
+    const auto t = readMeshTransform(j);
     if (j.contains("file")) {
         auto filename = root / j.at("file").get<std::string>();
         if (filename.extension() == ".obj")
@@ -247,7 +372,7 @@ static Mesh readMesh(const Json &j, Material m, const std::filesystem::path &roo
         else if (filename.extension() == ".ply")
             loadPly(mesh, filename.string());
         else
-            throw std::invalid_argument("Unknown mesh format " + filename.string());
+            throw std::invalid_argument(std::format("Unknown mesh format {}", filename.string()));
         if (j.value("flipV", false))
             for (auto &uv : mesh.uv)
                 uv.y = 1 - uv.y;
@@ -288,8 +413,9 @@ Scene::Scene(const std::string &path) : backend(std::make_unique<Backend>()) {
         throw std::runtime_error("Embree initialization failed");
     std::ifstream input(path);
     if (!input)
-        throw std::runtime_error("Cannot open " + path);
+        throw std::runtime_error(std::format("Cannot open {}", path));
     Json j = Json::parse(input);
+    normalizeSceneList(j);
     const auto sampleCount = j.value("spp", Json(64));
     if (!sampleCount.is_number_integer() || sampleCount <= 0 ||
         sampleCount > std::numeric_limits<int>::max())
@@ -333,20 +459,21 @@ Scene::Scene(const std::string &path) : backend(std::make_unique<Backend>()) {
     };
     std::map<std::string, Material> materials;
     for (auto &[name, a] : j.at("materials").items()) {
-        RGB r = color(a.value("reflectance", Json(1)));
+        RGB r = readSceneColor(a.value("reflectance", Json(1)));
         if (a.at("type") == "conductor") {
             auto masking = a.value("smithMasking", "correlated");
             if (masking != "correlated" && masking != "separable")
-                throw std::invalid_argument("Invalid Smith masking mode for " + name);
+                throw std::invalid_argument(std::format("Invalid Smith masking mode for {}", name));
             materials[name] = std::make_shared<ConductorBSDF>(
-                color(a.at("eta")), color(a.at("k")), a.at("roughness").get<float>(),
+                readSceneColor(a.at("eta")), readSceneColor(a.at("k")),
+                a.at("roughness").get<float>(),
                 masking == "separable" ? SmithMasking::Separable : SmithMasking::Correlated,
-                color(a.value("reflectance", Json(1))));
+                readSceneColor(a.value("reflectance", Json(1))));
             continue;
         }
         float eta = a.value("eta", 1.5f);
         if (r.maxChannel() > 1 || eta <= 0)
-            throw std::invalid_argument("Invalid material " + name);
+            throw std::invalid_argument(std::format("Invalid material {}", name));
         auto type = a.at("type");
         if (type == "mirror")
             materials[name] = std::make_shared<MirrorBSDF>(r);
@@ -367,89 +494,82 @@ Scene::Scene(const std::string &path) : backend(std::make_unique<Backend>()) {
         else if (type == "diffusetransmission") {
             float scale = a.value("scale", 1.f);
             materials[name] = std::make_shared<DiffuseTransmissionBSDF>(
-                r * scale, color(a.at("transmittance")) * scale, texture(a, "texture"),
+                r * scale, readSceneColor(a.at("transmittance")) * scale, texture(a, "texture"),
                 texture(a, "transmissionTexture"));
         } else
-            throw std::invalid_argument("Unknown material " + name);
+            throw std::invalid_argument(std::format("Unknown material {}", name));
     }
     if (j.contains("environment") && j.at("environment").is_object()) {
         const auto &map = j.at("environment");
-        environmentMap =
+        lights.push_back(makeEnvironmentLight(
             std::make_unique<EnvironmentMap>((root / map.at("file").get<std::string>()).string(),
-                                             map.value("scale", 1.f), map.value("rotateZ", 0.f));
-    } else
-        environment = color(j.value("environment", Json(0)));
-    if (environmentMap || environment.maxChannel() > 0)
-        lights.push_back({Light::Environment, environment});
-    for (const auto &light : j["distantLights"]) {
-        Light distant{Light::Distant, color(light.at("intensity"))};
-        distant.normal = unit(vec(light.at("direction")));
-        lights.push_back(distant);
-    }
-    for (auto &a : j["points"]) {
-        RGB intensity = color(a.at("intensity"));
-        lights.push_back({Light::PointSource, intensity, point(a.at("position"))});
-    }
-    // Stable addresses for Embree alpha filter callbacks.
-    backend->firstInstance = j.at("meshes").size() + j["spheres"].size();
-    meshes.reserve(backend->firstInstance);
-    for (auto &a : j.at("meshes")) {
-        meshes.push_back(readMesh(a, materials.at(a.at("material").get<std::string>()), root));
-        auto &mesh = meshes.back();
-        mesh.alpha = texture(a, "alpha");
-        mesh.opacity = texture(a, "opacity");
-        hasOpacity |= bool(mesh.opacity.image);
-        mesh.absorption = color(a.value("absorption", Json(0)));
-        if ((a.contains("instances") || mesh.alpha.image || mesh.opacity.image) &&
-            mesh.emission.maxChannel() > 0)
-            throw std::invalid_argument("Emissive instances and masked emitters unsupported");
-        if (mesh.emission.maxChannel() > 0) {
-            const size_t firstLight = lights.size();
-            for (auto [i, k, l] : mesh.triangles) {
-                Point p = mesh.positions[i];
-                auto e1 = mesh.positions[k] - p, e2 = mesh.positions[l] - p, n = cross(e1, e2);
-                float area = length(n) * .5f;
-                if (area <= 0)
-                    continue;
-                lights.push_back({Light::Area, mesh.emission, p, e1, e2, unit(n), area});
-                mesh.emitterArea += area;
-            }
-            // Give each mesh emitter one entry's worth of probability, independent of tessellation.
-            for (size_t i = firstLight; i < lights.size(); ++i)
-                lights[i].selectionWeight = lights[i].area / mesh.emitterArea;
+                                             map.value("scale", 1.f), map.value("rotateZ", 0.f))));
+        environment = lights.back().get();
+    } else {
+        RGB background = readSceneColor(j.value("environment", Json(0)));
+        if (background.maxChannel() > 0) {
+            lights.push_back(makeEnvironmentLight(background));
+            environment = lights.back().get();
         }
-        backend->add(mesh, meshes.size() - 1,
-                     a.contains("instances") ? &a.at("instances") : nullptr);
     }
-    for (const auto &sphere : j["spheres"]) {
-        Mesh geometry;
-        geometry.material = materials.at(sphere.at("material").get<std::string>());
-        geometry.center = point(sphere.at("center"));
-        geometry.radius = sphere.at("radius");
-        if (!(geometry.radius > 0 && std::isfinite(geometry.radius)))
-            throw std::invalid_argument("Invalid sphere radius");
-        geometry.emission = color(sphere.value("emission", Json(0)));
-        Vec3 extent{geometry.radius, geometry.radius, geometry.radius};
-        bounds.extend(geometry.center + extent);
-        bounds.extend(geometry.center + (-extent));
-        if (geometry.emission.maxChannel() > 0)
-            lights.push_back({Light::Sphere,
-                              geometry.emission,
-                              geometry.center,
-                              {},
-                              {},
-                              {},
-                              0,
-                              geometry.radius,
-                              meshes.size()});
-        backend->add(geometry, meshes.size());
-        meshes.push_back(std::move(geometry));
+    const auto &objects = j.at("scene");
+    // Reserve ID space for direct geometry before registering any instances.
+    backend->firstInstance = objects.size();
+    for (const auto &object : objects) {
+        const auto &type = object.at("type").get_ref<const std::string &>();
+        if (type == "distantLight") {
+            lights.push_back(makeDistantLight(unit(vec(object.at("direction"))),
+                                              readSceneColor(object.at("intensity"))));
+        } else if (type == "pointLight") {
+            const bool hasPower = object.contains("power");
+            if (hasPower && object.contains("intensity"))
+                throw std::invalid_argument("Point lights accept either power or intensity");
+            RGB intensity = hasPower ? readSceneColor(object.at("power")) / (4 * pi)
+                                     : readSceneColor(object.at("intensity"));
+            lights.push_back(makePointLight(point(object.at("position")), intensity));
+        } else if (type == "mesh") {
+            auto mesh = std::make_unique<TriangleMesh>(
+                readMesh(object, materials.at(object.at("material").get<std::string>()), root));
+            mesh->alpha = texture(object, "alpha");
+            mesh->opacity = texture(object, "opacity");
+            hasOpacity |= mesh->hasOpacity();
+            mesh->absorption = readSceneColor(object.value("absorption", Json(0)));
+            const auto power = readAreaLightPower(object);
+            mesh->emission = readSceneColor(object.value("emission", Json(0)));
+            if (power ? power->maxChannel() > 0 : mesh->isEmitter()) {
+                if (object.contains("instances") || mesh->hasAlpha() || mesh->hasOpacity())
+                    throw std::invalid_argument(
+                        "Emissive instances and masked emitters unsupported");
+                const double area = mesh->prepareEmitter();
+                if (power)
+                    mesh->emission = areaLightRadiance(*power, area);
+                if (area > 0 && mesh->isEmitter())
+                    lights.push_back(makeSurfaceLight(*mesh));
+            }
+            backend->add(*mesh, meshes.size(),
+                         object.contains("instances") ? &object.at("instances") : nullptr);
+            meshes.push_back(std::move(mesh));
+        } else if (type == "sphere") {
+            float radius = object.at("radius");
+            if (!(radius > 0 && std::isfinite(radius)))
+                throw std::invalid_argument("Invalid sphere radius");
+            auto mesh = std::make_unique<SphereMesh>(point(object.at("center")), radius);
+            mesh->material = materials.at(object.at("material").get<std::string>());
+            const auto power = readAreaLightPower(object);
+            mesh->emission = power ? areaLightRadiance(*power, sphereSurfaceArea(radius))
+                                   : readSceneColor(object.value("emission", Json(0)));
+            if (mesh->isEmitter())
+                lights.push_back(makeSurfaceLight(*mesh));
+            backend->add(*mesh, meshes.size());
+            meshes.push_back(std::move(mesh));
+        } else {
+            throw std::invalid_argument(std::format("Unknown scene object type {}", type));
+        }
     }
-    double total = 0;
-    for (const auto &light : lights) {
-        total += light.selectionWeight;
-        lightCDF.push_back(total);
-    }
+    if (lights.empty())
+        throw std::invalid_argument("Scene must contain at least one light");
+    lightSelectionPdf = 1.f / lights.size();
+
     rtcCommitScene(backend->scene);
     RTCBounds extent;
     rtcGetSceneBounds(backend->scene, &extent);
@@ -465,9 +585,29 @@ static RTCRay convert(Ray r) {
     return {x, y, z, 0, a, b, c, 0, r.limit, ~0u, 0, 0};
 }
 
-bool Scene::visibleSphere(Ray ray, size_t geometryIndex) const {
+std::pair<const Light *, float> Scene::selectLight(Sampler &rng) const {
+    const size_t index = size_t(double(rng.next()) * lights.size());
+    return {lights[index].get(), lightSelectionPdf};
+}
+
+RGB Scene::sky(Vec3 direction) const {
+    return environment ? environment->evaluate(direction) : RGB{};
+}
+
+float Scene::skyLightPdf(Vec3 direction) const {
+    return environment ? lightSelectionPdf * environment->pdf({}, direction) : 0;
+}
+
+float Scene::lightPdf(Point origin, const Hit &lightHit) const {
+    return lightHit.mesh->isEmitter() ? lightSelectionPdf * lightHit.mesh->pdf(origin, lightHit)
+                                      : 0;
+}
+
+float Scene::visibility(const EmitterRecord &sample) const {
+    if (!sample.shadowTarget)
+        return visibility(sample.shadowRay);
     Hit hit;
-    return intersect(ray, hit) && hit.mesh == &meshes.at(geometryIndex);
+    return intersect(sample.shadowRay, hit) && hit.mesh == sample.shadowTarget ? 1.f : 0.f;
 }
 
 bool Scene::occluded(Ray r) const {
@@ -506,33 +646,34 @@ bool Scene::intersect(Ray r, Hit &out) const {
     const bool instanced = h.instID[0] != RTC_INVALID_GEOMETRY_ID;
     unsigned instance = h.instID[0] - backend->firstInstance;
     const auto &mesh = meshes[instanced ? backend->instanceMeshes[instance] : h.geomID];
-    if (mesh.radius > 0) {
-        Point position = r.at(query.ray.tfar);
-        Vec3 normal = unit(position - mesh.center);
-        out = {query.ray.tfar, position, normal, normal, {}, &mesh};
-        return true;
-    }
-    auto [i, j, k] = mesh.triangles[h.primID];
-    float u = h.u, v = h.v, w = 1 - u - v;
-    Vec3 n = unit({h.Ng_x, h.Ng_y, h.Ng_z});
-    out = {query.ray.tfar, r.at(query.ray.tfar), n, n, {u, v}, &mesh};
-    if (mesh.emission.maxChannel() > 0)
-        out.area = .5f * length({h.Ng_x, h.Ng_y, h.Ng_z});
-    if (!mesh.normals.empty()) {
-        auto &a = mesh.normals;
-        auto interpolated = a[i] * w + a[j] * u + a[k] * v;
-        auto s = dot(interpolated, interpolated) > 0 ? unit(interpolated) : n;
-        out.shadingNormal = dot(s, n) < 0 ? -s : s;
-    }
-    if (instanced) {
-        const auto &transform = backend->transforms[instance];
-        out.geometricNormal = transform.normal(n);
-        out.shadingNormal = transform.normal(out.shadingNormal);
-        if (dot(out.geometricNormal, out.shadingNormal) < 0)
-            out.shadingNormal = -out.shadingNormal;
-    }
-    out.uv = interpolateUV(mesh, h.primID, u, v);
+    mesh->surfaceHit(r,
+                     {query.ray.tfar,
+                      h.primID,
+                      {h.u, h.v},
+                      {h.Ng_x, h.Ng_y, h.Ng_z},
+                      instanced ? &backend->transforms[instance] : nullptr},
+                     out);
     return true;
 }
 
-} // namespace vr
+void TriangleMesh::surfaceHit(const Ray &ray, const Intersection &intersection, Hit &hit) const {
+    auto [distance, primitive, barycentrics, geometricNormal, instance] = intersection;
+    Vec3 normal = unit(geometricNormal);
+    hit = {distance, ray.at(distance), normal, normal, interpolateUV(primitive, barycentrics),
+           this};
+    if (!normals.empty()) {
+        auto [i, j, k] = triangles[primitive];
+        auto [u, v] = barycentrics;
+        Vec3 interpolated = normals[i] * (1 - u - v) + normals[j] * u + normals[k] * v;
+        auto shading = dot(interpolated, interpolated) > 0 ? unit(interpolated) : normal;
+        hit.shadingNormal = dot(shading, normal) < 0 ? -shading : shading;
+    }
+    if (instance) {
+        hit.geometricNormal = instance->normal(normal);
+        hit.shadingNormal = instance->normal(hit.shadingNormal);
+        if (dot(hit.geometricNormal, hit.shadingNormal) < 0)
+            hit.shadingNormal = -hit.shadingNormal;
+    }
+}
+
+} // namespace lux

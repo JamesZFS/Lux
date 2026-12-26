@@ -5,7 +5,7 @@
 #include <memory>
 #include <string_view>
 
-namespace vr {
+namespace lux {
 
 struct Settings {
     int depth = 8, rrDepth = 4;
@@ -39,12 +39,14 @@ class DirectIntegrator final : public Integrator {
     RGB radiance(const Scene &, Ray, Sampler &) const override;
 };
 
+// A simple implementation of forward path tracing with only BSDF sampling
 class SimplePathIntegrator final : public Integrator {
   public:
     using Integrator::Integrator;
     RGB radiance(const Scene &, Ray, Sampler &) const override;
 };
 
+// Path tracing with MIS and NEE
 class PathIntegrator final : public Integrator {
   public:
     using Integrator::Integrator;
@@ -53,4 +55,4 @@ class PathIntegrator final : public Integrator {
 
 std::unique_ptr<Integrator> makeIntegrator(std::string_view name, Settings settings = {});
 
-} // namespace vr
+} // namespace lux

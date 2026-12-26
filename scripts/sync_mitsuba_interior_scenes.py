@@ -8,6 +8,7 @@ from functools import lru_cache
 from pathlib import Path
 
 import mitsuba as mi
+from scripts.format_lux import format_lux
 
 mi.set_variant("scalar_rgb")
 
@@ -168,7 +169,7 @@ def scene(folder):
         else:
             name = ref.get("id")
         mat = columns(node)
-        mesh = dict(material=name, matrix=mat, **extras[name])
+        mesh = dict(type="mesh", material=name, matrix=mat, **extras[name])
         kind = node.get("type")
         if kind == "obj":
             mesh.update(
@@ -236,7 +237,7 @@ def scene(folder):
         "filter": "triangle",
         "output": "LuxRender.exr",
         "materials": materials,
-        "meshes": meshes,
+        "scene": [],
     }
     for emitter in xml.findall("emitter"):
         kind = emitter.get("type")
@@ -247,14 +248,16 @@ def scene(folder):
             result["environment"] = existing["environment"]
         elif kind == "directional":
             direction = emitter.find('vector[@name="direction"]')
-            result.setdefault("distantLights", []).append(
+            result["scene"].append(
                 {
+                    "type": "distantLight",
                     "direction": [-float(direction.get(axis)) for axis in "xyz"],
                     "intensity": rgb(prop(emitter, "irradiance")),
                 }
             )
         else:
             raise ValueError(f"Unsupported emitter {kind}")
+    result["scene"].extend(meshes)
     return result
 
 
@@ -262,4 +265,4 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("scene", type=Path, nargs="+")
     for folder in parser.parse_args().scene:
-        (folder / "scene.lux").write_text(json.dumps(scene(folder), indent=2) + "\n")
+        (folder / "scene.lux").write_text(format_lux(scene(folder)), encoding="utf-8")

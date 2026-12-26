@@ -2,7 +2,7 @@
 #include "sampler.hpp"
 #include "texture.hpp"
 
-namespace vr {
+namespace lux {
 
 // Both directions point away from the surface. The shading normal faces wo.
 struct ScatterRecord {
@@ -15,15 +15,22 @@ struct ScatterRecord {
 class BSDF {
   public:
     virtual ~BSDF() = default;
-    virtual ScatterRecord sample(Vec3 wo, Vec3 n, bool entering, Sampler &rng, Vec2 uv = {}) const = 0;
+    virtual ScatterRecord sample(Vec3 wo, Vec3 n, bool entering, Sampler &rng,
+                                 Vec2 uv = {}) const = 0;
 
     virtual bool twoSided() const { return false; }
 
     virtual bool delta() const { return true; }
 
-    virtual RGB evaluate(Vec3, Vec3, Vec3, Vec2 = {}) const { return {}; }
+    virtual RGB evaluate([[maybe_unused]] Vec3 wo, [[maybe_unused]] Vec3 wi,
+                         [[maybe_unused]] Vec3 normal, [[maybe_unused]] Vec2 uv = {}) const {
+        return {};
+    }
 
-    virtual float pdf(Vec3, Vec3, Vec3) const { return {}; }
+    virtual float pdf([[maybe_unused]] Vec3 wo, [[maybe_unused]] Vec3 wi,
+                      [[maybe_unused]] Vec3 normal) const {
+        return 0.f;
+    }
 };
 
 class DiffuseBSDF final : public BSDF {
@@ -351,4 +358,4 @@ class DiffuseTransmissionBSDF final : public BSDF {
     }
 };
 
-} // namespace vr
+} // namespace lux

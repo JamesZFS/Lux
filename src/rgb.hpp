@@ -2,7 +2,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace vr {
+namespace lux {
 
 // Linear RGB. Products represent independent attenuation of each channel.
 struct RGB {
@@ -38,4 +38,4 @@ struct RGB {
 
 static_assert(sizeof(RGB) == 3 * sizeof(float));
 
-} // namespace vr
+} // namespace lux

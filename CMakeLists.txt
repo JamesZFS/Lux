@@ -15,9 +15,10 @@ else()
   add_compile_options(-Wall -Wextra -Wpedantic)
 endif()
 
-add_library(transport STATIC src/texture.cpp src/scene.cpp src/integrator.cpp)
+add_library(transport STATIC 
+  src/texture.cpp src/mesh.cpp src/light.cpp src/scene.cpp src/integrator.cpp src/render.cpp)
 target_include_directories(transport PUBLIC src PRIVATE third_party/embree/include third_party/stb)
-target_link_libraries(transport PRIVATE tinyobj miniply OpenEXR::OpenEXR embree nlohmann_json::nlohmann_json)
+target_link_libraries(transport PRIVATE tinyobj miniply OpenEXR::OpenEXR embree nlohmann_json::nlohmann_json Threads::Threads)
 
 configure_file(src/application.hpp.in generated/application.hpp @ONLY)
 add_executable(lux src/main.cpp)
@@ -25,12 +26,19 @@ target_include_directories(lux PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/generated")
 target_link_libraries(lux PRIVATE transport CLI11::CLI11 OpenEXR::OpenEXR SDL3::SDL3 Threads::Threads)
 
 if(BUILD_TESTING)
-  add_executable(unittest tests/unit.cpp tests/color.cpp)
-  target_link_libraries(unittest PRIVATE transport Catch2::Catch2WithMain OpenEXR::OpenEXR)
+  add_executable(unittest
+    tests/basic.cpp
+    tests/bsdf.cpp
+    tests/film.cpp
+    tests/integrator.cpp
+    tests/scene.cpp
+    tests/texture.cpp
+  )
+  target_link_libraries(unittest PRIVATE transport Catch2::Catch2WithMain OpenEXR::OpenEXR nlohmann_json::nlohmann_json)
   include(third_party/Catch2/extras/Catch.cmake)
   catch_discover_tests(unittest WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
 endif()
 
-add_executable(scene_convert tools/scene_convert.cpp tools/mitsuba.cpp)
+add_executable(scene_convert tools/scene_convert.cpp tools/mitsuba.cpp tools/pbrt.cpp)
 target_include_directories(scene_convert PRIVATE src)
 target_link_libraries(scene_convert PRIVATE pugixml CLI11::CLI11 nlohmann_json::nlohmann_json)
