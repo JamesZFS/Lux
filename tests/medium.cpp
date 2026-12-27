@@ -84,8 +84,13 @@ TEST_CASE("An index-matched boundary preserves direction and does not consume pa
         "scene":[{"type":"sphere","center":[0,0,0],"radius":1,"material":"boundary","interior":"absorber"}]
     })";
     const Scene scene(file.path.string());
-    REQUIRE(scene.integrator == "simplevolpath");
+    REQUIRE(scene.integrator == "volpath");
     CHECK(scene.cameraMedium == nullptr);
+    const auto shadow = scene.shadowTransmittance(
+        EmitterRecord{{0, 0, 1}, RGB::gray(1), 0, {{0, 0, -3}, {0, 0, 6}, 1}}, nullptr);
+    CHECK(shadow.r == Approx(std::exp(-.2)).margin(1e-6));
+    CHECK(shadow.g == Approx(std::exp(-.6)).margin(1e-6));
+    CHECK(shadow.b == Approx(std::exp(-1.4)).margin(1e-6));
     const auto integrator = makeIntegrator("simplevolpath", {0});
     IndependentSampler rng(24, 0, 0);
     RGB sum{};
@@ -96,4 +101,72 @@ TEST_CASE("An index-matched boundary preserves direction and does not consume pa
     CHECK(radiance.r == Approx(std::exp(-.2)).margin(.008));
     CHECK(radiance.g == Approx(std::exp(-.6)).margin(.008));
     CHECK(radiance.b == Approx(std::exp(-1.4)).margin(.008));
+}
+
+TEST_CASE("Volume next-event estimation includes the shadow segment to a point light",
+          "[integrator][medium]") {
+    TemporaryFile file;
+    std::ofstream(file.path) << R"({
+        "resolution":[1,1],"materials":{},
+        "camera":{"origin":[0,0,0],"target":[0,0,1],"up":[0,1,0],"fov":60,"medium":"fog"},
+        "media":{"fog":{"type":"homogeneous","mu_t":0.7,"albedo":0.8}},
+        "scene":[{"type":"pointLight","position":[1,0,0],"intensity":1}]
+    })";
+    const Scene scene(file.path.string());
+    const auto integrator = makeIntegrator("volpath", {1});
+    IndependentSampler rng(19, 0, 0);
+    constexpr int samples = 65536;
+    double actual = 0;
+    for (int i = 0; i < samples; ++i)
+        actual += integrator->radiance(scene, {{0, 0, 0}, {0, 0, 1}}, rng).r;
+
+    double expected = 0;
+    constexpr double step = 0.002;
+    for (int i = 0; i < 10000; ++i) {
+        const double t = (i + 0.5) * step;
+        const double distanceSquared = 1 + t * t;
+        expected += step * (0.7 * 0.8) * std::exp(-0.7 * (t + std::sqrt(distanceSquared))) /
+                    (4 * pi * distanceSquared);
+    }
+    CHECK(actual / samples == Approx(expected).margin(0.00015));
+}
+
+TEST_CASE("Straight-through boundaries retain the last scattering vertex for MIS",
+          "[integrator][medium]") {
+    TemporaryFile file;
+    std::ofstream(file.path) << R"({
+        "resolution":[1,1],"environment":1,
+        "camera":{"origin":[0,0,0.5],"target":[0,0,0],"up":[0,1,0],"fov":60},
+        "materials":{
+            "floor":{"type":"diffuse","reflectance":1},
+            "light":{"type":"diffuse","reflectance":0},
+            "null":{"type":"null"},"sheet":{"type":"thinDielectric","eta":1.5}
+        },
+        "scene":[
+            {"type":"mesh","material":"floor","positions":[-1,-1,0,1,-1,0,1,1,0,-1,1,0],"indices":[0,1,2,0,2,3]},
+            {"type":"mesh","material":"null","positions":[-100,-100,1,100,-100,1,100,100,1,-100,100,1],"indices":[0,1,2,0,2,3]},
+            {"type":"mesh","material":"sheet","positions":[-100,-100,2,100,-100,2,100,100,2,-100,100,2],"indices":[0,1,2,0,2,3]},
+            {"type":"sphere","material":"light","center":[0,0,4],"radius":1,"emission":16}
+        ]
+    })";
+    const Scene scene(file.path.string());
+    const auto integrator = makeIntegrator("volpath", {1});
+    IndependentSampler rng(31, 0, 0);
+    constexpr int samples = 65536;
+    double actual = 0;
+    for (int i = 0; i < samples; ++i)
+        actual += integrator->radiance(scene, {{0, 0, 0.5f}, {0, 0, -1}}, rng).r;
+
+    const ThinDielectricBSDF sheet(1.5f);
+    double expected = 0;
+    constexpr int steps = 100000;
+    const float sphereConeCosine = std::sqrt(1 - 1.f / 16);
+    for (int i = 0; i < steps; ++i) {
+        const float cosine = (i + 0.5f) / steps;
+        const float incidentRadiance = cosine >= sphereConeCosine ? 16.f : 1.f;
+        expected +=
+            2 * cosine * sheet.straightThroughTransmittance(cosine).r * incidentRadiance / steps;
+    }
+    // The finite sheet misses less than 0.04% of the cosine-weighted hemisphere.
+    CHECK(actual / samples == Approx(expected).margin(0.009));
 }

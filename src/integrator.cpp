@@ -12,84 +12,62 @@ float powerHeuristic(float sampledPdf, float competingPdf) {
 }
 
 RGB directRadiance(const Scene &scene, const Hit &hit, Vec3 wo, Vec3 normal, Sampler &rng,
-                   bool useMIS) {
+                   bool useMIS, const Medium *medium = nullptr, bool useMedia = false) {
     auto [light, selectionPdf] = scene.selectLight(rng);
     if (!light)
         return {};
-    auto sample = light->sample(hit, rng.pair());
+    const auto sample = light->sample(hit, rng.pair());
     if (!sample)
         return {};
 
-    Vec3 wi = sample->wi;
-    float surfaceCosine = dot(normal, wi);
+    const Vec3 wi = sample->wi;
+    const float surfaceCosine = dot(normal, wi);
     const BSDF &bsdf = *hit.mesh->material;
+    const float geometricCosine = dot(hit.geometricNormal, wi);
     if ((surfaceCosine <= 0 && !bsdf.twoSided()) ||
-        surfaceCosine * dot(hit.geometricNormal, wi) * dot(hit.geometricNormal, normal) <= 0)
+        surfaceCosine * geometricCosine * dot(hit.geometricNormal, normal) <= 0)
         return {};
-    float visibility = scene.visibility(*sample);
-    if (visibility <= 0)
+    if (useMedia && geometricCosine * dot(hit.geometricNormal, wo) < 0)
+        medium = hit.mediumAfterCrossing(wi, medium);
+    const RGB visibility = scene.shadowTransmittance(*sample, medium, useMedia);
+    if (visibility.maxChannel() == 0)
         return {};
 
-    float misWeight = 1;
-    if (useMIS && sample->pdf > 0)
-        misWeight = powerHeuristic(selectionPdf * sample->pdf, bsdf.pdf(wo, wi, normal));
-    return bsdf.evaluate(wo, wi, normal, hit.uv) * std::abs(surfaceCosine) * sample->weight *
-           (misWeight * visibility / selectionPdf);
+    const float misWeight = useMIS && sample->pdf > 0 ? powerHeuristic(selectionPdf * sample->pdf,
+                                                                       bsdf.pdf(wo, wi, normal))
+                                                      : 1;
+    return bsdf.evaluate(wo, wi, normal, hit.uv) * sample->weight * visibility *
+           (std::abs(surfaceCosine) * misWeight / selectionPdf);
 }
 
-Vec3 facingNormal(const Hit &hit, Vec3 wo) {
-    const bool front = dot(hit.geometricNormal, wo) > 0;
-    const Vec3 normal = front ? hit.shadingNormal : -hit.shadingNormal;
-    if (dot(normal, wo) > 0)
-        return normal;
-    return front ? hit.geometricNormal : -hit.geometricNormal;
+RGB directVolumeRadiance(const Scene &scene, Point position, Vec3 wo, const Medium &medium,
+                         Sampler &rng) {
+    auto [light, selectionPdf] = scene.selectLight(rng);
+    if (!light)
+        return {};
+    const auto sample = light->sample(LightReference(position), rng.pair());
+    if (!sample)
+        return {};
+    const float phaseValue = medium.phase().evaluate(wo, sample->wi);
+    const float misWeight = sample->pdf > 0 ? powerHeuristic(selectionPdf * sample->pdf,
+                                                             medium.phase().pdf(wo, sample->wi)) // ? Missing the distance sampling pdf
+                                            : 1;
+    return sample->weight * scene.shadowTransmittance(*sample, &medium) *
+           (phaseValue * misWeight / selectionPdf);
 }
 
-// Both path estimators use the same BSDF random walk and roulette policy.
 struct PathState {
     Ray ray;
     RGB throughput = RGB::gray(1);
+    Point previousVertex{};
     float previousPdf = 0;
-    RGB absorption{};
 
-    void attenuate(float distance) {  // ! bad design. Absorption should exclusively be handled by the volume renderer in the future
-        if (absorption.maxChannel() == 0)
-            return;
-        throughput *= RGB{std::exp(-absorption.r * distance), std::exp(-absorption.g * distance),
-                          std::exp(-absorption.b * distance)};
+    void recordScattering(Point vertex, float pdf) {
+        previousVertex = vertex;
+        previousPdf = pdf;
     }
 
-    // Intersect the ray with the scene, attenuating throughput by absorption along the way.
-    bool intersect(const Scene &scene, Hit &hit, Sampler &rng) {
-        while (scene.intersect(ray, hit)) {
-            attenuate(hit.distance);
-            if (!hit.mesh->hasOpacity() || rng.next() < hit.opacity())
-                return true;
-            ray.origin = hit.offsetOrigin(ray.direction);
-        }
-        return false;
-    }
-
-    // Sample the BSDF and return whether the path continues.
-    bool advance(const Hit &hit, Vec3 normal, Sampler &rng, bool roulette) {
-        const Vec3 wo = -ray.direction;
-        const float cosine = dot(hit.geometricNormal, wo);
-        const auto sample = hit.mesh->material->sample(wo, normal, cosine > 0, rng, hit.uv);
-        if ((dot(sample.wi, hit.geometricNormal) * cosine < 0) != sample.transmission)
-            return false;
-
-        throughput *= sample.weight;
-        if (throughput.maxChannel() == 0)
-            return false;
-
-        if (sample.transmission && hit.mesh->hasAbsorption())
-            absorption = cosine > 0 ? hit.mesh->absorption : RGB{};
-        previousPdf = sample.pdf;
-        ray = {hit.offsetOrigin(sample.wi), sample.wi};
-        return !roulette || survive(rng);
-    }
-
-    bool survive(Sampler &rng) {
+    bool surviveRR(Sampler &rng) {
         const float probability = std::clamp(throughput.maxChannel(), .05f, .95f);
         if (rng.next() >= probability)
             return false;
@@ -97,6 +75,107 @@ struct PathState {
         return true;
     }
 };
+
+template <bool useMedia, bool useMIS>
+RGB tracePath(const Scene &scene, Ray ray, Sampler &rng, Settings settings) {
+    PathState path{ray};
+    const Medium *medium = useMedia ? scene.cameraMedium : nullptr;
+    RGB estimate{};
+    int depth = 0;
+    while (true) {
+        Hit hit;
+        const bool hitSurface = scene.intersect(path.ray, hit);
+        if constexpr (useMedia) {
+            if (medium) {
+                const float limit = hitSurface ? hit.distance : path.ray.limit;
+                const auto flight = medium->sampleFreeFlight(path.ray, limit, rng);
+                path.throughput *= flight.weight;
+                if (path.throughput.maxChannel() == 0)
+                    break;
+                if (flight.scattered) {
+                    if (depth >= settings.depth)
+                        break;
+                    const Point position = path.ray.at(flight.distance);
+                    const Vec3 wo = -path.ray.direction;
+                    if constexpr (useMIS)
+                        estimate += path.throughput *
+                                    directVolumeRadiance(scene, position, wo, *medium, rng);
+                    const auto sample = medium->phase().sample(wo, rng);
+                    path.throughput *= sample.weight;
+                    path.recordScattering(position, sample.pdf);
+                    path.ray = {position, sample.wi};
+                    if (++depth >= settings.rrDepth && !path.surviveRR(rng))
+                        break;
+                    continue;
+                }
+            }
+        }
+
+        const Vec3 direction = path.ray.direction;
+        const Vec3 wo = -direction;
+        if (!hitSurface) {
+            const RGB emission = scene.sky(direction);
+            if (emission.maxChannel() > 0) {
+                const float weight =
+                    useMIS && path.previousPdf > 0
+                        ? powerHeuristic(path.previousPdf, scene.skyLightPdf(direction))
+                        : 1;
+                estimate += path.throughput * emission * weight;
+            }
+            break;
+        }
+        if (hit.mesh->hasOpacity() && rng.next() >= hit.opacity()) {  // ? probably need to correct the materialPDF
+            path.ray = {hit.offsetOrigin(direction), direction};
+            continue;
+        }
+
+        const RGB emission = hit.emitted(wo);
+        if (emission.maxChannel() > 0) {
+            const float weight =
+                useMIS && path.previousPdf > 0
+                    ? powerHeuristic(path.previousPdf, scene.lightPdf(path.previousVertex, hit))
+                    : 1;
+            estimate += path.throughput * emission * weight;
+        }
+        const BSDF &bsdf = *hit.mesh->material;
+        if (bsdf.isNull()) {
+            if constexpr (useMedia)
+                medium = hit.mediumAfterCrossing(direction, medium);
+            path.ray = {hit.offsetOrigin(direction), direction};
+            continue;
+        }
+
+        const Vec3 normal = hit.facingNormal(wo);
+        const float incidentCosine = dot(hit.geometricNormal, wo);
+        if (depth >= settings.depth && !bsdf.delta())
+            break;
+        if constexpr (useMIS) {
+            if (!bsdf.delta())
+                estimate += path.throughput *
+                            directRadiance(scene, hit, wo, normal, rng, true, medium, useMedia);
+        }
+        const auto sample = bsdf.sample(wo, normal, incidentCosine > 0, rng, hit.uv);
+        if (depth >= settings.depth && !sample.straightThrough)
+            break;
+        if ((dot(sample.wi, hit.geometricNormal) * incidentCosine < 0) != sample.transmission)
+            break;
+        path.throughput *= sample.weight;
+        if (path.throughput.maxChannel() == 0)
+            break;
+        if constexpr (useMedia) {
+            if (sample.transmission)
+                medium = hit.mediumAfterCrossing(sample.wi, medium);
+        }
+        path.ray = {hit.offsetOrigin(sample.wi), sample.wi};
+        // Straight-through events leave both competing directional proposals at the last scatter.
+        if (!sample.straightThrough) {
+            path.recordScattering(hit.position, sample.pdf);
+            if (++depth >= settings.rrDepth && !path.surviveRR(rng))
+                break;
+        }
+    }
+    return estimate;
+}
 
 } // namespace
 
@@ -121,129 +200,24 @@ RGB DirectIntegrator::radiance(const Scene &scene, Ray ray, Sampler &rng) const 
     const Vec3 wo = -ray.direction;
     RGB radianceEstimate = hit.emitted(wo);
     if (settings.depth > 0 && !hit.mesh->material->delta())
-        radianceEstimate += directRadiance(scene, hit, wo, facingNormal(hit, wo), rng, false);
+        radianceEstimate += directRadiance(scene, hit, wo, hit.facingNormal(wo), rng, false);
     return radianceEstimate;
 }
 
 RGB SimplePathIntegrator::radiance(const Scene &scene, Ray ray, Sampler &rng) const {
-    PathState path{ray};
-    RGB radianceEstimate{};
-    for (int depth = 0;; ++depth) {
-        Hit hit;
-        if (!path.intersect(scene, hit, rng)) {
-            radianceEstimate += path.throughput * scene.sky(path.ray.direction);
-            break;
-        }
-        const Vec3 wo = -path.ray.direction;
-        radianceEstimate += path.throughput * hit.emitted(wo);
-        if (depth >= settings.depth)
-            break;
-
-        if (!path.advance(hit, facingNormal(hit, wo), rng, depth + 1 >= settings.rrDepth))
-            break;
-    }
-    return radianceEstimate;
+    return tracePath<false, false>(scene, ray, rng, settings);
 }
 
 RGB SimpleVolPathIntegrator::radiance(const Scene &scene, Ray ray, Sampler &rng) const {
-    PathState path{ray};
-    const Medium *medium = scene.cameraMedium;
-    RGB radianceEstimate{};
-    int depth = 0;
-    while (true) {
-        Hit hit;
-        const bool hitSurface = scene.intersect(path.ray, hit);
-        const float limit = hitSurface ? hit.distance : path.ray.limit;
+    return tracePath<true, false>(scene, ray, rng, settings);
+}
 
-        if (medium) {
-            const auto ffSample = medium->sampleFreeFlight(path.ray, limit, rng);
-            path.throughput *= ffSample.weight;
-            if (path.throughput.maxChannel() == 0)
-                break;
-            if (ffSample.scattered) {
-                if (depth >= settings.depth)
-                    break;
-                path.attenuate(ffSample.distance);
-                const auto phSample = medium->phase().sample(-path.ray.direction, rng);
-                path.throughput *= phSample.weight;
-                path.ray = {path.ray.at(ffSample.distance), phSample.wi};
-                if (++depth >= settings.rrDepth && !path.survive(rng))
-                    break;
-                continue;
-            }
-        }
-
-        if (!hitSurface) {
-            radianceEstimate += path.throughput * scene.sky(path.ray.direction);
-            break;
-        }
-        path.attenuate(hit.distance);
-        const Vec3 direction = path.ray.direction;
-        const float incidentCosine = dot(direction, hit.geometricNormal);
-        if (hit.mesh->hasOpacity() && rng.next() >= hit.opacity()) {
-            path.ray.origin = hit.offsetOrigin(direction);
-            continue;
-        }
-
-        const auto crossBoundary = [&] {
-            if (hit.mesh->isMediumBoundary())
-                medium = incidentCosine < 0 ? hit.mesh->interior : hit.mesh->exterior;
-        };
-        if (hit.mesh->material->isNull()) {
-            crossBoundary();
-            path.ray.origin = hit.offsetOrigin(direction);
-            continue;
-        }
-
-        const Vec3 wo = -direction;
-        radianceEstimate += path.throughput * hit.emitted(wo);
-        if (depth >= settings.depth)
-            break;
-        if (!path.advance(hit, facingNormal(hit, wo), rng, ++depth >= settings.rrDepth))
-            break;
-        if (incidentCosine * dot(path.ray.direction, hit.geometricNormal) > 0)
-            crossBoundary();
-    }
-    return radianceEstimate;
+RGB VolPathIntegrator::radiance(const Scene &scene, Ray ray, Sampler &rng) const {
+    return tracePath<true, true>(scene, ray, rng, settings);
 }
 
 RGB PathIntegrator::radiance(const Scene &scene, Ray ray, Sampler &rng) const {
-    PathState path{ray};
-    RGB radianceEstimate{};
-    for (int depth = 0;; ++depth) {
-        Hit hit;
-        if (!path.intersect(scene, hit, rng)) {
-            const Vec3 direction = path.ray.direction;
-            const RGB background = scene.sky(direction);
-            if (background.maxChannel() > 0) {
-                const float weight =
-                    path.previousPdf > 0
-                        ? powerHeuristic(path.previousPdf, scene.skyLightPdf(direction))
-                        : 1;
-                radianceEstimate += path.throughput * background * weight;
-            }
-            break;
-        }
-
-        // Camera and specular hits have no competing continuous light sample.
-        const Vec3 wo = -path.ray.direction;
-        if (hit.mesh->isEmitter() && dot(hit.geometricNormal, wo) > 0) {
-            const float weight =
-                path.previousPdf > 0
-                    ? powerHeuristic(path.previousPdf, scene.lightPdf(path.ray.origin, hit))
-                    : 1;
-            radianceEstimate += path.throughput * hit.emitted(wo) * weight;
-        }
-        if (depth >= settings.depth)
-            break;
-
-        const Vec3 normal = facingNormal(hit, wo);
-        if (!hit.mesh->material->delta())
-            radianceEstimate += path.throughput * directRadiance(scene, hit, wo, normal, rng, true);
-        if (!path.advance(hit, normal, rng, depth + 1 >= settings.rrDepth))
-            break;
-    }
-    return radianceEstimate;
+    return tracePath<false, true>(scene, ray, rng, settings);
 }
 
 std::unique_ptr<Integrator> makeIntegrator(std::string_view name, Settings settings) {
@@ -257,6 +231,8 @@ std::unique_ptr<Integrator> makeIntegrator(std::string_view name, Settings setti
         return std::make_unique<SimplePathIntegrator>(settings);
     if (name == "simplevolpath")
         return std::make_unique<SimpleVolPathIntegrator>(settings);
+    if (name == "volpath")
+        return std::make_unique<VolPathIntegrator>(settings);
     if (name == "path")
         return std::make_unique<PathIntegrator>(settings);
     throw std::invalid_argument(std::format("Unknown integrator {}", name));

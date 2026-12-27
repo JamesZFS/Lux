@@ -1,0 +1,435 @@
+{
+  "stage": "VolPath",
+  "host": "macOS-27.3.1-arm64-arm-64bit-Mach-O",
+  "spp": 8,
+  "threads": 8,
+  "repeat": 3,
+  "mitsuba_variant": "scalar_rgb",
+  "hashes": {
+    "lux": "de39710d89a7d8a04f13aee27cd30aaaa55d2a05eb2029b7dc8ec0d8c62230f4",
+    "pbrt": "50c332f593cb11ffafa29abfe69f4769e784504256def79ac1c6d8f62cbecf80",
+    "mitsuba": "33e79ab623af23af083ea0aac65b6122ba052185433571b5379ed2f6b0b8148d"
+  },
+  "results": {
+    "cbox": {
+      "resolution": [
+        1024,
+        1024
+      ],
+      "lux_depth": 65,
+      "scene_hashes": {
+        "lux": "ffd7509db89fa593d7a4afd007edc05e0549555c3eadab1ea3ffaa7c90985a8d",
+        "pbrt": "605819d002fd18d398a597f352c00ec967755a42a31167cd4671e236c154c1c9",
+        "xml": "6127ed17b578f7d5e8eb9b46d41ef4245122283d38fc1b1a9d96af89b7ad213d"
+      },
+      "runs": {
+        "lux": [
+          {
+            "seconds": 0.6556557919830084,
+            "peak_mib": 52.40625
+          },
+          {
+            "seconds": 0.6690584160096478,
+            "peak_mib": 52.109375
+          },
+          {
+            "seconds": 0.6702219590079039,
+            "peak_mib": 52.375
+          }
+        ],
+        "pbrt": [
+          {
+            "seconds": 2.5997846250247676,
+            "peak_mib": 82.8125
+          },
+          {
+            "seconds": 2.564738375018351,
+            "peak_mib": 82.328125
+          },
+          {
+            "seconds": 2.503369957994437,
+            "peak_mib": 83.640625
+          }
+        ],
+        "mitsuba": [
+          {
+            "seconds": 1.53803904200322,
+            "peak_mib": 71.125
+          },
+          {
+            "seconds": 1.5017625830078032,
+            "peak_mib": 73.671875
+          },
+          {
+            "seconds": 1.4827065830177162,
+            "peak_mib": 68.46875
+          }
+        ]
+      },
+      "median": {
+        "lux": {
+          "seconds": 0.6690584160096478,
+          "peak_mib": 52.375
+        },
+        "pbrt": {
+          "seconds": 2.564738375018351,
+          "peak_mib": 82.8125
+        },
+        "mitsuba": {
+          "seconds": 1.5017625830078032,
+          "peak_mib": 71.125
+        }
+      }
+    },
+    "veach-mis": {
+      "resolution": [
+        1280,
+        720
+      ],
+      "lux_depth": 3,
+      "scene_hashes": {
+        "lux": "155bd6467d135c9e654b783ca020b362a8f40606a167c39e702887560d8a1fd1",
+        "pbrt": "295e8e956d2e8a4780ccd64197ea166ed54f88b65f5b25dae476c82a2dd79bec",
+        "xml": "fe323419adefb3f73a5592ed0e89585e88902702c7cc1efcf7bbb4c5300b8552"
+      },
+      "runs": {
+        "lux": [
+          {
+            "seconds": 0.4691218330117408,
+            "peak_mib": 48.1875
+          },
+          {
+            "seconds": 0.46560070899431594,
+            "peak_mib": 48.15625
+          },
+          {
+            "seconds": 0.4638482500158716,
+            "peak_mib": 48.140625
+          }
+        ],
+        "pbrt": [
+          {
+            "seconds": 1.8442655419930816,
+            "peak_mib": 77.828125
+          },
+          {
+            "seconds": 1.8631827080098446,
+            "peak_mib": 76.140625
+          },
+          {
+            "seconds": 1.811142958002165,
+            "peak_mib": 77.53125
+          }
+        ],
+        "mitsuba": [
+          {
+            "seconds": 0.8847370000148658,
+            "peak_mib": 75.265625
+          },
+          {
+            "seconds": 0.8760949169809464,
+            "peak_mib": 73.8125
+          },
+          {
+            "seconds": 0.8579640419920906,
+            "peak_mib": 73.65625
+          }
+        ]
+      },
+      "median": {
+        "lux": {
+          "seconds": 0.46560070899431594,
+          "peak_mib": 48.15625
+        },
+        "pbrt": {
+          "seconds": 1.8442655419930816,
+          "peak_mib": 77.53125
+        },
+        "mitsuba": {
+          "seconds": 0.8760949169809464,
+          "peak_mib": 73.8125
+        }
+      }
+    },
+    "hall": {
+      "resolution": [
+        1024,
+        1024
+      ],
+      "lux_depth": 64,
+      "scene_hashes": {
+        "lux": "bb0a43c9a64ee8b7124013a0801a506079fbc42777c7616e831de8ffdea2186a",
+        "pbrt": "b87ef92c426c20e0777e42ae07eac6877157f0390a087d0997aba296a9af717a",
+        "xml": "375ba8f50cfb2e0bafdee72900b335018ece18636a1810452eb1f11247f23369"
+      },
+      "runs": {
+        "lux": [
+          {
+            "seconds": 1.327070541010471,
+            "peak_mib": 77.109375
+          },
+          {
+            "seconds": 1.3047017499920912,
+            "peak_mib": 76.859375
+          },
+          {
+            "seconds": 1.296370208990993,
+            "peak_mib": 77.046875
+          }
+        ],
+        "pbrt": [
+          {
+            "seconds": 5.365622832992813,
+            "peak_mib": 191.828125
+          },
+          {
+            "seconds": 5.341345916007413,
+            "peak_mib": 193.015625
+          },
+          {
+            "seconds": 5.298097708990099,
+            "peak_mib": 192.03125
+          }
+        ],
+        "mitsuba": [
+          {
+            "seconds": 3.4518652920087334,
+            "peak_mib": 96.921875
+          },
+          {
+            "seconds": 3.4031513330119196,
+            "peak_mib": 96.484375
+          },
+          {
+            "seconds": 3.4040829590230715,
+            "peak_mib": 96.453125
+          }
+        ]
+      },
+      "median": {
+        "lux": {
+          "seconds": 1.3047017499920912,
+          "peak_mib": 77.046875
+        },
+        "pbrt": {
+          "seconds": 5.341345916007413,
+          "peak_mib": 192.03125
+        },
+        "mitsuba": {
+          "seconds": 3.4040829590230715,
+          "peak_mib": 96.484375
+        }
+      }
+    },
+    "cbox-fog": {
+      "resolution": [
+        1024,
+        1024
+      ],
+      "lux_depth": 10,
+      "scene_hashes": {
+        "lux": "acc1558750cb82df90f0b6410c8e4afb905b0e71ed9bc500ac2c52d469ad1235",
+        "pbrt": "6d2d2241fe7114861c593c4d2fe3cfac09d03737e72e0f43d9b8417354f5b8cb",
+        "xml": "c8334f392e3db38e224af7faa2a8c79836c2df3895ce06bb6f8fff5ad35d0b9c"
+      },
+      "runs": {
+        "lux": [
+          {
+            "seconds": 0.9332409999915399,
+            "peak_mib": 52.453125
+          },
+          {
+            "seconds": 0.9358737909933552,
+            "peak_mib": 52.40625
+          },
+          {
+            "seconds": 0.9411568340146914,
+            "peak_mib": 52.484375
+          }
+        ],
+        "pbrt": [
+          {
+            "seconds": 2.7711846670135856,
+            "peak_mib": 82.453125
+          },
+          {
+            "seconds": 2.9222727500018664,
+            "peak_mib": 82.75
+          },
+          {
+            "seconds": 2.7133951659779996,
+            "peak_mib": 85.265625
+          }
+        ],
+        "mitsuba": [
+          {
+            "seconds": 2.70981587501592,
+            "peak_mib": 72.0
+          },
+          {
+            "seconds": 2.793202917004237,
+            "peak_mib": 71.359375
+          },
+          {
+            "seconds": 2.7413342089857906,
+            "peak_mib": 78.046875
+          }
+        ]
+      },
+      "median": {
+        "lux": {
+          "seconds": 0.9358737909933552,
+          "peak_mib": 52.453125
+        },
+        "pbrt": {
+          "seconds": 2.7711846670135856,
+          "peak_mib": 82.75
+        },
+        "mitsuba": {
+          "seconds": 2.7413342089857906,
+          "peak_mib": 72.0
+        }
+      }
+    },
+    "cloud-balls": {
+      "resolution": [
+        1280,
+        720
+      ],
+      "lux_depth": 10,
+      "scene_hashes": {
+        "lux": "1f96969e5c8d6722a26b880a1e196abaeea9ff68a2410439587e696c8576edc5",
+        "pbrt": "fef907a67b3c2c90aa74928dd88efd02442ddd480b081058a41c98320ccc6cf5",
+        "xml": "65038b24985c7e6a8d11408c9c3d01e3aaa1249f31394083132a319d01dc9d2c"
+      },
+      "runs": {
+        "lux": [
+          {
+            "seconds": 1.4401083750126418,
+            "peak_mib": 60.328125
+          },
+          {
+            "seconds": 1.4017879580205772,
+            "peak_mib": 60.078125
+          },
+          {
+            "seconds": 1.4491717500204686,
+            "peak_mib": 59.765625
+          }
+        ],
+        "pbrt": [
+          {
+            "seconds": 3.1670857919962145,
+            "peak_mib": 85.921875
+          },
+          {
+            "seconds": 3.155126708006719,
+            "peak_mib": 84.59375
+          },
+          {
+            "seconds": 3.120504582999274,
+            "peak_mib": 86.234375
+          }
+        ],
+        "mitsuba": [
+          {
+            "seconds": 0.9722825420030858,
+            "peak_mib": 109.96875
+          },
+          {
+            "seconds": 0.9791716250183526,
+            "peak_mib": 108.59375
+          },
+          {
+            "seconds": 0.9774358340073377,
+            "peak_mib": 108.4375
+          }
+        ]
+      },
+      "median": {
+        "lux": {
+          "seconds": 1.4401083750126418,
+          "peak_mib": 60.078125
+        },
+        "pbrt": {
+          "seconds": 3.155126708006719,
+          "peak_mib": 85.921875
+        },
+        "mitsuba": {
+          "seconds": 0.9774358340073377,
+          "peak_mib": 108.59375
+        }
+      }
+    },
+    "bunny": {
+      "resolution": [
+        1280,
+        720
+      ],
+      "lux_depth": 16,
+      "scene_hashes": {
+        "lux": "d996efffafd1b2ffcb51e2a7dd9a94de870b94ed9592eea621be463cc400e6bd",
+        "pbrt": "6478c90daeb53d250c225b966ecb6f5572f1698609e9a6d5b607ee1ceaea9b8b",
+        "xml": "cebc37374c2854eafa96de36a13cad89e8d2d0931b989bf01790c2027f14ddec"
+      },
+      "runs": {
+        "lux": [
+          {
+            "seconds": 1.0761964170087595,
+            "peak_mib": 59.734375
+          },
+          {
+            "seconds": 1.075283916987246,
+            "peak_mib": 59.3125
+          },
+          {
+            "seconds": 1.0735891250078566,
+            "peak_mib": 59.421875
+          }
+        ],
+        "pbrt": [
+          {
+            "seconds": 2.951227666984778,
+            "peak_mib": 97.625
+          },
+          {
+            "seconds": 2.9351583330135327,
+            "peak_mib": 96.34375
+          },
+          {
+            "seconds": 2.9690128750225995,
+            "peak_mib": 96.453125
+          }
+        ],
+        "mitsuba": [
+          {
+            "seconds": 1.491848374978872,
+            "peak_mib": 81.59375
+          },
+          {
+            "seconds": 1.4632983329938725,
+            "peak_mib": 84.109375
+          },
+          {
+            "seconds": 1.4664712499943562,
+            "peak_mib": 84.203125
+          }
+        ]
+      },
+      "median": {
+        "lux": {
+          "seconds": 1.075283916987246,
+          "peak_mib": 59.421875
+        },
+        "pbrt": {
+          "seconds": 2.951227666984778,
+          "peak_mib": 96.453125
+        },
+        "mitsuba": {
+          "seconds": 1.4664712499943562,
+          "peak_mib": 84.109375
+        }
+      }
+    }
+  }
+}

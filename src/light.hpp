@@ -12,7 +12,7 @@ class EnvironmentMap;
 class Light {
   public:
     virtual ~Light() = default;
-    virtual std::optional<EmitterRecord> sample(const Hit &reference, Vec2 u) const = 0;
+    virtual std::optional<EmitterRecord> sample(const LightReference &reference, Vec2 u) const = 0;
     // Direction points toward the light. A surface emitter also needs its hit.
     virtual RGB evaluate(Vec3 wi, const Hit *lightHit = nullptr) const = 0;
     virtual float pdf(Point origin, Vec3 wi, const Hit *lightHit = nullptr) const = 0;

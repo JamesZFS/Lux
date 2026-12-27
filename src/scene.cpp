@@ -43,7 +43,7 @@ class TriangleMesh final : public Mesh {
     Vec2 interpolateUV(unsigned primitive, Vec2 barycentrics) const;
     Bounds bounds() const override;
     void surfaceHit(const Ray &ray, const Intersection &intersection, Hit &hit) const override;
-    std::optional<EmitterRecord> sample(const Hit &reference, Vec2 u) const override;
+    std::optional<EmitterRecord> sample(const LightReference &reference, Vec2 u) const override;
     float pdf(Point origin, const Hit &lightHit) const override;
 };
 
@@ -56,7 +56,7 @@ class SphereMesh final : public Mesh {
 
     Bounds bounds() const override;
     void surfaceHit(const Ray &ray, const Intersection &intersection, Hit &hit) const override;
-    std::optional<EmitterRecord> sample(const Hit &reference, Vec2 u) const override;
+    std::optional<EmitterRecord> sample(const LightReference &reference, Vec2 u) const override;
     float pdf(Point origin, const Hit &lightHit) const override;
 };
 
@@ -87,7 +87,7 @@ float areaToSolidAnglePdf(float distanceSquared, float cosine, double area) {
     return cosine > 0 && area > 0 ? float(distanceSquared / (area * cosine)) : 0;
 }
 
-std::optional<EmitterRecord> TriangleMesh::sample(const Hit &reference, Vec2 u) const {
+std::optional<EmitterRecord> TriangleMesh::sample(const LightReference &reference, Vec2 u) const {
     if (!hasSampleableArea())
         return std::nullopt;
     // Select a triangle by area and reuse the residual as a uniform barycentric variate.
@@ -141,7 +141,7 @@ float sphereConeHeight(float sinSquared) {
     return sinSquared / (1 + std::sqrt(std::max(0.f, 1 - sinSquared)));
 }
 
-std::optional<EmitterRecord> SphereMesh::sample(const Hit &reference, Vec2 u) const {
+std::optional<EmitterRecord> SphereMesh::sample(const LightReference &reference, Vec2 u) const {
     Vec3 toCenter = center - reference.position;
     float distanceSquared = dot(toCenter, toCenter);
     if (distanceSquared <= radius * radius)
@@ -156,11 +156,8 @@ std::optional<EmitterRecord> SphereMesh::sample(const Hit &reference, Vec2 u) co
     Vec3 wi = Frame(unit(toCenter))
                   .world({sine * std::cos(azimuth), sine * std::sin(azimuth), 1 - offsetCos});
     float density = 1 / (2 * pi * height);
-    return EmitterRecord{wi,
-                         emission / density,
-                         density,
-                         {reference.offsetOrigin(wi), wi},
-                         this}; // ? Why do we need to track the shadowTarget for sphere light
+    return EmitterRecord{wi, emission / density, density, {reference.offsetOrigin(wi), wi}, this};
+    // ? Why do we need to track the shadowTarget for sphere light
 }
 
 float SphereMesh::pdf(Point origin, const Hit &lightHit) const {
@@ -477,10 +474,13 @@ Scene::Scene(const std::string &path) : backend(std::make_unique<Backend>()) {
                    : nullptr;
     };
     cameraMedium = lookupMedium(c, "medium");
-    integrator = j.value("integrator", media.empty() ? "path" : "simplevolpath");
+    integrator = j.value("integrator", media.empty() ? "path" : "volpath");
     const auto setMedia = [&](Mesh &mesh, const Json &object) {
         mesh.interior = lookupMedium(object, "interior");
         mesh.exterior = lookupMedium(object, "exterior");
+        hasTransparentSurfaces |= mesh.material->straightThroughTransmittance(1).maxChannel() > 0;
+        if (object.contains("absorption"))
+            throw std::invalid_argument("Use an interior homogeneous medium for absorption");
     };
 
     auto root = std::filesystem::path(path).parent_path();
@@ -583,8 +583,7 @@ Scene::Scene(const std::string &path) : backend(std::make_unique<Backend>()) {
             mesh->opacity = texture(object, "opacity");
             if (mesh->isMediumBoundary() && (mesh->hasAlpha() || mesh->hasOpacity()))
                 throw std::invalid_argument("Masked medium boundaries are unsupported");
-            hasOpacity |= mesh->hasOpacity();
-            mesh->absorption = readSceneColor(object.value("absorption", Json(0)));
+            hasTransparentSurfaces |= mesh->hasOpacity();
             const auto power = readAreaLightPower(object);
             mesh->emission = readSceneColor(object.value("emission", Json(0)));
             if (power ? power->maxChannel() > 0 : mesh->isEmitter()) {
@@ -620,7 +619,7 @@ Scene::Scene(const std::string &path) : backend(std::make_unique<Backend>()) {
     }
     if (lights.empty())
         throw std::invalid_argument("Scene must contain at least one light");
-    lightSelectionPdf = 1.f / lights.size();
+    lightSelectionPdf = lights.empty() ? 0.f : 1.f / lights.size();
 
     rtcCommitScene(backend->scene);
     RTCBounds extent;
@@ -634,10 +633,12 @@ Scene::Scene(const std::string &path) : backend(std::make_unique<Backend>()) {
 static RTCRay convert(Ray r) {
     auto [x, y, z] = r.origin;
     auto [a, b, c] = r.direction;
-    return {x, y, z, 0, a, b, c, 0, r.limit, ~0u, 0, 0};
+    return {x, y, z, r.minimum, a, b, c, 0, r.limit, ~0u, 0, 0};
 }
 
 std::pair<const Light *, float> Scene::selectLight(Sampler &rng) const {
+    if (lights.empty())
+        return {nullptr, 0};
     const size_t index = size_t(double(rng.next()) * lights.size());
     return {lights[index].get(), lightSelectionPdf};
 }
@@ -656,10 +657,7 @@ float Scene::lightPdf(Point origin, const Hit &lightHit) const {
 }
 
 float Scene::visibility(const EmitterRecord &sample) const {
-    if (!sample.shadowTarget)
-        return visibility(sample.shadowRay);
-    Hit hit;
-    return intersect(sample.shadowRay, hit) && hit.mesh == sample.shadowTarget ? 1.f : 0.f;
+    return shadowTransmittance(sample.shadowRay, sample.shadowTarget, nullptr, false).r;
 }
 
 bool Scene::occluded(Ray r) const {
@@ -669,21 +667,48 @@ bool Scene::occluded(Ray r) const {
 }
 
 float Scene::visibility(Ray ray) const {
-    if (!hasOpacity)
-        return occluded(ray) ? 0.f : 1.f;
-    float transmittance = 1;
+    return shadowTransmittance(ray, nullptr, nullptr, false).r;
+}
+
+RGB Scene::shadowTransmittance(const EmitterRecord &sample, const Medium *medium,
+                               bool trackMedia) const {
+    return shadowTransmittance(sample.shadowRay, sample.shadowTarget, medium, trackMedia);
+}
+
+RGB Scene::shadowTransmittance(Ray ray, const Mesh *target, const Medium *medium,
+                               bool trackMedia) const {
+    if (!target && !medium && !hasTransparentSurfaces)
+        return RGB::gray(occluded(ray) ? 0.f : 1.f);
+
+    const float speed = length(ray.direction);
+    const Vec3 direction = ray.direction / speed;
+    RGB transmittance = RGB::gray(1);
+    float previousDistance = 0;
     Hit hit;
     while (intersect(ray, hit)) {
-        transmittance *= 1 - hit.opacity();
-        if (transmittance == 0)
-            return 0;
-        // Move forward along the same segment and keep its endpoint fixed.
-        const float distance = hit.distance + 1e-5f / length(ray.direction);
-        if (distance >= ray.limit)
+        if (medium)
+            transmittance *= medium->transmittance((hit.distance - previousDistance) * speed);
+        if (hit.mesh == target)
+            return transmittance;
+
+        const float cosine = std::clamp(dot(hit.facingNormal(-direction), -direction), 0.f, 1.f);
+        const float opacity = hit.opacity();
+        transmittance *= RGB::gray(1 - opacity) +
+                         hit.mesh->material->straightThroughTransmittance(cosine) * opacity;
+        if (transmittance.maxChannel() == 0)
+            return {};
+        if (trackMedia)
+            medium = hit.mediumAfterCrossing(direction, medium);
+        previousDistance = hit.distance;
+        // Preserve the sampled ray and endpoint, including for sphere-light connections.
+        ray.minimum = std::nextafter(hit.distance, infinity);
+        if (ray.minimum >= ray.limit)
             break;
-        ray.origin = ray.at(distance);
-        ray.limit -= distance;
     }
+    if (target)
+        return {};
+    if (medium)
+        transmittance *= medium->transmittance((ray.limit - previousDistance) * speed);
     return transmittance;
 }
 

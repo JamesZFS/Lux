@@ -18,7 +18,7 @@ class Scene {
     std::unique_ptr<Backend> backend;
     std::vector<std::unique_ptr<Light>> lights;
     const Light *environment = nullptr;
-    bool hasOpacity = false;
+    bool hasTransparentSurfaces = false;
 
     float lightSelectionPdf = 0;
 
@@ -40,6 +40,12 @@ class Scene {
     bool occluded(Ray ray) const;
     float visibility(Ray ray) const;
     float visibility(const EmitterRecord &sample) const;
+    RGB shadowTransmittance(const EmitterRecord &sample, const Medium *medium,
+                            bool trackMedia = true) const;
+
+  private:
+    RGB shadowTransmittance(Ray ray, const Mesh *target, const Medium *medium,
+                            bool trackMedia) const;
 };
 
 } // namespace lux

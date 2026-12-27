@@ -17,9 +17,27 @@ RGB Hit::emitted(Vec3 outgoing) const {
 }
 
 Point Hit::offsetOrigin(Vec3 direction) const {
+    return LightReference(*this).offsetOrigin(direction);
+}
+
+Point LightReference::offsetOrigin(Vec3 direction) const {
     auto [x, y, z] = position;
     float epsilon = 2e-6f * std::max({1.f, std::abs(x), std::abs(y), std::abs(z)});
-    return position + geometricNormal * std::copysign(epsilon, dot(geometricNormal, direction));
+    return position + normal * std::copysign(epsilon, dot(normal, direction));
+}
+
+Vec3 Hit::facingNormal(Vec3 outgoing) const {
+    const bool front = dot(geometricNormal, outgoing) > 0;
+    const Vec3 normal = front ? shadingNormal : -shadingNormal;
+    if (dot(normal, outgoing) > 0)
+        return normal;
+    return front ? geometricNormal : -geometricNormal;
+}
+
+const Medium *Hit::mediumAfterCrossing(Vec3 direction, const Medium *current) const {
+    if (!mesh->isMediumBoundary())
+        return current;
+    return dot(direction, geometricNormal) < 0 ? mesh->interior : mesh->exterior;
 }
 
 } // namespace lux

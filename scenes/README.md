@@ -36,7 +36,7 @@ The Lux and PBRT scenes name `LuxRender.exr` and `PbrtRender.exr` directly. Mits
 
 - The Material Test Ball archive contains legacy Mitsuba XML. Its Mitsuba 3 version uses a rough plastic approximation for the older absorbing coating, an independent sampler and HDR film. Lux uses the PBRT material setup and a bitmap approximation to the floor checkerboard.
 - The Lux imports of Japanese Classroom and Material Test Ball use reoriented OpenEXR copies of the PBRT equal-area environment maps. Classroom uses the same skydome in Mitsuba after reprojection to latitude–longitude and matches Lux's directional light. The PBRT classroom uses current-v4 attribute scope syntax for the original transform blocks.
-- Modern Hall, Contemporary Bathroom and Japanese Classroom use matched Lux inputs generated from the Mitsuba XML, including the original OBJ assets, textures and material coefficients. Lux tessellates Hall's disk emitters and applies Beer–Lambert attenuation through its absorbing glass. Bathroom uses thin dielectric bulbs and stochastic partial opacity. Their PBRT files retain the independent upstream export.
+- Modern Hall, Contemporary Bathroom and Japanese Classroom use matched Lux inputs generated from the Mitsuba XML, including the original OBJ assets, textures and material coefficients. Lux tessellates Hall's disk emitters and imports its absorbing glass as a homogeneous interior medium with zero albedo. Bathroom uses thin dielectric bulbs and stochastic partial opacity. Their PBRT files retain the independent upstream export.
 - Country Kitchen uses the Mitsuba geometry and materials as a shared reference. The translucent blind uses one fabric surface from the front faces of `Mesh110.obj`. Both renderers use Lambertian reflection and transmission on this surface. The two faces of the original fabric shell were close enough that Mitsuba's ray offset skipped one face while Lux intersected both.
 - Lux inherits the converter's existing approximations for some coatings, rough glass, metal spectra, displacement and texture filtering. The rendered fixtures preserve those differences for later validation.
 
@@ -66,7 +66,7 @@ python scripts/render_references.py --spp-per-pass 1024 cloud-balls 1024 bunny 1
 
 All three fixtures use gray extinction, so each medium has the same `mu_t` in all RGB channels. Cloud Balls and Bunny use RGB albedo to produce color. The cloud placement rejects sphere overlaps. Cornell Box Fog uses inward-facing wall normals, so its medium occupies the walls’ `exterior` side by convention. The front opening uses a null boundary, and the camera starts in vacuum. Bunny crosses into jade on dielectric transmission.
 
-Compare the references with Lux at 1,024 SPP using the headless validation report. The native volume scenes select `simplevolpath` automatically.
+Compare the references with Lux at 1,024 SPP using the headless validation report. The native volume scenes select `volpath` automatically. Pass `--integrator simplevolpath` to compare the forward-only baseline.
 
 ```sh
 python scripts/validate.py --scenes cbox-fog cloud-balls bunny --spp 1024 --seed 23 --silence --no-pixels-js
@@ -79,3 +79,21 @@ The comparison below uses mean signed linear luminance difference divided by the
 | `cbox-fog` | 1,024 | 2,048 | +0.078% |
 | `cloud-balls` | 512 | 1,024 | +0.021% |
 | `bunny` | 512 | 1,024 | +0.060% |
+
+### Volumetric MIS validation
+
+The 512-SPP `volpath` comparisons used seed 23 and the existing Mitsuba references. Mean luminance differences are relative to the reference's whole-image mean.
+
+| Fixture | Signed luminance difference |
+| --- | ---: |
+| `cbox-fog` | +0.053% |
+| `cloud-balls` | +0.020% |
+| `bunny` | +0.056% |
+| `hall` | −0.069% |
+
+A second 512-SPP Cornell Fog comparison with seed 29 gave luminance RMSE of 0.0183 for `volpath` and 0.0422 for `simplevolpath` against the same reference. Hall had a small negative mean in all sixteen image blocks, and Bunny had the largest spread in block means. Use the signed image comparison to inspect local differences.
+
+```sh
+python scripts/validate.py --scenes cbox-fog cloud-balls bunny hall --spp 512 --seed 23 --silence --no-pixels-js
+python scripts/validate.py --scenes cbox-fog --spp 512 --seed 29 --left simplevolpath --silence --no-pixels-js
+```

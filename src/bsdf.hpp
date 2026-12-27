@@ -10,6 +10,7 @@ struct ScatterRecord {
     RGB weight; // f |cos theta| / pdf, including the branch probability
     float pdf;  // Solid-angle density, zero for delta events
     bool transmission = false;
+    bool straightThrough = false;
 };
 
 class BSDF {
@@ -23,6 +24,8 @@ class BSDF {
     virtual bool delta() const { return true; }
 
     virtual bool isNull() const { return false; }
+
+    virtual RGB straightThroughTransmittance(float) const { return {}; }
 
     virtual RGB evaluate([[maybe_unused]] Vec3 wo, [[maybe_unused]] Vec3 wi,
                          [[maybe_unused]] Vec3 normal, [[maybe_unused]] Vec2 uv = {}) const {
@@ -38,10 +41,12 @@ class BSDF {
 class NullBSDF final : public BSDF {
   public:
     ScatterRecord sample(Vec3 wo, Vec3, bool, Sampler &, Vec2 = {}) const override {
-        return {-wo, RGB::gray(1), 0, true};
+        return {-wo, RGB::gray(1), 0, true, true};
     }
 
     bool isNull() const override { return true; }
+
+    RGB straightThroughTransmittance(float) const override { return RGB::gray(1); }
 };
 
 class DiffuseBSDF final : public BSDF {
@@ -88,7 +93,11 @@ class DielectricBSDF final : public BSDF {
   public:
     DielectricBSDF(RGB r, float eta) : tint(r), index(eta) {}
 
+    RGB straightThroughTransmittance(float) const override { return index == 1 ? tint : RGB{}; }
+
     ScatterRecord sample(Vec3 wo, Vec3 n, bool entering, Sampler &rng, Vec2 = {}) const override {
+        if (index == 1)
+            return {-wo, tint, 0, true, true};
         float c = std::clamp(dot(wo, n), 0.f, 1.f);
         Vec3 reflected = n * (2 * c) - wo;
         // Sample Fresnel branches with physical probabilities. eta is incident / transmitted.
@@ -120,17 +129,24 @@ inline float dielectricFresnel(float cosine, float eta) {
 class ThinDielectricBSDF final : public BSDF {
     float index;
 
+    float reflectance(float cosine) const {
+        const float fresnel = dielectricFresnel(cosine, index);
+        // Sum the internal reflections of a lossless thin parallel sheet.
+        return 2 * fresnel / (1 + fresnel);
+    }
+
   public:
     explicit ThinDielectricBSDF(float eta) : index(eta) {}
 
+    RGB straightThroughTransmittance(float cosine) const override {
+        return RGB::gray(1 - reflectance(cosine));
+    }
+
     ScatterRecord sample(Vec3 wo, Vec3 normal, bool, Sampler &rng, Vec2 = {}) const override {
         const float cosine = std::clamp(dot(wo, normal), 0.f, 1.f);
-        const float fresnel = dielectricFresnel(cosine, index);
-        // Sum the internal reflections of a lossless thin parallel sheet.
-        const float reflection = 2 * fresnel / (1 + fresnel);
-        if (rng.next() < reflection)
+        if (rng.next() < reflectance(cosine))
             return {normal * (2 * cosine) - wo, RGB::gray(1), 0};
-        return {-wo, RGB::gray(1), 0, true};
+        return {-wo, RGB::gray(1), 0, true, true};
     }
 };
 

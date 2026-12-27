@@ -36,9 +36,11 @@ Lux saves linear RGB EXRs with 16-bit half channels by default. Values beyond th
 | depth | Distance along the camera ray, zero on misses |
 | direct | Visible emission and one explicit light sample at the first non-delta camera hit |
 | simplepath | BSDF-only random walk with no NEE or MIS. Point lights have zero probability of being hit |
-| path | Default path tracer with next event estimation, power-heuristic MIS and Russian roulette |
+| path | Default for surface scenes. BSDF and light sampling with power-heuristic MIS |
+| simplevolpath | Forward-only sampling of free flights, phase functions and BSDFs |
+| volpath | Default for scenes with media. Surface and volume next-event estimation with MIS |
 
-Depth counts scattering events. A light hit after the last scattering event still contributes. The scene sets maximum depth (fallback 8), overridden by `--depth`. Roulette starts after four events by default. Use `--rr-depth 66` to disable it for the 65-bounce Cornell test. The renderer still accepts `--size` for custom renders. Cornell box validations always use 1024 × 1024.
+Depth counts scattering events. Straight-through interfaces preserve depth and the previous scattering PDF. A light hit after the last scattering event still contributes. The scene sets maximum depth (fallback 8), overridden by `--depth`. Roulette starts after four events by default. Use `--rr-depth 66` to disable it for the 65-bounce Cornell test. The renderer still accepts `--size` for custom renders. Cornell box validations always use 1024 × 1024.
 
 ## Formatting
 
@@ -51,7 +53,7 @@ ruff format validation
 
 ## Reading the code
 
-The driver selects a concrete [Integrator](src/integrator.hpp) once per render. Workers call its const virtual `radiance` method. Compare the two path loops in [integrator.cpp](src/integrator.cpp) to see how explicit light sampling changes the estimator. Both call `PathState::advance` for scattering and roulette. Use `--integrator simplepath` for the baseline. The deprecated `plain` alias has been removed.
+The driver selects a concrete [Integrator](src/integrator.hpp) once per render. Workers call its const virtual `radiance` method. The path integrators share the transport loop in [integrator.cpp](src/integrator.cpp). Use `--integrator simplepath` or `--integrator simplevolpath` to compare against forward sampling at the same depth.
 
 - [Math](src/math.hpp), [sampler](src/sampler.hpp) and [camera](src/camera.hpp) implement affine transforms, local frames, sampling warps and perspective rays. Set a positive lens radius for depth of field.
 - [Scene](src/scene.cpp) owns the Embree backend and interpolates vertex attributes. Direct geometry IDs index meshes. Instance IDs select a shared mesh and a placement transform. The light list has one entry per emitting triangle or sphere plus point sources and the optional environment.
@@ -97,9 +99,9 @@ For a PBRT equal-area environment, set `"environment": {"file":"sky.exr","scale"
 
 Define named `phases` and `media` objects in the scene. Phase types are `isotropic` and `hg`. The HG parameter `g` lies in `(-1, 1)`, and positive values favor forward scattering. A `homogeneous` medium takes `mu_t` and `albedo` as nonnegative scalars or RGB triples, with albedo bounded by one, and `phase` names its phase function. Lux computes `mu_s = mu_t * albedo`. `mu_t - mu_s` is absorption and `mu_n` is zero.
 
-A mesh or sphere can name an `interior` medium on the side opposite its geometric normal and an `exterior` medium on the side the normal points toward. Omitting either field means vacuum on that side. Set `camera.medium` when the camera starts inside a volume. The `null` material passes the ray through an interface with unchanged direction and no scattering bounce. A dielectric changes the current medium on transmission.
+A mesh or sphere can name an `interior` medium on the side opposite its geometric normal and an `exterior` medium on the side the normal points toward. Omitting either field means vacuum on that side. Set `camera.medium` when the camera starts inside a volume. The `null` material passes the ray through an interface with unchanged direction and no scattering bounce. A dielectric changes the current medium on transmission. For absorbing glass, assign an interior homogeneous medium with `mu_t` equal to the absorption coefficient and `albedo` zero.
 
-Scenes that define media default to `simplevolpath`. This integrator samples free-flight distances and continues with phase or BSDF sampling. It uses an equal RGB mixture for free flights, weighting a collision by `T * mu_s` divided by its proposal density and an escape by `T` divided by its proposal probability. See the [volume fixtures](scenes/README.md#homogeneous-volume-fixtures) for regeneration and reference rendering.
+Both volume integrators use an equal RGB mixture for free flights, weighting a collision by `T * mu_s` divided by its proposal density and an escape by `T` divided by its proposal probability. `volpath` samples a light at each non-delta surface or volume scattering vertex. Its shadow rays multiply analytic Beer–Lambert transmittance for each medium segment and Fresnel transmission for each thin dielectric. MIS compares the two directional PDFs at the last scattering vertex. See the [volume fixtures](scenes/README.md#homogeneous-volume-fixtures) for regeneration and reference rendering.
 
 ## Scene conversion
 
@@ -119,7 +121,7 @@ PBRT import also covers the [three production fixtures](scenes/README.md), inclu
 
 The [Mitsuba converter](tools/mitsuba.cpp) handles perspective and thin-lens cameras, mesh and sphere shapes, common BSDFs, area, point and directional lights, and constant environments. Inline Lux meshes become OBJ files in a sibling `<output-stem>.meshes/` directory. Keep that directory with the XML. Existing OBJ, PLY and bitmap assets are referenced relative to the output file.
 
-Mitsuba conversion covers a subset of both formats. Environment-map reprojection, Lux instances, and volumetric absorption are unsupported. Export of area-light `power` requires inline geometry or a sphere. Coated materials and binary alpha masks have approximate Mitsuba equivalents, and GGX masking can differ.
+Mitsuba conversion covers a subset of both formats. The converter supports homogeneous media with isotropic and HG phases, camera media, and interior/exterior bindings. Environment-map reprojection and Lux instances are unsupported. Export of area-light `power` requires inline geometry or a sphere. Coated materials and binary alpha masks have approximate Mitsuba equivalents, and GGX masking can differ.
 
 Generated Lux scenes use two-space indentation. Value arrays occupy one line at any nesting depth or length, and arrays containing objects are indented. To format existing scenes in place, run:
 
@@ -135,6 +137,10 @@ The [scene inventory](scenes/README.md) lists the paired Lux, Mitsuba 3 and PBRT
 .venv/bin/python scripts/validate.py -s cbox bathroom --spp 64 --seed 123 --silence
 ```
 
-The script rebuilds Lux, renders the requested scenes, and compares each render with the existing `scenes/<name>/reference.exr` without launching a reference renderer. It writes an offline HTML report with the Lux EXRs, links to the reference EXRs, a render log, and linear RGB metrics under `results/validation/`. Omit `--seed` to generate and record a seed, and omit `--silence` to open the report automatically. The script needs NumPy and OpenEXR in its Python environment.
+The default comparison uses the scene’s Lux integrator on the left and `scenes/<name>/reference.exr` on the right. Select either side with `--left` or `--right`. Each accepts a Lux integrator name, `lux` for the scene default, `pbrt`, `mitsuba`, or `reference`. Live renders use the requested SPP. The report saves both image links, the render log, and signed linear RGB metrics under `results/validation/`. Omit `--seed` to generate and record a seed, and omit `--silence` to open the report automatically. The script needs NumPy and OpenEXR in its Python environment.
+
+```sh
+.venv/bin/python scripts/validate.py -s cbox --left path --right mitsuba --spp 64 --silence
+```
 
 The report preserves the float image data. It requests extended-range output on browsers with WebGPU HDR support and uses an SDR canvas when WebGPU is unavailable. Drag the divider to compare images, press **E** for signed differences, and use **=** or **−** to adjust global exposure.

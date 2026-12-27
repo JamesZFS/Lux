@@ -72,6 +72,29 @@ Medians of three fresh processes at 8 SPP with eight requested threads. Mitsuba 
 
 This run reports `macOS-27.3.1-arm64-arm-64bit-Mach-O`. S6_2 reports `macOS-27.3.1-arm64-arm-64bit-Mach-O` and S5 reports `macOS-27.2-arm64-arm-64bit-Mach-O`. Compared with S6_2, changed executable fingerprints: `lux`. Changed surface scene inputs: none. The three volume fixtures establish their first baseline. The volume estimators and sampling strategies differ across renderers, so the results measure fixed-sample process cost.
 
+## Volumetric MIS benchmark
+
+Medians of three fresh CPU processes at 8 SPP with eight requested rendering threads. [Raw runs, scene hashes and executable fingerprints](VolPath.json).
+
+| Scene | Lux s | PBRT s | Mitsuba s | Lux MiB | PBRT MiB | Mitsuba MiB |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| cbox | 0.669 | 2.565 | 1.502 | 52.38 | 82.81 | 71.12 |
+| veach-mis | 0.466 | 1.844 | 0.876 | 48.16 | 77.53 | 73.81 |
+| hall | 1.305 | 5.341 | 3.404 | 77.05 | 192.03 | 96.48 |
+| cbox-fog | 0.936 | 2.771 | 2.741 | 52.45 | 82.75 | 72.00 |
+| cloud-balls | 1.440 | 3.155 | 0.977 | 60.08 | 85.92 | 108.59 |
+| bunny | 1.075 | 2.951 | 1.466 | 59.42 | 96.45 | 84.11 |
+
+| Lux scene | Wall vs. V1–V2 | RSS vs. V1–V2 | Wall vs. S5 | RSS vs. S5 |
+| --- | ---: | ---: | ---: | ---: |
+| cbox | +4.23% | +0.00% | +14.17% | +0.75% |
+| veach-mis | +2.46% | +0.16% | +12.64% | +0.33% |
+| cbox-fog | +50.52% | +0.27% | — | — |
+| cloud-balls | +168.69% | -0.59% | — | — |
+| bunny | +126.71% | -44.63% | — | — |
+
+The current host reports `macOS-27.3.1-arm64-arm-64bit-Mach-O`. V1–V2 reports `macOS-27.3.1-arm64-arm-64bit-Mach-O` and S5 reports `macOS-27.2-arm64-arm-64bit-Mach-O`. Compared with V1–V2, the executable fingerprints changed for `lux`. Shared scene inputs changed for `cloud-balls`, `bunny`. Hall now uses `volpath` with an absorbing medium. The other volume scenes use `volpath` where the earlier Lux runs used `simplevolpath`. The results compare cost at a fixed sample count.
+
 ## Method and limitations
 
 - CPU path tracing at 8 SPP with eight requested rendering threads. Each run is serial. The current benchmark rotates renderer order across the three repeats. No explicit warm-up or cache flush. Background system activity can affect timings.

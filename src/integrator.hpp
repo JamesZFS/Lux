@@ -53,6 +53,13 @@ class SimpleVolPathIntegrator final : public Integrator {
     RGB radiance(const Scene &, Ray, Sampler &) const override;
 };
 
+// Homogeneous volume and surface path tracing with MIS and NEE.
+class VolPathIntegrator final : public Integrator {
+  public:
+    using Integrator::Integrator;
+    RGB radiance(const Scene &, Ray, Sampler &) const override;
+};
+
 // Path tracing with MIS and NEE
 class PathIntegrator final : public Integrator {
   public:

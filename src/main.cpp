@@ -34,8 +34,8 @@ void configureArguments(CLI::App &app, Options &options) {
     app.add_flag("--float32", options.float32,
                  "Save 32-bit float EXR channels (default: 16-bit half)");
     app.add_option("--integrator", options.integrator, "Override the scene estimator")
-        ->check(
-            CLI::IsMember({"normal", "depth", "direct", "simplepath", "simplevolpath", "path"}));
+        ->check(CLI::IsMember(
+            {"normal", "depth", "direct", "simplepath", "simplevolpath", "volpath", "path"}));
     app.add_option("--schedule", options.schedule, "Rendering order")
         ->check(CLI::IsMember({"tile", "sample"}))
         ->capture_default_str();

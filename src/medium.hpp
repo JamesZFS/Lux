@@ -21,6 +21,7 @@ class Medium {
     virtual ~Medium() = default;
     virtual MediumCoefficients lookup(Point position) const = 0;
     virtual const PhaseFunction &phase() const = 0;
+    virtual RGB transmittance(float distance) const = 0;
     // The limit is a world-space distance along a unit-length ray.
     virtual FreeFlight sampleFreeFlight(const Ray &ray, float limit, Sampler &rng) const = 0;
 };
@@ -33,7 +34,7 @@ class HomogeneousMedium final : public Medium {
     HomogeneousMedium(RGB mu_t, RGB albedo, std::shared_ptr<const PhaseFunction> phase);
     MediumCoefficients lookup(Point position) const override;
     const PhaseFunction &phase() const override;
-    RGB transmittance(float distance) const;
+    RGB transmittance(float distance) const override;
     FreeFlight sampleFreeFlight(const Ray &ray, float limit, Sampler &rng) const override;
 };
 

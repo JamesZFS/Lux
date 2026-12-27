@@ -59,6 +59,7 @@ struct Ray {
     Point origin;
     Vec3 direction;
     float limit = infinity;
+    float minimum = 0;
 
     Point at(float t) const { return origin + direction * t; }
 };

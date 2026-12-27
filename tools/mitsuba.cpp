@@ -161,6 +161,41 @@ class Importer {
         return (root / filename).lexically_normal().lexically_relative(output).generic_string();
     }
 
+    void medium(Node node, const std::string &name) {
+        require(type(node) == "homogeneous", "Only homogeneous Mitsuba media are supported");
+        const auto scale = property(node, "scale").attribute("value").as_float(1);
+        const auto extinction = lux::readSceneColor(spectrum(property(node, "sigma_t"), 1)) * scale;
+        Json definition = {{"type", "homogeneous"},
+                           {"mu_t", {extinction.r, extinction.g, extinction.b}},
+                           {"albedo", spectrum(property(node, "albedo"), .75)}};
+        if (auto phase = node.child("phase")) {
+            const auto kind = type(phase);
+            require(kind == "isotropic" || kind == "hg", "Unsupported Mitsuba phase " + kind);
+            if (kind == "hg") {
+                scene["phases"][name] = {{"type", "hg"},
+                                         {"g", property(phase, "g").attribute("value").as_float()}};
+                definition["phase"] = name;
+            }
+        }
+        scene["media"][name] = std::move(definition);
+    }
+
+    void mediumBinding(Node parent, const char *role, const char *key, Json &object,
+                       const std::string &inlineName) {
+        const auto node = property(parent, role);
+        if (!node)
+            return;
+        std::string name = node.attribute("id").value();
+        if (std::string_view(node.name()) == "medium") {
+            if (name.empty())
+                name = inlineName;
+            medium(node, name);
+        }
+        require(scene.contains("media") && scene.at("media").contains(name),
+                "Unknown Mitsuba medium " + name);
+        object[key] = name;
+    }
+
     void camera(Node sensor) {
         const bool thinLens = type(sensor) == "thinlens";
         require(type(sensor) == "perspective" || thinLens,
@@ -192,6 +227,9 @@ class Importer {
                            {"up", triple(unit(pose.y))},
                            {"flipX", dot(cross(pose.y, forward), pose.x) > 0},
                            {"fov", fov}};
+        Json mediumFields;
+        mediumBinding(sensor, "medium", "medium", mediumFields, "camera-medium");
+        scene["camera"].update(mediumFields.is_null() ? Json::object() : mediumFields);
         if (thinLens) {
             scene["camera"]["radius"] =
                 property(sensor, "aperture_radius").attribute("value").as_float();
@@ -230,7 +268,9 @@ class Importer {
         if (name.empty())
             throw std::runtime_error("Expected named Mitsuba BSDF");
         float alpha = property(node, "alpha").attribute("value").as_float(.01f);
-        if (kind == "diffuse" || kind == "plastic" || kind == "roughplastic") {
+        if (kind == "null")
+            result = {{"type", "null"}};
+        else if (kind == "diffuse" || kind == "plastic" || kind == "roughplastic") {
             bool coated = kind != "diffuse";
             result["type"] = coated ? "coateddiffuse" : "diffuse";
             if (coated) {
@@ -271,12 +311,19 @@ class Importer {
     }
 
     void shape(Node node) {
-        require(!node.child("medium") && !property(node, "interior") && !property(node, "exterior"),
-                "Mitsuba shape media are unsupported in Lux conversion");
         const auto local = node.child("bsdf");
         const auto maskReference = type(local) == "mask" ? local.child("ref") : Node{};
-        std::string name =
-            (maskReference ? maskReference : node.child("ref")).attribute("id").value();
+        auto materialReference = maskReference;
+        if (!materialReference) {
+            for (auto ref : node.children("ref")) {
+                const std::string_view role = ref.attribute("name").value();
+                if (role != "interior" && role != "exterior") {
+                    materialReference = ref;
+                    break;
+                }
+            }
+        }
+        std::string name = materialReference.attribute("id").value();
         if (name.empty()) {
             size_t index = scene["scene"].size();
             do {
@@ -284,6 +331,8 @@ class Importer {
             } while (scene["materials"].contains(name));
             if (local)
                 material(local, name);
+            else if (property(node, "interior") || property(node, "exterior"))
+                scene["materials"][name] = {{"type", "null"}};
             else
                 scene["materials"][name] = {{"type", "diffuse"}, {"reflectance", .5}};
         }
@@ -332,6 +381,9 @@ class Importer {
                     "Lux area emitters are one-sided");
             mesh["emission"] = spectrum(property(emitter, "radiance"), 1);
         }
+        for (const char *side : {"interior", "exterior"})
+            mediumBinding(node, side, side, mesh,
+                          "medium-" + std::to_string(scene["scene"].size()) + "-" + side);
         scene["scene"].push_back(std::move(mesh));
     }
 
@@ -371,11 +423,16 @@ class Importer {
     Json read(Node document) {
         for (Node node : document.children("default"))
             defaults[node.attribute("name").value()] = node.attribute("value").value();
+        for (Node node : document.children("medium")) {
+            const std::string name = node.attribute("id").value();
+            require(!name.empty(), "Expected a named Mitsuba medium");
+            medium(node, name);
+        }
         for (Node node : document.children("bsdf"))
             material(node);
         for (Node node : document.children()) {
             std::string tag = node.name();
-            if (tag == "default" || tag == "bsdf")
+            if (tag == "default" || tag == "bsdf" || tag == "medium")
                 continue;
             if (tag == "sensor")
                 camera(node);
@@ -456,8 +513,37 @@ class Exporter {
         return (relative.empty() ? absolute : relative).generic_string();
     }
 
+    void medium(Node root, const std::string &name, const Json &definition, const Json &phases) {
+        require(definition.at("type") == "homogeneous", "Only homogeneous Lux media are supported");
+        auto node = plugin(root, "medium", "homogeneous");
+        node.append_attribute("id").set_value(name.c_str());
+        const auto extinction = lux::readSceneColor(definition.at("mu_t"));
+        const float scale = std::max(1.f, extinction.maxChannel());
+        parameter(node, "float", "scale", scale);
+        writeColor(node, "sigma_t", extinction / scale);
+        writeColor(node, "albedo", lux::readSceneColor(definition.at("albedo")));
+        if (definition.contains("phase")) {
+            const auto &phase = phases.at(definition.at("phase").get<std::string>());
+            const auto kind = phase.at("type").get<std::string>();
+            require(kind == "isotropic" || kind == "hg", "Unsupported Lux phase " + kind);
+            auto phaseNode = plugin(node, "phase", kind.c_str());
+            if (kind == "hg")
+                parameter(phaseNode, "float", "g", phase.at("g").get<float>());
+        }
+    }
+
+    static void mediumReference(Node node, const Json &object, const char *key) {
+        if (!object.contains(key) || object.at(key).is_null())
+            return;
+        auto ref = node.append_child("ref");
+        ref.append_attribute("name").set_value(key);
+        ref.append_attribute("id").set_value(object.at(key).get<std::string>().c_str());
+    }
+
     void camera(Node root, const Json &scene) {
-        auto integrator = plugin(root, "integrator", "path");
+        auto integrator =
+            plugin(root, "integrator",
+                   scene.contains("media") && !scene.at("media").empty() ? "volpath" : "path");
         parameter(integrator, "integer", "max_depth", scene.value("depth", 8) + 1);
         const auto &params = scene.at("camera");
         float radius = params.value("radius", 0.f);
@@ -474,6 +560,7 @@ class Exporter {
             parameter(sensor, "float", "aperture_radius", radius);
             parameter(sensor, "float", "focus_distance", params.value("focus", 1.f));
         }
+        mediumReference(sensor, params, "medium");
         auto sampler = plugin(sensor, "sampler", "independent");
         parameter(sampler, "integer", "sample_count", scene.value("spp", 64));
         auto film = plugin(sensor, "film", "hdrfilm");
@@ -510,13 +597,15 @@ class Exporter {
         auto outer = root.append_child("bsdf");
         outer.append_attribute("id").set_value(name.c_str());
         auto node = outer;
-        if (!specularTransmission) {
+        if (!specularTransmission && kind != "null") {
             outer.append_attribute("type").set_value("twosided");
             node = outer.append_child("bsdf");
         }
         auto reflectance = lux::readSceneColor(material.value("reflectance", Json(1)));
         auto setType = [&](const char *name) { node.append_attribute("type").set_value(name); };
-        if (kind == "diffuse" || kind == "coateddiffuse" || kind == "plastic") {
+        if (kind == "null") {
+            setType("null");
+        } else if (kind == "diffuse" || kind == "coateddiffuse" || kind == "plastic") {
             const bool coated = kind != "diffuse";
             setType(coated ? "roughplastic" : "diffuse");
             if (coated) {
@@ -623,8 +712,9 @@ class Exporter {
 
     void shape(Node root, const Json &object) {
         const auto kind = object.at("type").get<std::string>();
-        require(!object.contains("instances") && !object.contains("absorption"),
-                "Mitsuba export does not support Lux instances or volumetric absorption");
+        require(
+            !object.contains("instances") && !object.contains("absorption"),
+            "Mitsuba export requires explicit media for absorption and does not support instances");
         const auto power = lux::readAreaLightPower(object);
         Node node;
         double area = 0;
@@ -672,6 +762,8 @@ class Exporter {
                    object.at(object.contains("alpha") ? "alpha" : "opacity"));
         }
         materialParent.append_child("ref").append_attribute("id").set_value(name.c_str());
+        mediumReference(node, object, "interior");
+        mediumReference(node, object, "exterior");
         const auto radiance = power ? lux::areaLightRadiance(*power, area)
                                     : lux::readSceneColor(object.value("emission", Json(0)));
         if (radiance.maxChannel() > 0)
@@ -713,6 +805,10 @@ class Exporter {
         pugi::xml_document document;
         auto root = document.append_child("scene");
         root.append_attribute("version").set_value("3.0.0");
+        const auto media = scene.value("media", Json::object());
+        const auto phases = scene.value("phases", Json::object());
+        for (const auto &[name, definition] : media.items())
+            medium(root, name, definition, phases);
         camera(root, scene);
         for (const auto &[name, bsdf] : scene.at("materials").items())
             material(root, name, bsdf);

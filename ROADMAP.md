@@ -1,6 +1,6 @@
 # Implementation roadmap
 
-**Current milestone — V1–V2 implements forward homogeneous volume transport.** Lux traces RGB paths through homogeneous media and verifies them against Mitsuba on three volume fixtures. The research goal is to sample emissive volumes efficiently, both along a ray and from a scattering vertex.
+**Current milestone — V1–V2 implements homogeneous volume transport with next-event estimation and MIS.** Lux traces RGB paths through homogeneous media and verifies them against Mitsuba on the volume fixtures and Modern Hall. The research goal is to sample emissive volumes efficiently, both along a ray and from a scattering vertex.
 
 ## Design principles
 
@@ -40,9 +40,9 @@ The following breakdown is proposed. Decide the detailed validation scenes and t
 | Stage | Implementation | What to establish before moving on |
 | --- | --- | --- |
 | V1 · Homogeneous transport | Introduce `Medium`, homogeneous coefficients, medium boundaries, analytic transmittance and exponential free flights. Define how RGB channel selection affects event and escape weights. | Recover the surface renderer in vacuum. Check attenuation and escape probabilities against analytic values. |
-| V2 · Volumetric path tracing | Add isotropic and Henyey–Greenstein phase functions and multiple scattering in the forward-only `simplevolpath` reference integrator. | Verify phase sampling and direction conventions. Compare Cornell Box Fog, Cloud Balls and Bunny against Mitsuba. |
+| V2 · Volumetric path tracing | Add isotropic and Henyey–Greenstein phase functions, a forward-only `simplevolpath` reference, and `volpath` with NEE and MIS at volume and surface vertices. | Verify phase sampling and direction conventions. Compare Cornell Box Fog, Cloud Balls and Bunny against Mitsuba. |
 | V3 · Heterogeneous free flights | Add procedural and grid media, conservative extinction majorants and delta tracking. Keep null collisions separate from physical scattering events. | Check the constant-density limit and diagnose invalid majorants. Verify that changing a valid majorant preserves the mean. |
-| V4 · Transmittance estimators | Introduce a common transmittance function with analytic, binary tracking and ratio tracking implementations. Use it for volume next-event estimation and MIS. | Compare expected transmittance, variance and density evaluations across optical depths and majorants. |
+| V4 · Transmittance estimators | Introduce a common transmittance function with analytic, binary tracking and ratio tracking implementations. Extend the volume integrator’s homogeneous shadow transmittance to heterogeneous media. | Compare expected transmittance, variance and density evaluations across optical depths and majorants. |
 | V5 · Emissive media | Define RGB emission per unit length independently of extinction. Implement a reference line integral estimator and explicit sampling of emissive volume points from scattering vertices. | Check directly visible and scattered emission separately. Include emission where extinction vanishes. Account for overlapping sampling strategies without double counting. |
 
 ## Research · Efficient emissive volume sampling

@@ -14,7 +14,7 @@ class SurfaceLight final : public Light {
   public:
     explicit SurfaceLight(const Mesh &mesh) : mesh(mesh) {}
 
-    std::optional<EmitterRecord> sample(const Hit &reference, Vec2 u) const override {
+    std::optional<EmitterRecord> sample(const LightReference &reference, Vec2 u) const override {
         return mesh.sample(reference, u);
     }
 
@@ -36,7 +36,7 @@ class EnvironmentLight final : public Light {
 
     explicit EnvironmentLight(std::unique_ptr<const EnvironmentMap> map) : map(std::move(map)) {}
 
-    std::optional<EmitterRecord> sample(const Hit &reference, Vec2 u) const override {
+    std::optional<EmitterRecord> sample(const LightReference &reference, Vec2 u) const override {
         Vec3 wi = map ? map->sample(u.x, u.y) : sphere(u.x, u.y);
         float density = pdf(reference.position, wi, nullptr);
         if (density <= 0)
@@ -68,7 +68,7 @@ class PointLight final : public DeltaLight {
   public:
     PointLight(Point position, RGB intensity) : position(position), intensity(intensity) {}
 
-    std::optional<EmitterRecord> sample(const Hit &reference, Vec2) const override {
+    std::optional<EmitterRecord> sample(const LightReference &reference, Vec2) const override {
         Vec3 toLight = position - reference.position;
         float distanceSquared = dot(toLight, toLight);
         if (distanceSquared == 0)
@@ -87,7 +87,7 @@ class DistantLight final : public DeltaLight {
   public:
     DistantLight(Vec3 direction, RGB intensity) : direction(direction), intensity(intensity) {}
 
-    std::optional<EmitterRecord> sample(const Hit &reference, Vec2) const override {
+    std::optional<EmitterRecord> sample(const LightReference &reference, Vec2) const override {
         return EmitterRecord{
             direction, intensity, 0, {reference.offsetOrigin(direction), direction}};
     }

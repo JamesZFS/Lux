@@ -165,12 +165,50 @@ def scene(folder):
     materials, extras = {}, {}
     # A reference to a named child bypasses any unnamed wrapper around it.
     named = {node.get("id"): node for node in xml.iter("bsdf") if node.get("id")}
-    for name in {node.get("id") for node in xml.findall("shape/ref")}:
+    for name in {
+        node.get("id")
+        for node in xml.findall("shape/ref")
+        if node.get("name") not in ("interior", "exterior")
+    }:
         materials[name], extras[name] = material(named[name])
     materials = dict(sorted(materials.items()))
+    media, phases = {}, {}
+    named_media = {node.get("id"): node for node in xml.findall("medium")}
+
+    def register_medium(name, medium):
+        if name in media:
+            return
+        if medium.get("type") != "homogeneous":
+            raise ValueError(f"Unsupported medium type for {name}")
+        scale = float(prop(medium, "scale", "1"))
+        phase = medium.find("phase")
+        phase_type = phase.get("type") if phase is not None else "isotropic"
+        phase_data = {"type": phase_type}
+        if phase_type == "hg":
+            phase_data["g"] = float(prop(phase, "g", "0"))
+        elif phase_type != "isotropic":
+            raise ValueError(f"Unsupported phase function {phase_type}")
+        phases[name] = phase_data
+        media[name] = {
+            "type": "homogeneous",
+            "mu_t": [scale * value for value in rgb(prop(medium, "sigma_t", "1"))],
+            "albedo": rgb(prop(medium, "albedo", "0.75")),
+            "phase": name,
+        }
+        for field in ("mu_t", "albedo"):
+            if len(media[name][field]) == 1:
+                media[name][field] = media[name][field][0]
+
     meshes = []
     for i, node in enumerate(xml.findall("shape")):
-        ref = node.find("ref")
+        ref = next(
+            (
+                ref
+                for ref in node.findall("ref")
+                if ref.get("name") not in ("interior", "exterior")
+            ),
+            None,
+        )
         if ref is None:
             name = f"inline-{i}"
             materials[name], extras[name] = material(node.find("bsdf"))
@@ -220,12 +258,18 @@ def scene(folder):
                     inds[j + 1], inds[j + 2] = inds[j + 2], inds[j + 1]
         else:
             raise ValueError(f"Unsupported shape {kind}")
-        caster = node.find('medium[@name="interior"]')
-        if caster is not None:
-            assert caster.get("type") == "homogeneous" and rgb(
-                prop(caster, "albedo")
-            ) == [0, 0, 0]
-            mesh["absorption"] = rgb(prop(caster, "sigma_t"))
+        for side in ("interior", "exterior"):
+            medium = node.find(f'medium[@name="{side}"]')
+            ref = node.find(f'ref[@name="{side}"]')
+            if medium is not None:
+                name = medium.get("id") or f"shape-{i}-{side}"
+            elif ref is not None:
+                name = ref.get("id")
+                medium = named_media[name]
+            else:
+                continue
+            register_medium(name, medium)
+            mesh[side] = name
         emitter = node.find("emitter")
         if emitter is not None:
             assert emitter.get("type") == "area"
@@ -265,6 +309,8 @@ def scene(folder):
             )
         else:
             raise ValueError(f"Unsupported emitter {kind}")
+    if media:
+        result.update(media=media, phases=phases)
     result["scene"].extend(meshes)
     return result
 

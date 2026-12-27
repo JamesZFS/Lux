@@ -235,7 +235,7 @@
       "matrix": [1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0],
       "file": "models/Mesh014.obj",
       "faceNormals": true,
-      "absorption": [0.5, 0.2, 0.4]
+      "interior": "Glass-interior"
     },
     {
       "type": "mesh",
@@ -370,5 +370,12 @@
       "uv": [[0, 1], [1, 1], [1, 0], [0, 0]],
       "emission": [3.26581, 3.26581, 3.26581]
     }
-  ]
+  ],
+  "media": {
+    "Glass-interior": {
+      "type": "homogeneous",
+      "mu_t": [0.5, 0.2, 0.4],
+      "albedo": 0
+    }
+  }
 }

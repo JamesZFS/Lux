@@ -24,17 +24,19 @@ button:focus-visible, a:focus-visible { outline: 2px solid #92c3ff; }
 #divider { position: absolute; inset-block: 0; left: 50%; width: 2px; padding: 0; border: 0;
   background: #fff; box-shadow: 0 0 4px #000; opacity: .9; pointer-events: none; }
 #handle { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
-  pointer-events: auto; cursor: ew-resize; }
+  pointer-events: auto; cursor: ew-resize; padding: 8px; }
+#handle span { display: block; width: 12px; height: 18px; pointer-events: none;
+  background: radial-gradient(circle, #d3e6ff 1.25px, transparent 1.75px) 0 0 / 6px 6px; }
 #handle::before, #handle::after { position: absolute; top: 50%; transform: translateY(-50%);
   pointer-events: none; padding: 3px 6px; background: #111a26ed; border-radius: 3px; white-space: nowrap; }
-#handle::before { content: "Lux"; right: calc(100% + 6px); }
-#handle::after { content: "Reference"; left: calc(100% + 6px); }
+#handle::before { content: attr(data-left); right: calc(100% + 6px); }
+#handle::after { content: attr(data-right); left: calc(100% + 6px); }
 </style>
 </head>
 <body>
 <main id="viewport" aria-label="Render comparison">
   <canvas id="canvas"></canvas>
-  <div id="divider"><button id="handle" aria-label="Drag comparison divider">‹ ›</button></div>
+  <div id="divider"><button id="handle" aria-label="Drag comparison divider"><span aria-hidden="true"></span></button></div>
 </main>
 <nav id="toolbar" aria-label="Scene and display controls">
   <button id="previous" aria-label="Previous scene">←</button>
@@ -64,7 +66,13 @@ button:focus-visible, a:focus-visible { outline: 2px solid #92c3ff; }
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
-const { scenes, spp, seed } = JSON.parse($("metadata").textContent);
+const { scenes, spp, seed, sources, labels = ["Lux", "Reference"] } = JSON.parse($("metadata").textContent);
+const handle = $("handle");
+[handle.dataset.left, handle.dataset.right] = labels;
+$("lux").textContent = `${labels[0]} EXR`;
+$("reference").textContent = `${labels[1]} EXR`;
+const liveCount = sources?.filter(source => source !== "reference").length ?? 2;
+const sampleInfo = liveCount === 0 ? "" : ` · ${spp} SPP${liveCount === 1 ? " (live render)" : ""} · Seed ${seed}`;
 const viewport = $("viewport");
 let canvas = $("canvas"), index = -1, exposure = 0, difference = false, split = .5;
 let zoom = 1, panX = 0, panY = 0, drag = null, frame = 0, viewer = null;
@@ -335,7 +343,7 @@ async function show(next) {
     index = next;
     const scene = scenes[index];
     const display = document.createElement("canvas");
-    display.setAttribute("aria-label", `Lux and Reference comparison for ${scene.name}`);
+    display.setAttribute("aria-label", `${labels[0]} and ${labels[1]} comparison for ${scene.name}`);
     canvas.replaceWith(display);
     canvas = display;
     viewer?.dispose();
@@ -344,8 +352,8 @@ async function show(next) {
     $("title").textContent = `${scene.name} (${index+1}/${scenes.length})`;
     $("previous").disabled = index === 0;
     $("next").disabled = index === scenes.length-1;
-    $("metrics").textContent = `Mean signed Δ ${scene.mean_difference.toExponential(3)} · RGB (${
-        scene.mean_rgb.map(value => value.toExponential(3)).join(", ")}) · ${spp} SPP · Seed ${seed}`;
+    $("metrics").textContent = `Mean signed Δ (${labels[0]} − ${labels[1]}) ${scene.mean_difference.toExponential(3)} · RGB (${
+        scene.mean_rgb.map(value => value.toExponential(3)).join(", ")})${sampleInfo}`;
     const urls = imageUrls(scene, next);
     [$("lux").href, $("reference").href] = urls;
     $("status").textContent = "Loading linear RGB…";
