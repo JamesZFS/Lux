@@ -52,12 +52,13 @@ FreeFlight HomogeneousMedium::sampleFreeFlight(const Ray &, float limit, Sampler
     // The proposal is an equal RGB mixture, with a discrete mass at segment escape.
     const double proposal = collision ? (r * tr + g * tg + b * tb) / 3 : (tr + tg + tb) / 3;
     if (proposal == 0)
-        return {float(segment), {}, collision};
+        return {float(segment), {}, collision, 0};
     const auto numerator = collision ? coefficients.mu_s : RGB::gray(1);
     return {float(segment),
             {float(tr * numerator.r / proposal), float(tg * numerator.g / proposal),
              float(tb * numerator.b / proposal)},
-            collision};
+            collision,
+            collision ? 1 : proposal};
 }
 
 } // namespace lux

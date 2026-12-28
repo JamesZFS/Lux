@@ -14,6 +14,7 @@ using Json = nlohmann::json;
 
 namespace lux {
 
+// TODO: move this namespace to mesh.hpp/cpp
 namespace {
 
 struct Triangle {
@@ -657,7 +658,7 @@ float Scene::lightPdf(Point origin, const Hit &lightHit) const {
 }
 
 float Scene::visibility(const EmitterRecord &sample) const {
-    return shadowTransmittance(sample.shadowRay, sample.shadowTarget, nullptr, false).r;
+    return traceShadow(sample.shadowRay, sample.shadowTarget, nullptr, false).transmittance.r;
 }
 
 bool Scene::occluded(Ray r) const {
@@ -667,35 +668,48 @@ bool Scene::occluded(Ray r) const {
 }
 
 float Scene::visibility(Ray ray) const {
-    return shadowTransmittance(ray, nullptr, nullptr, false).r;
+    return traceShadow(ray, nullptr, nullptr, false).transmittance.r;
 }
 
 RGB Scene::shadowTransmittance(const EmitterRecord &sample, const Medium *medium,
                                bool trackMedia) const {
-    return shadowTransmittance(sample.shadowRay, sample.shadowTarget, medium, trackMedia);
+    return traceShadow(sample, medium, trackMedia).transmittance;
 }
 
-RGB Scene::shadowTransmittance(Ray ray, const Mesh *target, const Medium *medium,
-                               bool trackMedia) const {
+ShadowConnection Scene::traceShadow(const EmitterRecord &sample, const Medium *medium,
+                                    bool trackMedia) const {
+    return traceShadow(sample.shadowRay, sample.shadowTarget, medium, trackMedia);
+}
+
+ShadowConnection Scene::traceShadow(Ray ray, const Mesh *target, const Medium *medium,
+                                    bool trackMedia) const {
     if (!target && !medium && !hasTransparentSurfaces)
-        return RGB::gray(occluded(ray) ? 0.f : 1.f);
+        return {RGB::gray(occluded(ray) ? 0.f : 1.f)};
 
     const float speed = length(ray.direction);
     const Vec3 direction = ray.direction / speed;
-    RGB transmittance = RGB::gray(1);
+    ShadowConnection connection{RGB::gray(1)};
     float previousDistance = 0;
+    const auto traverseMedium = [&](float distance) {
+        if (!medium)
+            return;
+        const RGB tr = medium->transmittance((distance - previousDistance) * speed);
+        connection.transmittance *= tr;
+        // Each segment draws a new channel for the equal RGB free-flight mixture.
+        connection.escapeProbability *= (double(tr.r) + tr.g + tr.b) / 3;  // ? this is very medium-implementation-dependent
+    };
     Hit hit;
     while (intersect(ray, hit)) {
-        if (medium)
-            transmittance *= medium->transmittance((hit.distance - previousDistance) * speed);
+        traverseMedium(hit.distance);
         if (hit.mesh == target)
-            return transmittance;
+            return connection;
 
         const float cosine = std::clamp(dot(hit.facingNormal(-direction), -direction), 0.f, 1.f);
         const float opacity = hit.opacity();
-        transmittance *= RGB::gray(1 - opacity) +
-                         hit.mesh->material->straightThroughTransmittance(cosine) * opacity;
-        if (transmittance.maxChannel() == 0)
+        connection.transmittance *=
+            RGB::gray(1 - opacity) +
+            hit.mesh->material->straightThroughTransmittance(cosine) * opacity;
+        if (connection.transmittance.maxChannel() == 0)
             return {};
         if (trackMedia)
             medium = hit.mediumAfterCrossing(direction, medium);
@@ -707,9 +721,8 @@ RGB Scene::shadowTransmittance(Ray ray, const Mesh *target, const Medium *medium
     }
     if (target)
         return {};
-    if (medium)
-        transmittance *= medium->transmittance((ray.limit - previousDistance) * speed);
-    return transmittance;
+    traverseMedium(ray.limit);
+    return connection;
 }
 
 bool Scene::intersect(Ray r, Hit &out) const {

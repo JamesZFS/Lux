@@ -11,6 +11,11 @@
 
 namespace lux {
 
+struct ShadowConnection {
+    RGB transmittance;
+    double escapeProbability = 1;
+};
+
 class Scene {
     struct Backend;
     std::vector<std::unique_ptr<Medium>> media;
@@ -40,12 +45,14 @@ class Scene {
     bool occluded(Ray ray) const;
     float visibility(Ray ray) const;
     float visibility(const EmitterRecord &sample) const;
+    ShadowConnection traceShadow(const EmitterRecord &sample, const Medium *medium,
+                                 bool trackMedia = true) const;
     RGB shadowTransmittance(const EmitterRecord &sample, const Medium *medium,
                             bool trackMedia = true) const;
 
   private:
-    RGB shadowTransmittance(Ray ray, const Mesh *target, const Medium *medium,
-                            bool trackMedia) const;
+    ShadowConnection traceShadow(Ray ray, const Mesh *target, const Medium *medium,
+                                 bool trackMedia) const;
 };
 
 } // namespace lux

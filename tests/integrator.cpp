@@ -8,6 +8,7 @@
 #include <array>
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
+#include <catch2/generators/catch_generators.hpp>
 #include <cmath>
 #include <filesystem>
 #include <fstream>
@@ -120,6 +121,98 @@ TEST_CASE("Diffuse furnace converges to the analytical radiance", "[integrator][
             CHECK(red == Approx(expected.r).epsilon(tolerance));
             CHECK(green == Approx(expected.g).epsilon(tolerance));
             CHECK(blue == Approx(expected.b).epsilon(tolerance));
+        }
+    }
+}
+
+TEST_CASE("Volumetric absoprtion of spherical furnace matches the center radiance",
+          "[integrator][medium][furnace]") {
+    const auto [radius, extinction, albedo] =
+        GENERATE(Catch::Generators::table<float, float, float>({
+            {1.25f, .45f, .65f}, // absorption and diffuse interreflection
+            {.75f, .9f, 0.f},    // absorption with a black wall
+            {2.f, 0.f, .65f},    // lossless medium, ordinary diffuse furnace
+        }));
+    CAPTURE(radius, extinction, albedo);
+    std::vector<float> positions;
+    std::vector<size_t> indices;
+    float maxRadialError = 0;
+    float maxFaceInset = 0;
+
+    // Tessellate a unit octahedron on the sphere and keep every face wound inward.
+    const auto subdivide = [&](auto &&self, Vec3 a, Vec3 b, Vec3 c, int levels) -> void {
+        if (levels == 0) {
+            const Vec3 normal = unit(cross(b - a, c - a));
+            maxFaceInset = std::max(maxFaceInset, 1 + dot(a, normal));
+            for (const Vec3 vertex : {a * radius, b * radius, c * radius}) {
+                maxRadialError = std::max(maxRadialError, std::abs(length(vertex) - radius));
+                indices.push_back(positions.size() / 3);
+                positions.insert(positions.end(), {vertex.x, vertex.y, vertex.z});
+            }
+            return;
+        }
+        const Vec3 ab = unit(a + b), bc = unit(b + c), ca = unit(c + a);
+        self(self, a, ab, ca, levels - 1);
+        self(self, ab, b, bc, levels - 1);
+        self(self, ca, bc, c, levels - 1);
+        self(self, ab, bc, ca, levels - 1);
+    };
+    constexpr std::array<Vec3, 4> equator = {{{1, 0, 0}, {0, 1, 0}, {-1, 0, 0}, {0, -1, 0}}};
+    for (size_t i = 0; i < equator.size(); ++i) {
+        const Vec3 a = equator[i], b = equator[(i + 1) % equator.size()];
+        subdivide(subdivide, {0, 0, 1}, b, a, 5);
+        subdivide(subdivide, {0, 0, -1}, a, b, 5);
+    }
+
+    CHECK(maxRadialError <= 2e-6f * radius);
+    // Projected vertices lie on the sphere, but the planar faces still cut inside it.
+    CHECK(maxFaceInset <= .003f);
+
+    auto fixture = nlohmann::json::parse(R"({
+        "resolution":[1,1],
+        "camera":{"origin":[0,0,0],"target":[0,0,1],"up":[0,1,0],"fov":60,"medium":"absorber"},
+        "materials":{"wall":{"type":"diffuse"}},
+        "media":{"absorber":{"type":"homogeneous","albedo":0}},
+        "scene":[{"type":"mesh","material":"wall","exterior":"absorber"}]
+    })");
+    fixture["materials"]["wall"]["reflectance"] = albedo;
+    fixture["media"]["absorber"]["mu_t"] = extinction;
+    auto &wall = fixture["scene"][0];
+    wall["emission"] = 1;
+    wall["positions"] = positions;
+    wall["indices"] = indices;
+    TemporaryFile file;
+    std::ofstream(file.path) << fixture;
+    const Scene scene(file.path.string());
+    REQUIRE(scene.cameraMedium != nullptr);
+
+    const double opticalDiameter = 2.0 * extinction * radius;
+    const double chordTransmittance =
+        opticalDiameter == 0 ? 1
+                             : 2 * (1 - (1 + opticalDiameter) * std::exp(-opticalDiameter)) /
+                                   (opticalDiameter * opticalDiameter);
+    const double expected = std::exp(-0.5 * opticalDiameter) / (1 - albedo * chordTransmittance);
+
+    // At depth 24 the remaining geometric tail is negligible. Disable roulette
+    // to separate free-flight and MIS variance from roulette variance.
+    constexpr Settings settings{24, 25};
+    // The vacuum limit has no free-flight variance.
+    const int samples = extinction == 0 ? 1 << 12 : 1 << 17;
+    const Ray centerRay{{0, 0, 0}, unit({.2f, .3f, 1.f})};
+    for (std::string_view name : {"simplevolpath", "volpath", "volpath-distance-mis"}) {
+        DYNAMIC_SECTION(name) {
+            const auto integrator = makeIntegrator(name, settings);
+            IndependentSampler rng(43, 0, 0);
+            std::array<double, 3> sum{};
+            for (int i = 0; i < samples; ++i) {
+                const auto [r, g, b] = integrator->radiance(scene, centerRay, rng);
+                sum[0] += r;
+                sum[1] += g;
+                sum[2] += b;
+            }
+            // Allow for Monte Carlo error and the small tessellation error.
+            for (const double channel : sum)
+                CHECK(channel / samples == Approx(expected).margin(.009));
         }
     }
 }

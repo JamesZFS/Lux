@@ -39,6 +39,7 @@ Lux saves linear RGB EXRs with 16-bit half channels by default. Values beyond th
 | path | Default for surface scenes. BSDF and light sampling with power-heuristic MIS |
 | simplevolpath | Forward-only sampling of free flights, phase functions and BSDFs |
 | volpath | Default for scenes with media. Surface and volume next-event estimation with MIS |
+| volpath-distance-mis | Same sampler as `volpath`, with segment escape probabilities in the MIS weights |
 
 Depth counts scattering events. Straight-through interfaces preserve depth and the previous scattering PDF. A light hit after the last scattering event still contributes. The scene sets maximum depth (fallback 8), overridden by `--depth`. Roulette starts after four events by default. Use `--rr-depth 66` to disable it for the 65-bounce Cornell test. The renderer still accepts `--size` for custom renders. Cornell box validations always use 1024 × 1024.
 
@@ -103,6 +104,8 @@ A mesh or sphere can name an `interior` medium on the side opposite its geometri
 
 Both volume integrators use an equal RGB mixture for free flights, weighting a collision by `T * mu_s` divided by its proposal density and an escape by `T` divided by its proposal probability. `volpath` samples a light at each non-delta surface or volume scattering vertex. Its shadow rays multiply analytic Beer–Lambert transmittance for each medium segment and Fresnel transmission for each thin dielectric. MIS compares the two directional PDFs at the last scattering vertex. See the [volume fixtures](scenes/README.md#homogeneous-volume-fixtures) for regeneration and reference rendering.
 
+`volpath` uses directional MIS weights. `volpath-distance-mis` multiplies the continuation’s phase or BSDF PDF by the probability of reaching the light without a real collision. Lux resamples its RGB channel for each free-flight segment, so the factor is the product of the per-segment RGB mean transmittances. Both the NEE and emitter-hit weights use the same factor. The incoming free flight that sampled the scattering vertex is shared by the two techniques.
+
 ## Scene conversion
 
 The [C++ converter](tools/scene_convert.cpp) selects the direction from the filename extensions.
@@ -131,7 +134,7 @@ python3 tools/format_lux.py scenes/*/scene.lux
 
 ## Scene fixtures
 
-The [scene inventory](scenes/README.md) lists the paired Lux, Mitsuba 3 and PBRT inputs and their 64-SPP OpenEXR outputs. Generate Mitsuba references with `scripts/render_references.py` in `metal_ad_rgb`. CPU benchmarks use `scalar_rgb`. Other Mitsuba render commands use Mitsuba’s configured default.
+The [scene inventory](scenes/README.md) lists the paired Lux, Mitsuba 3 and PBRT inputs and their 64-SPP OpenEXR outputs. Generate Mitsuba references with `scripts/render_references.py` in `metal_ad_rgb`. Volume references use Mitsuba’s `volpath` integrator. CPU benchmarks use `scalar_rgb`. Other Mitsuba render commands use Mitsuba’s configured default.
 
 ```sh
 .venv/bin/python scripts/validate.py -s cbox bathroom --spp 64 --seed 123 --silence

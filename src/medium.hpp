@@ -14,6 +14,7 @@ struct FreeFlight {
     float distance;
     RGB weight;
     bool scattered;
+    double escapeProbability = 1; // Probability mass when the sampled ray reaches its limit.
 };
 
 class Medium {

@@ -7,6 +7,7 @@ Each scene folder holds `scene.lux`, `scene.pbrt` and `scene.xml`. Lux inputs us
 | `cbox` | Project Cornell Box | 1024 × 1024 |
 | `cbox-glass` | Project Cornell Box with mirror and glass spheres | 1024 × 1024 |
 | `veach-mis` | Veach MIS | 1280 × 720 |
+| `veach-mis-fog` | Veach MIS in a purely absorbing medium | 1280 × 720 |
 | `material-test-ball` | Material Test Ball | 1280 × 720 |
 | `bathroom` | Contemporary Bathroom | 1024 × 1024 |
 | `kitchen` | Country Kitchen | 1280 × 720 |
@@ -54,12 +55,10 @@ Classroom's refreshed Lux and Mitsuba EXRs were rendered at 128 SPP with seed 11
 
 ## Homogeneous volume fixtures
 
-The [generator](../scripts/generate_volume_scenes.py) writes the Lux, Mitsuba and PBRT fixture files together. It requires NumPy and OpenEXR. Cloud Balls also writes equal-area and latitude–longitude versions of the same sky. Bunny uses a curved checkerboard backdrop, a warm area softbox, and a neutral environment fill in all three renderers. The checked-in Bunny mesh is closed for medium tracking. Its [license](bunny/LICENSE.txt) identifies the original Stanford scan. Supply `bunny --bunny-source /path/to/bun_zipper.ply` to rebuild the mesh from the source scan.
+The [Cloud Balls generator](cloud-balls/generate.py) writes the Lux, Mitsuba and PBRT scenes along with equal-area and latitude–longitude versions of the same sky. It requires NumPy and OpenEXR. Bunny uses a curved checkerboard backdrop, a warm area softbox, and a neutral environment fill in all three renderers. The checked-in Bunny mesh is closed for medium tracking. Its [license](bunny/LICENSE.txt) identifies the original Stanford scan.
 
 ```sh
-python scripts/generate_volume_scenes.py cbox-fog
-python scripts/generate_volume_scenes.py cloud-balls --seed 13 --density 0.10 --size-mean 0.56 --size-std 0.19 --mu-t-mean 3.0 --mu-t-std 0.9 --albedo-mean 0.87 0.92 0.95 --albedo-std 0.07
-python scripts/generate_volume_scenes.py bunny
+python scenes/cloud-balls/generate.py --seed 13 --density 0.10 --size-mean 0.56 --size-std 0.19 --mu-t-mean 3.0 --mu-t-std 0.9 --albedo-mean 0.87 0.92 0.95 --albedo-std 0.07
 python scripts/render_references.py cbox-fog 2048
 python scripts/render_references.py --spp-per-pass 1024 cloud-balls 1024 bunny 1024
 ```
@@ -97,3 +96,22 @@ A second 512-SPP Cornell Fog comparison with seed 29 gave luminance RMSE of 0.01
 python scripts/validate.py --scenes cbox-fog cloud-balls bunny hall --spp 512 --seed 23 --silence --no-pixels-js
 python scripts/validate.py --scenes cbox-fog --spp 512 --seed 29 --left simplevolpath --silence --no-pixels-js
 ```
+
+### Veach MIS with absorption
+
+`veach-mis-fog` adds a null boundary around the existing geometry and lights, with the camera outside the boundary. The homogeneous medium uses `mu_t = mu_a = 0.12` and `mu_s = 0`. Its Mitsuba XML and reference renders use `volpath`.
+
+```sh
+python scripts/render_references.py --spp-per-pass 256 veach-mis-fog 4096
+python scripts/validate.py -s veach-mis-fog -l volpath -r volpath-distance-mis --spp 64 --seed 23 --silence
+```
+
+Relative reduction in linear luminance RMSE against the 4,096-SPP Mitsuba `volpath` reference when including escape probabilities in MIS. The plate masks come from first-hit Lux renders and exclude a two-pixel margin at the edges.
+
+| Region | Seed 23 | Seed 29 |
+| --- | ---: | ---: |
+| Whole image | +0.07% | +0.02% |
+| Smooth | +0.52% | +0.05% |
+| Glossy | +1.07% | +1.05% |
+| Rough | +4.34% | +4.50% |
+| Super Rough | −1.02% | +8.47% |

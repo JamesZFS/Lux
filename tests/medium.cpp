@@ -33,6 +33,7 @@ TEST_CASE("Homogeneous RGB free flights use mixture densities and escape masses"
     const auto escape = medium.sampleFreeFlight({}, .1f, rng);
     REQUIRE_FALSE(escape.scattered);
     const double meanT = (std::exp(-.1) + std::exp(-.2) + std::exp(-.4)) / 3;
+    CHECK(escape.escapeProbability == Approx(meanT));
     CHECK(escape.weight.r == Approx(std::exp(-.1) / meanT));
     CHECK(escape.weight.b == Approx(std::exp(-.4) / meanT));
 
@@ -86,8 +87,11 @@ TEST_CASE("An index-matched boundary preserves direction and does not consume pa
     const Scene scene(file.path.string());
     REQUIRE(scene.integrator == "volpath");
     CHECK(scene.cameraMedium == nullptr);
-    const auto shadow = scene.shadowTransmittance(
+    const auto connection = scene.traceShadow(
         EmitterRecord{{0, 0, 1}, RGB::gray(1), 0, {{0, 0, -3}, {0, 0, 6}, 1}}, nullptr);
+    const RGB shadow = connection.transmittance;
+    CHECK(connection.escapeProbability ==
+          Approx((std::exp(-.2) + std::exp(-.6) + std::exp(-1.4)) / 3));
     CHECK(shadow.r == Approx(std::exp(-.2)).margin(1e-6));
     CHECK(shadow.g == Approx(std::exp(-.6)).margin(1e-6));
     CHECK(shadow.b == Approx(std::exp(-1.4)).margin(1e-6));
@@ -142,21 +146,15 @@ TEST_CASE("Straight-through boundaries retain the last scattering vertex for MIS
             "light":{"type":"diffuse","reflectance":0},
             "null":{"type":"null"},"sheet":{"type":"thinDielectric","eta":1.5}
         },
+        "media":{"slab":{"type":"homogeneous","mu_t":0.9,"albedo":0}},
         "scene":[
             {"type":"mesh","material":"floor","positions":[-1,-1,0,1,-1,0,1,1,0,-1,1,0],"indices":[0,1,2,0,2,3]},
-            {"type":"mesh","material":"null","positions":[-100,-100,1,100,-100,1,100,100,1,-100,100,1],"indices":[0,1,2,0,2,3]},
-            {"type":"mesh","material":"sheet","positions":[-100,-100,2,100,-100,2,100,100,2,-100,100,2],"indices":[0,1,2,0,2,3]},
+            {"type":"mesh","material":"null","exterior":"slab","positions":[-100,-100,1,100,-100,1,100,100,1,-100,100,1],"indices":[0,1,2,0,2,3]},
+            {"type":"mesh","material":"sheet","interior":"slab","positions":[-100,-100,2,100,-100,2,100,100,2,-100,100,2],"indices":[0,1,2,0,2,3]},
             {"type":"sphere","material":"light","center":[0,0,4],"radius":1,"emission":16}
         ]
     })";
     const Scene scene(file.path.string());
-    const auto integrator = makeIntegrator("volpath", {1});
-    IndependentSampler rng(31, 0, 0);
-    constexpr int samples = 65536;
-    double actual = 0;
-    for (int i = 0; i < samples; ++i)
-        actual += integrator->radiance(scene, {{0, 0, 0.5f}, {0, 0, -1}}, rng).r;
-
     const ThinDielectricBSDF sheet(1.5f);
     double expected = 0;
     constexpr int steps = 100000;
@@ -164,9 +162,19 @@ TEST_CASE("Straight-through boundaries retain the last scattering vertex for MIS
     for (int i = 0; i < steps; ++i) {
         const float cosine = (i + 0.5f) / steps;
         const float incidentRadiance = cosine >= sphereConeCosine ? 16.f : 1.f;
-        expected +=
-            2 * cosine * sheet.straightThroughTransmittance(cosine).r * incidentRadiance / steps;
+        const double transmittance = std::exp(-0.9 / cosine);
+        expected += 2 * cosine * sheet.straightThroughTransmittance(cosine).r * incidentRadiance *
+                    transmittance / steps;
     }
     // The finite sheet misses less than 0.04% of the cosine-weighted hemisphere.
-    CHECK(actual / samples == Approx(expected).margin(0.009));
+    for (const char *name : {"volpath", "volpath-distance-mis"}) {
+        CAPTURE(name);
+        const auto integrator = makeIntegrator(name, {1});
+        IndependentSampler rng(31, 0, 0);
+        constexpr int samples = 65536;
+        double actual = 0;
+        for (int i = 0; i < samples; ++i)
+            actual += integrator->radiance(scene, {{0, 0, 0.5f}, {0, 0, -1}}, rng).r;
+        CHECK(actual / samples == Approx(expected).margin(0.007));
+    }
 }

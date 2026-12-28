@@ -20,6 +20,12 @@ SCENES_DIR = Path(__file__).resolve().parents[1] / "scenes"
 def render_partial(scene_file, output_file, seed, spp_per_pass):
     tree = ElementTree.parse(scene_file)
     root = tree.getroot()
+    integrator = root.find("integrator")
+    if integrator is not None and (
+        integrator.get("type") == "volpathmis"
+        or next(root.iter("medium"), None) is not None
+    ):
+        integrator.set("type", "volpath")
     sampler = next(
         (
             element
@@ -144,7 +150,7 @@ def render_scene(scene_dir, total_spp, spp_per_pass):
 
 def parse_args():
     parser = argparse.ArgumentParser(
-        description="Render reference images as independent Mitsuba metal_ad_rgb passes."
+        description="Render independent Mitsuba metal_ad_rgb reference passes, using volpath for media."
     )
     parser.add_argument("--spp-per-pass", type=int, default=SPP_PER_PASS)
     parser.add_argument(
