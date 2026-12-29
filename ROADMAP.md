@@ -16,15 +16,15 @@
 | --- | --- | --- |
 | S1 · Foundations | Vector math, transforms, frames, RGB, PCG sampling and Catch2 tests | [Math](src/math.hpp), [sampler](src/sampler.hpp), [tests](tests/) |
 | S2 · Image formation | Perspective and thin-lens cameras, film, reconstruction filters and floating-point OpenEXR output | [Camera](src/camera.hpp), [film](src/film.hpp) |
-| S3 · Scene and visibility | Native JSON scenes, Embree triangles and spheres, geometric and shading normals, normal and depth integrators | [Scene](src/scene.cpp), [integrators](src/integrator.cpp) |
-| S4 · Surface scattering and direct light | Diffuse, mirror, dielectric and GGX conductor BSDFs, area lights, point lights, constant environment and direct lighting | [BSDFs](src/bsdf.hpp), [direct lighting](src/integrator.cpp) |
-| S5 · Path tracing | BSDF-only `simplepath`, `path` with next-event estimation (NEE), multiple importance sampling (MIS) and Russian roulette | [Integrator interface](src/integrator.hpp), [path loops](src/integrator.cpp) |
+| S3 · Scene and visibility | Native JSON scenes, Embree triangles and spheres, geometric and shading normals, normal and depth integrators | [Scene](src/scene.cpp), [integrators](src/integrators/integrator.cpp) |
+| S4 · Surface scattering and direct light | Diffuse, mirror, dielectric and GGX conductor BSDFs, area lights, point lights, constant environment and direct lighting | [BSDFs](src/bsdf.hpp), [direct lighting](src/integrators/integrator.cpp) |
+| S5 · Path tracing | BSDF-only `simplepath`, `path` with next-event estimation (NEE), multiple importance sampling (MIS) and Russian roulette | [Integrator interface](src/integrators/integrator.hpp), [path loops](src/integrators/path.cpp) |
 
 The [render driver](src/main.cpp) supports tile and sample schedules, an interactive preview that holds the final image, and output selection through the CLI or scene JSON. See the [README](README.md) for build and usage instructions.
 
 ## S6 · Production scenes and conversion
 
-The [scene inventory](scenes/README.md) documents Contemporary Bathroom, Country Kitchen and San Miguel courtyard. All three render with the surface path tracer. Model differences and residual brightness discrepancies remain documented in the [development history](HISTORY.md).
+The [scene inventory](scenes/README.md) documents Contemporary Bathroom, Country Kitchen and San Miguel courtyard. All three render with the surface path tracer. 
 
 - [x] Support bidirectional [PBRT v4 ↔ JSON conversion](tools/scene_convert.cpp) for Cornell Box and Veach MIS.
 - [x] Add external PLY and OBJ meshes, affine transforms, shared Embree instances, UV textures and alpha masks.
@@ -41,9 +41,11 @@ The following breakdown is proposed. Decide the detailed validation scenes and t
 | --- | --- | --- |
 | V1 · Homogeneous transport | Introduce `Medium`, homogeneous coefficients, medium boundaries, analytic transmittance and exponential free flights. Define how RGB channel selection affects event and escape weights. | Recover the surface renderer in vacuum. Check attenuation and escape probabilities against analytic values. |
 | V2 · Volumetric path tracing | Add isotropic and Henyey–Greenstein phase functions, a forward-only `simplevolpath` reference, and `volpath` with NEE and MIS at volume and surface vertices. | Verify phase sampling and direction conventions. Compare Cornell Box Fog, Cloud Balls and Bunny against Mitsuba. |
-| V3 · Heterogeneous free flights | Add procedural and grid media, conservative extinction majorants and delta tracking. Keep null collisions separate from physical scattering events. | Check the constant-density limit and diagnose invalid majorants. Verify that changing a valid majorant preserves the mean. |
-| V4 · Transmittance estimators | Introduce a common transmittance function with analytic, binary tracking and ratio tracking implementations. Extend the volume integrator’s homogeneous shadow transmittance to heterogeneous media. | Compare expected transmittance, variance and density evaluations across optical depths and majorants. |
+| V3 · Heterogeneous grid media | Add NanoVDB density lookup, OpenVDB import, cell majorants and weighted delta tracking. Use ratio tracking by default and provide binary track-length transmittance. | Test an analytic linear density ramp across cells and compare Cornell Box Smoke and Disney Cloud against Mitsuba. |
+| V4 · Procedural media and transmittance experiments | Add procedural density fields and establish conservative majorants. Extend the transmittance comparisons. | Compare expected transmittance, variance and density evaluations across optical depths and majorants. |
 | V5 · Emissive media | Define RGB emission per unit length independently of extinction. Implement a reference line integral estimator and explicit sampling of emissive volume points from scattering vertices. | Check directly visible and scattered emission separately. Include emission where extinction vanishes. Account for overlapping sampling strategies without double counting. |
+
+V3 is implemented and validated on the [heterogeneous volume fixtures](scenes/README.md#heterogeneous-volume-fixtures). The next stage starts with procedural density fields.
 
 ## Research · Efficient emissive volume sampling
 
@@ -70,4 +72,4 @@ GPU execution and spectral transport remain longer-term possibilities outside th
 
 Use Catch2 for fundamental classes and sampling primitives. Generate Mitsuba 3 reference images in `metal_ad_rgb` with `scripts/render_references.py`. Use `scalar_rgb` for CPU benchmarks. Leave the variant unspecified in other Mitsuba render commands. Default to 64 SPP and keep Cornell Box fixtures at 1024 × 1024. The [scene inventory](scenes/README.md) lists the paired inputs, outputs and material differences. The validation suite will be rebuilt separately.
 
-Inspect signed differences when evaluating estimators. Look for persistent regions of one sign across independent seeds and check channel and regional means alongside the images. Keep viewer launches opt-in. Preserve the existing [benchmark history](benchmarks/README.md) and record issues in [HISTORY.md](HISTORY.md).
+Inspect signed differences when evaluating estimators. Look for persistent regions of one sign across independent seeds and check channel and regional means alongside the images. Keep viewer launches opt-in. 

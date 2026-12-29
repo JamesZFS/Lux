@@ -28,7 +28,7 @@
         <phase type="hg">
             <float name="g" value="0.22" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <bsdf type="twosided" id="DarkTile">
         <bsdf type="diffuse">

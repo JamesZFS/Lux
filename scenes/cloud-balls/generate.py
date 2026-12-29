@@ -91,7 +91,7 @@ def export(folder, scene):
         parameter(node, "rgb", "albedo", numbers(albedo))
         phase_node = ET.SubElement(node, "phase", type="hg")
         parameter(phase_node, "float", "g", phase["g"])
-        parameter(node, "boolean", "sample_emitters", "false")
+        parameter(node, "boolean", "sample_emitters", "true")
         pbrt.append(
             f'MakeNamedMedium "{name}" "string type" ["homogeneous"] '
             f'"rgb sigma_a" [{numbers(mu_t * (1 - albedo))}] '

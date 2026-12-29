@@ -21,6 +21,7 @@ class Scene {
     bool hasTransparentSurfaces = false;
 
     float lightSelectionPdf = 0;
+    TransmittanceEstimator transmittanceEstimator = TransmittanceEstimator::RatioTracking;
 
   public:
     int width, height, depth, spp;
@@ -41,11 +42,12 @@ class Scene {
     float visibility(Ray ray) const;
     float visibility(const EmitterRecord &sample) const;
     template <bool trackMedia>
-    RGB shadowTransmittance(const EmitterRecord &sample, const Medium *medium) const;
+    RGB shadowTransmittance(const EmitterRecord &sample, const Medium *medium, Sampler &rng) const;
 
   private:
     template <bool trackMedia>
-    RGB shadowTransmittance(Ray ray, const Mesh *target, const Medium *medium) const;
+    RGB shadowTransmittance(Ray ray, const Mesh *target, const Medium *medium,
+                            Sampler *rng = nullptr) const;
 };
 
 } // namespace lux

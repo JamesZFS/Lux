@@ -1,0 +1,55 @@
+Integrator "volpath" "integer maxdepth" [12]
+Transform [ 1.0 0.0 0.0 0 -0.0 -0.0 0.9999999403953552 0 -0.0 0.9999999403953552 0.0 0 0.0 -0.9999999403953552 6.799999713897705 1 ]
+Sampler "independent" "integer pixelsamples" [64]
+PixelFilter "triangle" "float xradius" [1] "float yradius" [1]
+Film "rgb" "string filename" ["PbrtRender.exr"] "integer xresolution" [1024] "integer yresolution" [1024]
+Camera "perspective" "float fov" [19.5] "float lensradius" [0] "float focaldistance" [1]
+WorldBegin
+MakeNamedMedium "smoke" "string type" ["nanovdb"] "string filename" ["volumes/smoke.nvdb"] "rgb sigma_a" [3.9000000000000004 3.9000000000000004 3.9000000000000004] "rgb sigma_s" [11.1 11.1 11.1] "float g" [0.14]
+MakeNamedMaterial "BackWall" "string type" ["diffuse"] "rgb reflectance" [ 0.2 0.2 0.2 ]
+MakeNamedMaterial "Ceiling" "string type" ["diffuse"] "rgb reflectance" [ 0.725 0.71 0.68 ]
+MakeNamedMaterial "Floor" "string type" ["diffuse"] "rgb reflectance" [ 0.725 0.71 0.68 ]
+MakeNamedMaterial "LeftWall" "string type" ["diffuse"] "rgb reflectance" [ 0.63 0.065 0.05 ]
+MakeNamedMaterial "Light" "string type" ["diffuse"] "rgb reflectance" [ 0 0 0 ]
+MakeNamedMaterial "RightWall" "string type" ["diffuse"] "rgb reflectance" [ 0.105 0.17 0.49 ]
+Texture "FirePitAlbedo" "spectrum" "imagemap" "string filename" ["textures/stone_fire_pit_diff_1k.jpg"]
+MakeNamedMaterial "FirePit" "string type" ["diffuse"] "texture reflectance" ["FirePitAlbedo"]
+AttributeBegin
+NamedMaterial "Floor"
+Shape "trianglemesh" "point3 P" [ -1.0 1.0 1.74846e-07 -1.0 -1.0 1.74846e-07 1.0 -1.0 -1.74846e-07 1.0 1.0 -1.74846e-07 ] "integer indices" [ 0 1 2 0 2 3 ] "normal N" [ 4.37114e-08 -1.91069e-15 1.0 4.37114e-08 -1.91069e-15 1.0 4.37114e-08 -1.91069e-15 1.0 4.37114e-08 -1.91069e-15 1.0 ] "point2 uv" [ 0.0 0.0 1.0 0.0 1.0 1.0 0.0 1.0 ]
+AttributeEnd
+AttributeBegin
+NamedMaterial "Ceiling"
+Shape "trianglemesh" "point3 P" [-1 -1 2 -0.24 -1 2 0.23 -1 2 1 -1 2 -1 -0.16 2 -0.24 -0.16 2 0.23 -0.16 2 1 -0.16 2 -1 0.22 2 -0.24 0.22 2 0.23 0.22 2 1 0.22 2 -1 1 2 -0.24 1 2 0.23 1 2 1 1 2] "integer indices" [0 4 5 0 5 1 1 5 6 1 6 2 2 6 7 2 7 3 4 8 9 4 9 5 6 10 11 6 11 7 8 12 13 8 13 9 9 13 14 9 14 10 10 14 15 10 15 11] "normal N" [0 0 -1 0 0 -1 0 0 -1 0 0 -1 0 0 -1 0 0 -1 0 0 -1 0 0 -1 0 0 -1 0 0 -1 0 0 -1 0 0 -1 0 0 -1 0 0 -1 0 0 -1 0 0 -1]
+AttributeEnd
+AttributeBegin
+NamedMaterial "BackWall"
+Shape "trianglemesh" "point3 P" [ -1.0 1.0 0.0 -1.0 1.0 2.0 1.0 1.0 2.0 1.0 1.0 0.0 ] "integer indices" [ 0 1 2 0 2 3 ] "normal N" [ 8.74228e-08 1.0 -4.37114e-08 8.74228e-08 1.0 -4.37114e-08 8.74228e-08 1.0 -4.37114e-08 8.74228e-08 1.0 -4.37114e-08 ] "point2 uv" [ 0.0 0.0 1.0 0.0 1.0 1.0 0.0 1.0 ]
+AttributeEnd
+AttributeBegin
+NamedMaterial "RightWall"
+Shape "trianglemesh" "point3 P" [ 1.0 1.0 0.0 1.0 1.0 2.0 1.0 -1.0 2.0 1.0 -1.0 0.0 ] "integer indices" [ 0 1 2 0 2 3 ] "normal N" [ 1.0 -1.31134e-07 -4.37114e-08 1.0 -1.31134e-07 -4.37114e-08 1.0 -1.31134e-07 -4.37114e-08 1.0 -1.31134e-07 -4.37114e-08 ] "point2 uv" [ 0.0 0.0 1.0 0.0 1.0 1.0 0.0 1.0 ]
+AttributeEnd
+AttributeBegin
+NamedMaterial "LeftWall"
+Shape "trianglemesh" "point3 P" [ -1.0 -1.0 0.0 -1.0 -1.0 2.0 -1.0 1.0 2.0 -1.0 1.0 0.0 ] "integer indices" [ 0 1 2 0 2 3 ] "normal N" [ -1.0 4.37114e-08 -4.37114e-08 -1.0 4.37114e-08 -4.37114e-08 -1.0 4.37114e-08 -4.37114e-08 -1.0 4.37114e-08 -4.37114e-08 ] "point2 uv" [ 0.0 0.0 1.0 0.0 1.0 1.0 0.0 1.0 ]
+AttributeEnd
+AttributeBegin
+NamedMaterial "Light"
+AreaLightSource "diffuse" "rgb L" [20 20 20]
+Shape "trianglemesh" "point3 P" [-0.24 0.22 2 0.23 0.22 2 0.23 -0.16 2 -0.24 -0.16 2] "integer indices" [0 1 2 0 2 3] "normal N" [0 0 -1 0 0 -1 0 0 -1 0 0 -1]
+AttributeEnd
+AttributeBegin
+NamedMaterial "Light"
+AreaLightSource "diffuse" "rgb L" [ 11.0 11.0 11.0 ]
+Shape "trianglemesh" "point3 P" [ -0.42 -2.16 2.4 0.42 -2.16 2.4 0.42 -1.47 2.4 -0.42 -1.47 2.4 ] "integer indices" [ 0 2 1 0 3 2 ]
+AttributeEnd
+AttributeBegin
+Material "interface"
+MediumInterface "smoke" ""
+Shape "trianglemesh" "point3 P" [ -0.6846153736114502 -0.607596218585968 0.030000008642673492 0.6674999594688416 -0.607596218585968 0.030000008642673492 0.6674999594688416 0.5904806852340698 0.030000008642673492 -0.6846153736114502 0.5904806852340698 0.030000008642673492 -0.6846153736114502 -0.607596218585968 1.809999942779541 0.6674999594688416 -0.607596218585968 1.809999942779541 0.6674999594688416 0.5904806852340698 1.809999942779541 -0.6846153736114502 0.5904806852340698 1.809999942779541 ] "integer indices" [ 0 2 1 0 3 2 4 5 6 4 6 7 0 1 5 0 5 4 3 7 6 3 6 2 0 4 7 0 7 3 1 2 6 1 6 5 ]
+AttributeEnd
+AttributeBegin
+NamedMaterial "FirePit"
+Shape "plymesh" "string filename" ["geometry/stone-fire-pit.ply"]
+AttributeEnd

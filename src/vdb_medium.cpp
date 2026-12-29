@@ -1,0 +1,233 @@
+#include "medium.hpp"
+#include "volume_grid.hpp"
+#include <vector>
+
+namespace lux {
+namespace {
+
+double sampleTrackingDistance(double rate, Sampler &rng) {
+    return -std::log1p(-double(rng.next())) / rate;
+}
+
+// Trilinear interpolation is bounded by the maximum active voxel value. Inactive voxels
+// are vacuum, including the one-voxel interpolation margin outside the active bounds.
+double interpolateDensity(const auto &accessor, const nanovdb::Vec3d &position) {
+    const auto base = nanovdb::Coord::Floor(position);
+    const auto fraction = position - base.asVec3d();
+    const auto alongX = [&](int y, int z) {
+        return std::lerp(double(activeDensity(accessor, base + nanovdb::Coord(0, y, z))),
+                         double(activeDensity(accessor, base + nanovdb::Coord(1, y, z))),
+                         fraction[0]);
+    };
+    return std::lerp(std::lerp(alongX(0, 0), alongX(1, 0), fraction[1]),
+                     std::lerp(alongX(0, 1), alongX(1, 1), fraction[1]), fraction[2]);
+}
+
+} // namespace
+
+struct VdbMedium::Grid {
+    nanovdb::GridHandle<> handle;
+    const nanovdb::FloatGrid *density;
+    nanovdb::Vec3d lower, upper;
+    float maximum;
+    static constexpr int cellLogWidth = 3;
+    static constexpr int cellWidth = 1 << cellLogWidth;
+    nanovdb::Coord firstCell, cellCount;
+    std::vector<float> cellMaximum;
+
+    size_t cellIndex(nanovdb::Coord origin) const {
+        const auto relative = (origin - firstCell) >> cellLogWidth;
+        return (size_t(relative[2]) * cellCount[1] + relative[1]) * cellCount[0] + relative[0];
+    }
+
+    void buildMajorantGrid(nanovdb::Coord lo, nanovdb::Coord hi) {
+        firstCell = lo & ~(cellWidth - 1);
+        const auto lastCell = hi & ~(cellWidth - 1);
+        cellCount = ((lastCell - firstCell) >> cellLogWidth) + nanovdb::Coord(1);
+        cellMaximum.resize(size_t(cellCount[0]) * cellCount[1] * cellCount[2]);
+        const auto accessor = density->getAccessor();
+        for (int z = firstCell[2]; z <= lastCell[2]; z += cellWidth) {
+            for (int y = firstCell[1]; y <= lastCell[1]; y += cellWidth) {
+                for (int x = firstCell[0]; x <= lastCell[0]; x += cellWidth) {
+                    const nanovdb::Coord origin(x, y, z);
+                    float &maxDensity = cellMaximum[cellIndex(origin)];
+                    // Bounding trilinear interpolation requires the vertices of the upper faces.
+                    for (int dz = 0; dz <= cellWidth; ++dz)
+                        for (int dy = 0; dy <= cellWidth; ++dy)
+                            for (int dx = 0; dx <= cellWidth; ++dx) {
+                                const auto value =
+                                    activeDensity(accessor, origin + nanovdb::Coord(dx, dy, dz));
+                                if (!std::isfinite(value) || value < 0 || value > maximum)
+                                    throw std::invalid_argument(
+                                        "VDB density contradicts its min/max statistics");
+                                maxDensity = std::max(maxDensity, value);
+                            }
+                }
+            }
+        }
+    }
+
+    Grid(const std::filesystem::path &file, const std::string &name)
+        : handle(loadDensityGrid(file, name)), density(handle.grid<float>()) {
+        if (!density || density->tree().background() != 0 || density->activeVoxelCount() == 0 ||
+            !density->hasMinMax())
+            throw std::invalid_argument("Expected a nonempty float density grid with zero "
+                                        "background and min/max statistics");
+        float minimum;
+        density->tree().extrema(minimum, maximum);
+        if (!std::isfinite(minimum) || !std::isfinite(maximum) || minimum < 0 || maximum < minimum)
+            throw std::invalid_argument("Expected finite, nonnegative VDB density values");
+        const auto &bounds = density->tree().root().bbox();
+        lower = bounds.min().asVec3d() - nanovdb::Vec3d(1);
+        upper = bounds.max().asVec3d() + nanovdb::Vec3d(1);
+        buildMajorantGrid(bounds.min() - nanovdb::Coord(1), bounds.max() + nanovdb::Coord(1));
+    }
+
+    std::pair<double, float> valueAndBound(Point position) const {
+        const auto index =
+            density->worldToIndex(nanovdb::Vec3d(position.x, position.y, position.z));
+        for (int axis = 0; axis < 3; ++axis)
+            if (index[axis] <= lower[axis] || index[axis] >= upper[axis])
+                return {};
+        const auto cell = nanovdb::Coord::Floor(index) & ~(cellWidth - 1);
+        return {interpolateDensity(density->getAccessor(), index), cellMaximum[cellIndex(cell)]};
+    }
+
+    template <class Visitor>
+    void track(const Ray &ray, float limit, double majorantPerDensity, Sampler &rng,
+               Visitor visit) const {
+        if (majorantPerDensity == 0 || limit <= 0 || maximum == 0)
+            return;
+
+        const auto origin =
+            density->worldToIndex(nanovdb::Vec3d(ray.origin.x, ray.origin.y, ray.origin.z));
+        const auto direction = density->worldToIndexDir(
+            nanovdb::Vec3d(ray.direction.x, ray.direction.y, ray.direction.z));
+        double first = 0, last = limit;
+        for (int axis = 0; axis < 3; ++axis) {
+            if (direction[axis] == 0) {
+                if (origin[axis] < lower[axis] || origin[axis] > upper[axis])
+                    return;
+                continue;
+            }
+            const double a = (lower[axis] - origin[axis]) / direction[axis];
+            const double b = (upper[axis] - origin[axis]) / direction[axis];
+            first = std::max(first, std::min(a, b));
+            last = std::min(last, std::max(a, b));
+        }
+        if (first >= last)
+            return;
+
+        auto cell = nanovdb::Coord::Floor(origin + direction * first) & ~(cellWidth - 1);
+        const auto accessor = density->getAccessor();
+        const auto pastLastCell = firstCell + (cellCount << cellLogWidth);
+        double begin = first;
+        while (begin < last) {
+            nanovdb::Vec3d crossings(infinity);
+            for (int axis = 0; axis < 3; ++axis) {
+                if (direction[axis] != 0) {
+                    const double face = double(cell[axis]) + (direction[axis] > 0 ? cellWidth : 0);
+                    crossings[axis] = (face - origin[axis]) / direction[axis];
+                }
+            }
+            const double end = std::min({last, crossings[0], crossings[1], crossings[2]});
+            // A ray starting on a cell face can have a zero-length first interval.
+            const bool insideCells = cell[0] >= firstCell[0] && cell[0] < pastLastCell[0] &&
+                                     cell[1] >= firstCell[1] && cell[1] < pastLastCell[1] &&
+                                     cell[2] >= firstCell[2] && cell[2] < pastLastCell[2];
+            if (begin < end && insideCells) {
+                const double localRate = majorantPerDensity * cellMaximum[cellIndex(cell)];
+                if (localRate > 0) {
+                    for (double t = begin + sampleTrackingDistance(localRate, rng); t < end;
+                         t += sampleTrackingDistance(localRate, rng)) {
+                        const double localDensity =
+                            interpolateDensity(accessor, origin + direction * t);
+                        if (!visit(t, localDensity / localRate))
+                            return;
+                    }
+                }
+            }
+            for (int axis = 0; axis < 3; ++axis)
+                if (crossings[axis] <= end)
+                    cell[axis] += direction[axis] > 0 ? cellWidth : -cellWidth;
+            begin = std::max(begin, end);
+        }
+    }
+};
+
+VdbMedium::VdbMedium(const std::filesystem::path &file, const std::string &gridName, RGB mu_t,
+                     RGB albedo, std::shared_ptr<const PhaseFunction> phase, double majorantScale)
+    : densityGrid(std::make_unique<Grid>(file, gridName)),
+      baseCoefficients{mu_t, mu_t * albedo, {}}, scatteringPhase(std::move(phase)),
+      majorantPerDensity(majorantScale * mu_t.maxChannel()) {
+    if (!mu_t.finite() || std::min({mu_t.r, mu_t.g, mu_t.b}) < 0)
+        throw std::invalid_argument("Expected nonnegative finite mu_t");
+    if (!albedo.finite() || std::min({albedo.r, albedo.g, albedo.b}) < 0 || albedo.maxChannel() > 1)
+        throw std::invalid_argument("Medium albedo must be in [0, 1]");
+    if (!scatteringPhase)
+        throw std::invalid_argument("A medium needs a phase function");
+    if (!std::isfinite(majorantPerDensity) ||
+        majorantPerDensity * densityGrid->maximum > std::numeric_limits<float>::max() ||
+        majorantScale < 1)
+        throw std::invalid_argument("Expected a finite VDB majorant and majorantScale >= 1");
+}
+
+VdbMedium::~VdbMedium() = default;
+
+MediumCoefficients VdbMedium::lookup(Point position) const {
+    const auto [density, bound] = densityGrid->valueAndBound(position);
+    const auto mu_t = baseCoefficients.mu_t * float(density);
+    const auto rate = float(majorantPerDensity * bound);
+    return {mu_t,
+            baseCoefficients.mu_s * float(density),
+            {rate - mu_t.r, rate - mu_t.g, rate - mu_t.b}};
+}
+
+const PhaseFunction &VdbMedium::phase() const {
+    return *scatteringPhase;
+}
+
+RGB VdbMedium::estimateTransmittance(const Ray &ray, float distance, Sampler &rng,
+                                     TransmittanceEstimator estimator) const {
+    RGB estimate = RGB::gray(1);
+    const auto [r, g, b] = baseCoefficients.mu_t;
+    densityGrid->track(ray, distance, majorantPerDensity, rng, [&](double, double scale) {
+        if (estimator == TransmittanceEstimator::TrackLength) {
+            // A channel survives exactly when its first accepted collision is beyond the segment.
+            const double u = rng.next();
+            estimate *= RGB{float(u >= r * scale), float(u >= g * scale), float(u >= b * scale)};
+        } else {
+            estimate *= RGB{float(1 - r * scale), float(1 - g * scale), float(1 - b * scale)};
+        }
+        return estimate.maxChannel() > 0;
+    });
+    return estimate;
+}
+
+FreeFlight VdbMedium::sampleFreeFlight(const Ray &ray, float limit, Sampler &rng) const {
+    FreeFlight flight{limit, RGB::gray(1), false};
+    const auto [r, g, b] = baseCoefficients.mu_t;
+    const auto [sr, sg, sb] = baseCoefficients.mu_s;
+    densityGrid->track(ray, limit, majorantPerDensity, rng, [&](double t, double scale) {
+        if (scale == 0)
+            return true;
+        const double realProbability = ((double(r) + g + b) / 3) * scale;
+        // Sample a shared real/null event and weight each RGB coefficient by its proposal.
+        // For gray extinction the real branch reduces to albedo and the null weight is one.
+        if (rng.next() < realProbability) {
+            const double weight = scale / realProbability;
+            flight.weight *= RGB{float(sr * weight), float(sg * weight), float(sb * weight)};
+            flight.distance = float(t);
+            flight.scattered = true;
+            return false;
+        }
+        const double nullProbability = 1 - realProbability;
+        flight.weight *=
+            RGB{float((1 - r * scale) / nullProbability), float((1 - g * scale) / nullProbability),
+                float((1 - b * scale) / nullProbability)};
+        return flight.weight.maxChannel() > 0;
+    });
+    return flight;
+}
+
+} // namespace lux

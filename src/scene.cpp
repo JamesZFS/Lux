@@ -453,19 +453,34 @@ Scene::Scene(const std::string &path) : backend(std::make_unique<Backend>()) {
         else
             throw std::invalid_argument("Unknown phase function " + name);
     }
+    auto root = std::filesystem::path(path).parent_path();
+    const auto estimator = j.value("transmittanceEstimator", "ratioTracking");
+    if (estimator == "trackLength")
+        transmittanceEstimator = TransmittanceEstimator::TrackLength;
+    else if (estimator != "ratioTracking")
+        throw std::invalid_argument("Unknown transmittance estimator " + estimator);
+
     std::map<std::string, const Medium *> byName;
     if (j.contains("media") && !j.at("media").is_object())
         throw std::invalid_argument("Expected media keyed by name");
     const auto mediumDefinitions = j.value("media", Json::object());
     for (auto &[name, definition] : mediumDefinitions.items()) {
-        if (definition.at("type") != "homogeneous")
-            throw std::invalid_argument("Unknown medium type for " + name);
         auto phase = definition.contains("phase")
                          ? phases.at(definition.at("phase").get<std::string>())
                          : isotropic;
-        auto medium = std::make_unique<HomogeneousMedium>(readSceneColor(definition.at("mu_t")),
-                                                          readSceneColor(definition.at("albedo")),
-                                                          std::move(phase));
+        const auto mu_t = readSceneColor(definition.at("mu_t"));
+        const auto albedo = readSceneColor(definition.at("albedo"));
+        std::unique_ptr<Medium> medium;
+        if (definition.at("type") == "homogeneous") {
+            medium = std::make_unique<HomogeneousMedium>(mu_t, albedo, std::move(phase));
+        } else if (definition.at("type") == "vdb") {
+            medium = std::make_unique<VdbMedium>(root / definition.at("file").get<std::string>(),
+                                                 definition.value("grid", "density"), mu_t, albedo,
+                                                 std::move(phase),
+                                                 definition.value("majorantScale", 1.0));
+        } else {
+            throw std::invalid_argument("Unknown medium type for " + name);
+        }
         byName.emplace(name, medium.get());
         media.push_back(std::move(medium));
     }
@@ -484,7 +499,6 @@ Scene::Scene(const std::string &path) : backend(std::make_unique<Backend>()) {
             throw std::invalid_argument("Use an interior homogeneous medium for absorption");
     };
 
-    auto root = std::filesystem::path(path).parent_path();
     std::map<std::string, std::shared_ptr<Image>> images;
     auto texture = [&](const Json &params, const std::string &key) {
         Texture result;
@@ -658,7 +672,7 @@ float Scene::lightPdf(Point origin, const Hit &lightHit) const {
 }
 
 float Scene::visibility(const EmitterRecord &sample) const {
-    return shadowTransmittance<false>(sample, nullptr).r;
+    return shadowTransmittance<false>(sample.shadowRay, sample.shadowTarget, nullptr).r;
 }
 
 bool Scene::occluded(Ray r) const {
@@ -672,12 +686,14 @@ float Scene::visibility(Ray ray) const {
 }
 
 template <bool trackMedia>
-RGB Scene::shadowTransmittance(const EmitterRecord &sample, const Medium *medium) const {
-    return shadowTransmittance<trackMedia>(sample.shadowRay, sample.shadowTarget, medium);
+RGB Scene::shadowTransmittance(const EmitterRecord &sample, const Medium *medium,
+                               Sampler &rng) const {
+    return shadowTransmittance<trackMedia>(sample.shadowRay, sample.shadowTarget, medium, &rng);
 }
 
 template <bool trackMedia>
-RGB Scene::shadowTransmittance(Ray ray, const Mesh *target, const Medium *medium) const {
+RGB Scene::shadowTransmittance(Ray ray, const Mesh *target, const Medium *medium,
+                               Sampler *rng) const {
     if (!target && (!trackMedia || !medium) && !hasTransparentSurfaces)
         return RGB::gray(occluded(ray) ? 0.f : 1.f);
 
@@ -686,8 +702,11 @@ RGB Scene::shadowTransmittance(Ray ray, const Mesh *target, const Medium *medium
     RGB transmittance = RGB::gray(1);
     float previousDistance = 0;
     const auto traverseMedium = [&](float distance) {
-        if (medium)
-            transmittance *= medium->transmittance((distance - previousDistance) * speed);
+        if (medium) {
+            const Ray segment{ray.at(previousDistance), direction};
+            transmittance *= medium->estimateTransmittance(
+                segment, (distance - previousDistance) * speed, *rng, transmittanceEstimator);
+        }
         previousDistance = distance;
     };
     Hit hit;
@@ -717,8 +736,10 @@ RGB Scene::shadowTransmittance(Ray ray, const Mesh *target, const Medium *medium
     return transmittance;
 }
 
-template RGB Scene::shadowTransmittance<false>(const EmitterRecord &, const Medium *) const;
-template RGB Scene::shadowTransmittance<true>(const EmitterRecord &, const Medium *) const;
+template RGB Scene::shadowTransmittance<false>(const EmitterRecord &, const Medium *,
+                                               Sampler &) const;
+template RGB Scene::shadowTransmittance<true>(const EmitterRecord &, const Medium *,
+                                              Sampler &) const;
 
 bool Scene::intersect(Ray r, Hit &out) const {
     RTCRayHit query{};

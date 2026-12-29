@@ -37,6 +37,11 @@ RGB HomogeneousMedium::transmittance(float distance) const {
             float(beerLambert(b, distance))};
 }
 
+RGB HomogeneousMedium::estimateTransmittance(const Ray &, float distance, Sampler &,
+                                             TransmittanceEstimator) const {
+    return transmittance(distance);
+}
+
 FreeFlight HomogeneousMedium::sampleFreeFlight(const Ray &, float limit, Sampler &rng) const {
     const auto [r, g, b] = coefficients.mu_t;
     if (r == 0 && g == 0 && b == 0)

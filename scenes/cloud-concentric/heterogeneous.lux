@@ -1,0 +1,46 @@
+{
+  "resolution": [1280, 720],
+  "spp": 64,
+  "depth": 10,
+  "filter": "box",
+  "output": "LuxVdbRender.exr",
+  "camera": {
+    "origin": [0, 4.1, 17.5],
+    "target": [0, 0, 0],
+    "up": [0, 1, 0],
+    "fov": 33,
+    "flipX": true
+  },
+  "phases": {
+    "cloud": {
+      "type": "hg",
+      "g": 0.35
+    }
+  },
+  "media": {
+    "cloud": {
+      "type": "vdb",
+      "mu_t": 0.65,
+      "albedo": [0.87, 0.92, 0.95],
+      "phase": "cloud",
+      "file": "density.nvdb"
+    }
+  },
+  "materials": {
+    "Boundary": {
+      "type": "null"
+    }
+  },
+  "scene": [
+    {
+      "type": "sphere",
+      "material": "Boundary",
+      "center": [0, 0, 0],
+      "radius": 4.14450397,
+      "interior": "cloud"
+    }
+  ],
+  "environment": {
+    "file": "../cloud-balls/textures/sky-equal-area.exr"
+  }
+}

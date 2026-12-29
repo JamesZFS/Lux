@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <scene version="3.0.0">
     <integrator type="volpath">
-        <integer name="max_depth" value="11" />
+        <integer name="max_depth" value="32" />
     </integrator>
     <sensor type="perspective">
         <float name="fov" value="33" />
@@ -28,7 +28,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-001">
         <float name="scale" value="2.5554591927883377" />
@@ -37,7 +37,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-002">
         <float name="scale" value="3.3757190344264676" />
@@ -46,7 +46,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-003">
         <float name="scale" value="3.3089127308168367" />
@@ -55,7 +55,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-004">
         <float name="scale" value="2.7640816833316437" />
@@ -64,7 +64,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-005">
         <float name="scale" value="3.6689386892138534" />
@@ -73,7 +73,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-006">
         <float name="scale" value="3.570235018008815" />
@@ -82,7 +82,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-007">
         <float name="scale" value="2.699250530503754" />
@@ -91,7 +91,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-008">
         <float name="scale" value="1.0" />
@@ -100,7 +100,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-009">
         <float name="scale" value="3.6289404703550496" />
@@ -109,7 +109,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-010">
         <float name="scale" value="3.9761045029666433" />
@@ -118,7 +118,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-011">
         <float name="scale" value="3.118864659155879" />
@@ -127,7 +127,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-012">
         <float name="scale" value="3.253783061428828" />
@@ -136,7 +136,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-013">
         <float name="scale" value="2.0433263846271648" />
@@ -145,7 +145,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-014">
         <float name="scale" value="2.1614701033747457" />
@@ -154,7 +154,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-015">
         <float name="scale" value="2.903274340897721" />
@@ -163,7 +163,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-016">
         <float name="scale" value="5.331118948769671" />
@@ -172,7 +172,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-017">
         <float name="scale" value="1.7512543487100283" />
@@ -181,7 +181,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-018">
         <float name="scale" value="3.055481734015526" />
@@ -190,7 +190,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-019">
         <float name="scale" value="2.899660891876097" />
@@ -199,7 +199,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-020">
         <float name="scale" value="1.6324400875887253" />
@@ -208,7 +208,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-021">
         <float name="scale" value="3.389096850321538" />
@@ -217,7 +217,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-022">
         <float name="scale" value="3.974909287746103" />
@@ -226,7 +226,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-023">
         <float name="scale" value="3.7625672589349963" />
@@ -235,7 +235,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-024">
         <float name="scale" value="2.3184505855566506" />
@@ -244,7 +244,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-025">
         <float name="scale" value="1.0" />
@@ -253,7 +253,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-026">
         <float name="scale" value="3.891936415569614" />
@@ -262,7 +262,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-027">
         <float name="scale" value="1.0" />
@@ -271,7 +271,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-028">
         <float name="scale" value="3.4084257967033333" />
@@ -280,7 +280,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-029">
         <float name="scale" value="3.354213964219178" />
@@ -289,7 +289,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-030">
         <float name="scale" value="4.0279501841586915" />
@@ -298,7 +298,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-031">
         <float name="scale" value="3.257964894637982" />
@@ -307,7 +307,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-032">
         <float name="scale" value="3.160262779838436" />
@@ -316,7 +316,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-033">
         <float name="scale" value="3.409575116587599" />
@@ -325,7 +325,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-034">
         <float name="scale" value="3.3356998523727346" />
@@ -334,7 +334,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-035">
         <float name="scale" value="2.4438910718450426" />
@@ -343,7 +343,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-036">
         <float name="scale" value="1.674983842345462" />
@@ -352,7 +352,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-037">
         <float name="scale" value="2.7490040171148453" />
@@ -361,7 +361,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-038">
         <float name="scale" value="4.029436751440233" />
@@ -370,7 +370,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-039">
         <float name="scale" value="4.189508862842651" />
@@ -379,7 +379,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-040">
         <float name="scale" value="3.1711809319292703" />
@@ -388,7 +388,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-041">
         <float name="scale" value="4.65219496497737" />
@@ -397,7 +397,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-042">
         <float name="scale" value="3.8034370121601" />
@@ -406,7 +406,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-043">
         <float name="scale" value="3.081030337226525" />
@@ -415,7 +415,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-044">
         <float name="scale" value="1.8779766326690683" />
@@ -424,7 +424,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-045">
         <float name="scale" value="2.1353446558076588" />
@@ -433,7 +433,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-046">
         <float name="scale" value="1.612190811340374" />
@@ -442,7 +442,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-047">
         <float name="scale" value="2.590000401468624" />
@@ -451,7 +451,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-048">
         <float name="scale" value="4.559372840216964" />
@@ -460,7 +460,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-049">
         <float name="scale" value="1.4018012497858419" />
@@ -469,7 +469,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-050">
         <float name="scale" value="4.9540531633196965" />
@@ -478,7 +478,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-051">
         <float name="scale" value="2.4457370997022108" />
@@ -487,7 +487,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-052">
         <float name="scale" value="3.783685925451433" />
@@ -496,7 +496,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-053">
         <float name="scale" value="4.090401237307942" />
@@ -505,7 +505,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-054">
         <float name="scale" value="2.895209923846469" />
@@ -514,7 +514,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-055">
         <float name="scale" value="2.4437638113339144" />
@@ -523,7 +523,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-056">
         <float name="scale" value="1.9910763343812046" />
@@ -532,7 +532,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-057">
         <float name="scale" value="3.4053973721721214" />
@@ -541,7 +541,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-058">
         <float name="scale" value="4.344301320795822" />
@@ -550,7 +550,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-059">
         <float name="scale" value="3.0571697985587476" />
@@ -559,7 +559,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-060">
         <float name="scale" value="4.331224895554088" />
@@ -568,7 +568,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-061">
         <float name="scale" value="1.369574545296344" />
@@ -577,7 +577,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-062">
         <float name="scale" value="3.135428368819129" />
@@ -586,7 +586,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-063">
         <float name="scale" value="3.3139159850091184" />
@@ -595,7 +595,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-064">
         <float name="scale" value="2.952814651807576" />
@@ -604,7 +604,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-065">
         <float name="scale" value="2.2509580305761" />
@@ -613,7 +613,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-066">
         <float name="scale" value="1.3346876591486494" />
@@ -622,7 +622,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-067">
         <float name="scale" value="3.1436953422728897" />
@@ -631,7 +631,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-068">
         <float name="scale" value="3.1520787072830903" />
@@ -640,7 +640,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-069">
         <float name="scale" value="3.266524313243524" />
@@ -649,7 +649,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-070">
         <float name="scale" value="3.2114470001543873" />
@@ -658,7 +658,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-071">
         <float name="scale" value="3.82109830120266" />
@@ -667,7 +667,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-072">
         <float name="scale" value="3.2238401726579" />
@@ -676,7 +676,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-073">
         <float name="scale" value="2.7393537725904857" />
@@ -685,7 +685,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-074">
         <float name="scale" value="1.7283136299524484" />
@@ -694,7 +694,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-075">
         <float name="scale" value="3.324016629744686" />
@@ -703,7 +703,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-076">
         <float name="scale" value="4.458377542477792" />
@@ -712,7 +712,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-077">
         <float name="scale" value="3.109894119110017" />
@@ -721,7 +721,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-078">
         <float name="scale" value="4.307397683956993" />
@@ -730,7 +730,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-079">
         <float name="scale" value="3.3025037448146897" />
@@ -739,7 +739,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-080">
         <float name="scale" value="2.7204826526808237" />
@@ -748,7 +748,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-081">
         <float name="scale" value="1.877553789595391" />
@@ -757,7 +757,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-082">
         <float name="scale" value="2.847303265307763" />
@@ -766,7 +766,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-083">
         <float name="scale" value="2.934094278523121" />
@@ -775,7 +775,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-084">
         <float name="scale" value="2.2593178794220923" />
@@ -784,7 +784,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-085">
         <float name="scale" value="2.2863420744576524" />
@@ -793,7 +793,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-086">
         <float name="scale" value="4.130581038891933" />
@@ -802,7 +802,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-087">
         <float name="scale" value="3.508255449655643" />
@@ -811,7 +811,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-088">
         <float name="scale" value="4.015431086666846" />
@@ -820,7 +820,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-089">
         <float name="scale" value="2.8717959933217294" />
@@ -829,7 +829,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-090">
         <float name="scale" value="3.5154286676530213" />
@@ -838,7 +838,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-091">
         <float name="scale" value="3.530897743863618" />
@@ -847,7 +847,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-092">
         <float name="scale" value="3.44571726990801" />
@@ -856,7 +856,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-093">
         <float name="scale" value="2.190663234664764" />
@@ -865,7 +865,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-094">
         <float name="scale" value="3.5627696145085" />
@@ -874,7 +874,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-095">
         <float name="scale" value="1.5460668071500616" />
@@ -883,7 +883,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-096">
         <float name="scale" value="3.0046015863185143" />
@@ -892,7 +892,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-097">
         <float name="scale" value="3.4703270100588397" />
@@ -901,7 +901,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-098">
         <float name="scale" value="3.676482720885904" />
@@ -910,7 +910,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-099">
         <float name="scale" value="2.714589881407236" />
@@ -919,7 +919,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-100">
         <float name="scale" value="5.47722753534608" />
@@ -928,7 +928,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-101">
         <float name="scale" value="1.4834222575379572" />
@@ -937,7 +937,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-102">
         <float name="scale" value="3.0690985804673185" />
@@ -946,7 +946,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-103">
         <float name="scale" value="2.017037880526797" />
@@ -955,7 +955,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-104">
         <float name="scale" value="1.867404831571876" />
@@ -964,7 +964,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-105">
         <float name="scale" value="3.9826325534842866" />
@@ -973,7 +973,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-106">
         <float name="scale" value="1.5451126648784912" />
@@ -982,7 +982,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-107">
         <float name="scale" value="2.746738424739767" />
@@ -991,7 +991,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-108">
         <float name="scale" value="3.005678782742868" />
@@ -1000,7 +1000,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-109">
         <float name="scale" value="3.7184685097119616" />
@@ -1009,7 +1009,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-110">
         <float name="scale" value="2.7670412454063955" />
@@ -1018,7 +1018,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-111">
         <float name="scale" value="3.324322314001223" />
@@ -1027,7 +1027,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-112">
         <float name="scale" value="2.0680740713052708" />
@@ -1036,7 +1036,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-113">
         <float name="scale" value="3.473157760949394" />
@@ -1045,7 +1045,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-114">
         <float name="scale" value="4.085694397454443" />
@@ -1054,7 +1054,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-115">
         <float name="scale" value="2.3121099289458704" />
@@ -1063,7 +1063,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-116">
         <float name="scale" value="2.6300187019680834" />
@@ -1072,7 +1072,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-117">
         <float name="scale" value="2.348842714914417" />
@@ -1081,7 +1081,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-118">
         <float name="scale" value="1.6849948501182639" />
@@ -1090,7 +1090,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-119">
         <float name="scale" value="1.3195795074563932" />
@@ -1099,7 +1099,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-120">
         <float name="scale" value="2.4746896738834763" />
@@ -1108,7 +1108,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-121">
         <float name="scale" value="2.5539349399059135" />
@@ -1117,7 +1117,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-122">
         <float name="scale" value="3.6458089977405286" />
@@ -1126,7 +1126,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-123">
         <float name="scale" value="3.5838356196992267" />
@@ -1135,7 +1135,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-124">
         <float name="scale" value="2.1368137879421547" />
@@ -1144,7 +1144,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-125">
         <float name="scale" value="3.447568467661509" />
@@ -1153,7 +1153,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-126">
         <float name="scale" value="3.2100568293279745" />
@@ -1162,7 +1162,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-127">
         <float name="scale" value="3.6023129646446996" />
@@ -1171,7 +1171,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-128">
         <float name="scale" value="3.6513547011648755" />
@@ -1180,7 +1180,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-129">
         <float name="scale" value="3.6956167913115476" />
@@ -1189,7 +1189,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-130">
         <float name="scale" value="2.4000026675588573" />
@@ -1198,7 +1198,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-131">
         <float name="scale" value="2.154136486998689" />
@@ -1207,7 +1207,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-132">
         <float name="scale" value="1.0" />
@@ -1216,7 +1216,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-133">
         <float name="scale" value="1.6913209254838706" />
@@ -1225,7 +1225,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-134">
         <float name="scale" value="2.2241782235105156" />
@@ -1234,7 +1234,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-135">
         <float name="scale" value="2.736377850917379" />
@@ -1243,7 +1243,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-136">
         <float name="scale" value="2.3315204510437773" />
@@ -1252,7 +1252,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-137">
         <float name="scale" value="3.6484069059200683" />
@@ -1261,7 +1261,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-138">
         <float name="scale" value="2.1208379825963037" />
@@ -1270,7 +1270,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-139">
         <float name="scale" value="2.3491448315433714" />
@@ -1279,7 +1279,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-140">
         <float name="scale" value="4.045119530696314" />
@@ -1288,7 +1288,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-141">
         <float name="scale" value="2.3632913676179976" />
@@ -1297,7 +1297,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-142">
         <float name="scale" value="3.5741508234972836" />
@@ -1306,7 +1306,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-143">
         <float name="scale" value="3.3648798869017433" />
@@ -1315,7 +1315,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-144">
         <float name="scale" value="2.643338375114231" />
@@ -1324,7 +1324,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-145">
         <float name="scale" value="2.51300308501373" />
@@ -1333,7 +1333,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-146">
         <float name="scale" value="2.0744447452770887" />
@@ -1342,7 +1342,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-147">
         <float name="scale" value="2.357728415168469" />
@@ -1351,7 +1351,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-148">
         <float name="scale" value="3.3717849274003897" />
@@ -1360,7 +1360,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-149">
         <float name="scale" value="2.347463012111055" />
@@ -1369,7 +1369,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-150">
         <float name="scale" value="2.757970347706616" />
@@ -1378,7 +1378,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-151">
         <float name="scale" value="3.008773405796343" />
@@ -1387,7 +1387,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-152">
         <float name="scale" value="4.457121375607562" />
@@ -1396,7 +1396,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-153">
         <float name="scale" value="4.865669261760088" />
@@ -1405,7 +1405,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-154">
         <float name="scale" value="2.8409573938064083" />
@@ -1414,7 +1414,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-155">
         <float name="scale" value="3.988645626348515" />
@@ -1423,7 +1423,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-156">
         <float name="scale" value="3.772096269137205" />
@@ -1432,7 +1432,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-157">
         <float name="scale" value="3.247446629630902" />
@@ -1441,7 +1441,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-158">
         <float name="scale" value="3.381148331713412" />
@@ -1450,7 +1450,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-159">
         <float name="scale" value="3.8811919664777124" />
@@ -1459,7 +1459,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-160">
         <float name="scale" value="3.3365563562036105" />
@@ -1468,7 +1468,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-161">
         <float name="scale" value="3.5700441162754353" />
@@ -1477,7 +1477,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-162">
         <float name="scale" value="2.8469919828532304" />
@@ -1486,7 +1486,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-163">
         <float name="scale" value="3.8714135882449536" />
@@ -1495,7 +1495,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-164">
         <float name="scale" value="4.339019722546304" />
@@ -1504,7 +1504,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-165">
         <float name="scale" value="3.300039799399709" />
@@ -1513,7 +1513,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-166">
         <float name="scale" value="4.07965526756572" />
@@ -1522,7 +1522,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-167">
         <float name="scale" value="1.4550432665600261" />
@@ -1531,7 +1531,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <medium type="homogeneous" id="cloud-168">
         <float name="scale" value="4.033414585718592" />
@@ -1540,7 +1540,7 @@
         <phase type="hg">
             <float name="g" value="0.35" />
         </phase>
-        <boolean name="sample_emitters" value="false" />
+        <boolean name="sample_emitters" value="true" />
     </medium>
     <bsdf type="null" id="Boundary" />
     <shape type="sphere">

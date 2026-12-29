@@ -1,9 +1,11 @@
 #include "medium.hpp"
 #include "fixtures.hpp"
-#include "integrator.hpp"
+#include "integrators/integrator.hpp"
+#include "volume_grid.hpp"
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
 #include <fstream>
+#include <nanovdb/tools/CreateNanoGrid.h>
 
 using namespace lux;
 using Catch::Approx;
@@ -87,7 +89,7 @@ TEST_CASE("An index-matched boundary preserves direction and does not consume pa
     REQUIRE(scene.integrator == "volpath");
     CHECK(scene.cameraMedium == nullptr);
     const RGB shadow = scene.shadowTransmittance<true>(
-        EmitterRecord{{0, 0, 1}, RGB::gray(1), 0, {{0, 0, -3}, {0, 0, 6}, 1}}, nullptr);
+        EmitterRecord{{0, 0, 1}, RGB::gray(1), 0, {{0, 0, -3}, {0, 0, 6}, 1}}, nullptr, fixed);
     CHECK(shadow.r == Approx(std::exp(-.2)).margin(1e-6));
     CHECK(shadow.g == Approx(std::exp(-.6)).margin(1e-6));
     CHECK(shadow.b == Approx(std::exp(-1.4)).margin(1e-6));
@@ -170,4 +172,53 @@ TEST_CASE("Straight-through boundaries retain the last scattering vertex for MIS
     for (int i = 0; i < samples; ++i)
         actual += integrator->radiance(scene, {{0, 0, 0.5f}, {0, 0, -1}}, rng).r;
     CHECK(actual / samples == Approx(expected).margin(0.007));
+}
+
+TEST_CASE("VDB tracking agrees with analytic transmittance in a linear density ramp", "[medium]") {
+    TemporaryFile file;
+    file.path += ".nvdb";
+    nanovdb::tools::build::Grid<float> density(0.f, "density", nanovdb::GridClass::FogVolume);
+    auto voxel = density.getAccessor();
+    for (int x = -1; x <= 21; ++x)
+        for (int y = 0; y <= 1; ++y)
+            for (int z = 0; z <= 1; ++z)
+                voxel.setValue(nanovdb::Coord(x, y, z), .025f * (x + 1));
+    auto grid = nanovdb::tools::createNanoGrid(density);
+    writeDensityGrid(file.path, grid);
+
+    const auto phase = std::make_shared<IsotropicPhase>();
+    const RGB mu_t{.1f, .4f, 0}, albedo{.2f, .75f, 1};
+    const Ray ray{{0, .5f, .5f}, {1, 0, 0}};
+    const Ray reverse{ray.at(20), -ray.direction};
+    const RGB expected{float(std::exp(-.55)), float(std::exp(-2.2)), 1};
+    CHECK_THROWS_AS(VdbMedium(file.path, "density", mu_t, albedo, phase, .99),
+                    std::invalid_argument);
+    for (const double scale : {1., 2.5}) {
+        CAPTURE(scale);
+        const VdbMedium medium(file.path, "density", mu_t, albedo, phase, scale);
+        const auto coefficients = medium.lookup({12.5f, .5f, .5f});
+        CHECK(coefficients.mu_t.g == Approx(.135));
+        CHECK(coefficients.mu_n.g == Approx(.17 * scale - .135));
+        IndependentSampler rng(21, 0, 0);
+        CHECK(medium.estimateTransmittance({{0, 2, 0}, {1, 0, 0}}, infinity, rng,
+                                           TransmittanceEstimator::RatioTracking) == RGB::gray(1));
+        constexpr int samples = 100000;
+        RGB ratio, binary, escaped, scattered;
+        for (int i = 0; i < samples; ++i) {
+            ratio +=
+                medium.estimateTransmittance(ray, 20, rng, TransmittanceEstimator::RatioTracking);
+            binary +=
+                medium.estimateTransmittance(reverse, 20, rng, TransmittanceEstimator::TrackLength);
+            const auto flight = medium.sampleFreeFlight(ray, 20, rng);
+            (flight.scattered ? scattered : escaped) += flight.weight;
+        }
+        for (const auto mean : {ratio / samples, binary / samples, escaped / samples}) {
+            CHECK(mean.r == Approx(expected.r).margin(.014));
+            CHECK(mean.g == Approx(expected.g).margin(.014));
+            CHECK(mean.b == Approx(1).margin(.014));
+        }
+        CHECK(scattered.r / samples == Approx(albedo.r * (1 - expected.r)).margin(.014));
+        CHECK(scattered.g / samples == Approx(albedo.g * (1 - expected.g)).margin(.014));
+        CHECK(scattered.b == 0);
+    }
 }

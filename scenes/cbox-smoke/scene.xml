@@ -1,0 +1,149 @@
+<?xml version='1.0' encoding='utf-8'?>
+<scene version="3.0.0">
+    <medium type="heterogeneous" id="smoke">
+        <boolean name="sample_emitters" value="true" />
+        <phase type="hg">
+            <float name="g" value="0.140000001" />
+        </phase>
+        <float name="scale" value="15.0" />
+        <volume type="gridvolume" name="sigma_t">
+            <string name="filename" value="volumes/smoke.vol" />
+            <boolean name="use_grid_bbox" value="true" />
+        </volume>
+        <rgb name="albedo" value="0.74,0.74,0.74" />
+        <boolean name="has_spectral_extinction" value="false" />
+    </medium>
+    <integrator type="volpath">
+        <integer name="max_depth" value="13" />
+    </integrator>
+    <sensor type="perspective">
+        <!--The grid bounds limit smoke density. Binding it to the camera avoids the rectangular null-interface artifacts.-->
+        <ref id="smoke" />
+        <float name="fov" value="19.5" />
+        <string name="fov_axis" value="smaller" />
+        <transform name="to_world">
+            <matrix value="-1 0 0 0 0 -0 0.99999994 -6.80000019 0 0.99999994 0 1 0 0 0 1" />
+        </transform>
+        <sampler type="independent">
+            <integer name="sample_count" value="64" />
+        </sampler>
+        <film type="hdrfilm">
+            <integer name="width" value="1024" />
+            <integer name="height" value="1024" />
+            <string name="file_format" value="openexr" />
+            <string name="pixel_format" value="rgb" />
+            <rfilter type="tent" />
+        </film>
+    </sensor>
+    <bsdf id="BackWall" type="twosided">
+        <bsdf type="diffuse">
+            <rgb name="reflectance" value="0.200000003 0.200000003 0.200000003" />
+        </bsdf>
+    </bsdf>
+    <bsdf id="Ceiling" type="twosided">
+        <bsdf type="diffuse">
+            <rgb name="reflectance" value="0.725000024 0.709999979 0.680000007" />
+        </bsdf>
+    </bsdf>
+    <bsdf id="Floor" type="twosided">
+        <bsdf type="diffuse">
+            <rgb name="reflectance" value="0.725000024 0.709999979 0.680000007" />
+        </bsdf>
+    </bsdf>
+    <bsdf id="LeftWall" type="twosided">
+        <bsdf type="diffuse">
+            <rgb name="reflectance" value="0.629999995 0.0649999976 0.0500000007" />
+        </bsdf>
+    </bsdf>
+    <bsdf id="Light" type="twosided">
+        <bsdf type="diffuse">
+            <rgb name="reflectance" value="0 0 0" />
+        </bsdf>
+    </bsdf>
+    <bsdf id="RightWall" type="twosided">
+        <bsdf type="diffuse">
+            <rgb name="reflectance" value="0.104999997 0.170000002 0.49000001" />
+        </bsdf>
+    </bsdf>
+    <bsdf type="twosided" id="FirePit">
+        <bsdf type="diffuse">
+            <texture type="bitmap" name="reflectance">
+                <string name="filename" value="textures/stone_fire_pit_diff_1k.jpg" />
+            </texture>
+        </bsdf>
+    </bsdf>
+    <shape type="obj">
+        <string name="filename" value="geometry/mesh-0.obj" />
+        <boolean name="face_normals" value="false" />
+        <boolean name="flip_tex_coords" value="false" />
+        <transform name="to_world">
+            <matrix value="1 0 0 0 0 1 0 0 -0 0 1 0 0 0 0 1" />
+        </transform>
+        <ref id="Floor" />
+    </shape>
+    <shape type="obj">
+        <string name="filename" value="geometry/mesh-1.obj" />
+        <boolean name="face_normals" value="false" />
+        <boolean name="flip_tex_coords" value="false" />
+        <transform name="to_world">
+            <matrix value="1 0 0 0 0 1 0 0 -0 0 1 0 0 0 0 1" />
+        </transform>
+        <ref id="Ceiling" />
+    </shape>
+    <shape type="obj">
+        <string name="filename" value="geometry/mesh-2.obj" />
+        <boolean name="face_normals" value="false" />
+        <boolean name="flip_tex_coords" value="false" />
+        <transform name="to_world">
+            <matrix value="1 0 0 0 0 1 0 0 -0 0 1 0 0 0 0 1" />
+        </transform>
+        <ref id="BackWall" />
+    </shape>
+    <shape type="obj">
+        <string name="filename" value="geometry/mesh-3.obj" />
+        <boolean name="face_normals" value="false" />
+        <boolean name="flip_tex_coords" value="false" />
+        <transform name="to_world">
+            <matrix value="1 0 0 0 0 1 0 0 -0 0 1 0 0 0 0 1" />
+        </transform>
+        <ref id="RightWall" />
+    </shape>
+    <shape type="obj">
+        <string name="filename" value="geometry/mesh-4.obj" />
+        <boolean name="face_normals" value="false" />
+        <boolean name="flip_tex_coords" value="false" />
+        <transform name="to_world">
+            <matrix value="1 0 0 0 0 1 0 0 -0 0 1 0 0 0 0 1" />
+        </transform>
+        <ref id="LeftWall" />
+    </shape>
+    <shape type="obj">
+        <string name="filename" value="geometry/mesh-5.obj" />
+        <boolean name="face_normals" value="false" />
+        <boolean name="flip_tex_coords" value="false" />
+        <transform name="to_world">
+            <matrix value="1 0 0 0 0 1 0 0 -0 0 1 0 0 0 0 1" />
+        </transform>
+        <ref id="Light" />
+        <emitter type="area">
+            <rgb name="radiance" value="20 20 20" />
+        </emitter>
+    </shape>
+    <shape type="obj">
+        <string name="filename" value="geometry/mesh-8.obj" />
+        <boolean name="face_normals" value="true" />
+        <boolean name="flip_tex_coords" value="false" />
+        <transform name="to_world">
+            <matrix value="1 0 0 0 0 1 0 0 -0 0 1 0 0 0 0 1" />
+        </transform>
+        <ref id="Light" />
+        <emitter type="area">
+            <rgb name="radiance" value="11 11 11" />
+        </emitter>
+    </shape>
+    <shape type="ply">
+        <string name="filename" value="geometry/stone-fire-pit.ply" />
+        <boolean name="flip_tex_coords" value="true" />
+        <ref id="FirePit" />
+    </shape>
+</scene>

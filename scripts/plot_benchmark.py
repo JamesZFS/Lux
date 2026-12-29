@@ -22,6 +22,8 @@ SCENE_NAMES = {
     "cbox-fog": "Cornell Box with Fog",
     "bunny": "Jade Bunny",
     "cloud-balls": "Ocean of Cloud Balls",
+    "cbox-smoke": "Cornell Box with Smoke",
+    "disney-clouds": "Disney Cloud",
 }
 RENDERERS = {
     "lux": ("Lux", "#00798c"),

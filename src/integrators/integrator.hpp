@@ -53,7 +53,7 @@ class SimpleVolPathIntegrator final : public Integrator {
     RGB radiance(const Scene &, Ray, Sampler &) const override;
 };
 
-// Homogeneous volume and surface path tracing with MIS and NEE.
+// Volume and surface path tracing with MIS and NEE.
 class VolPathIntegrator final : public Integrator {
   public:
     using Integrator::Integrator;
@@ -69,4 +69,21 @@ class PathIntegrator final : public Integrator {
 
 std::unique_ptr<Integrator> makeIntegrator(std::string_view name, Settings settings = {});
 
+namespace integrator {
+
+enum DirectLighting { Unweighted, SurfaceMIS, VolumeMIS };
+
+float powerHeuristic(double sampledPdf, double competingPdf);
+
+template <DirectLighting lighting>
+RGB directRadiance(const Scene &scene, const Hit &hit, Vec3 wo, Vec3 normal, Sampler &rng,
+                   const Medium *medium = nullptr);
+
+RGB directVolumeRadiance(const Scene &scene, Point position, Vec3 wo, const Medium &medium,
+                         Sampler &rng);
+
+bool validSurfaceSample(const Hit &hit, Vec3 wo, const ScatterRecord &sample);
+bool surviveRR(RGB &throughput, Sampler &rng);
+
+} // namespace integrator
 } // namespace lux

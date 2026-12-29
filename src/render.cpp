@@ -1,6 +1,6 @@
 #include "render.hpp"
 #include "film.hpp"
-#include "integrator.hpp"
+#include "integrators/integrator.hpp"
 #include <atomic>
 #include <barrier>
 #include <thread>

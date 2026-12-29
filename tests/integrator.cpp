@@ -1,4 +1,4 @@
-#include "integrator.hpp"
+#include "integrators/integrator.hpp"
 #include "film.hpp"
 #include "fixtures.hpp"
 #include "render.hpp"
@@ -290,4 +290,34 @@ TEST_CASE("Path integrator agrees with Cornell box and Bathroom references",
             CHECK(std::abs(mean) < tolerance);
         }
     }
+}
+
+TEST_CASE("Concentric cloud renders agree for homogeneous boundaries and VDB density",
+          "[integrator][medium][cloud-concentric]") {
+    const std::filesystem::path folder = "scenes/cloud-concentric";
+    const Scene homogeneous((folder / "scene.lux").string());
+    const Scene heterogeneous((folder / "heterogeneous.lux").string());
+    REQUIRE(homogeneous.width == heterogeneous.width);
+    REQUIRE(homogeneous.height == heterogeneous.height);
+    REQUIRE(homogeneous.depth == heterogeneous.depth);
+
+    constexpr int width = 160, height = 90;
+    Film expected(width, height), actual(width, height);
+    auto options = validationOptions();
+    options.spp = 256;
+    const VolPathIntegrator integrator({homogeneous.depth});
+    render(homogeneous, integrator, options, expected);
+    render(heterogeneous, integrator, options, actual);
+
+    // Check regional means to resolve the core and shell while averaging out sampling noise.
+    // The VDB interpolates across the core boundary, so the two density fields differ there.
+    constexpr int tileWidth = 20, tileHeight = 15;
+    for (int y = 0; y < height; y += tileHeight)
+        for (int x = 0; x < width; x += tileWidth) {
+            const auto delta =
+                signedDifference(actual, expected.image, {x, y, x + tileWidth, y + tileHeight});
+            CAPTURE(x, y, delta[0], delta[1], delta[2]);
+            for (double channel : delta)
+                CHECK(std::abs(channel) < .004);
+        }
 }

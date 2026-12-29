@@ -6,4 +6,3 @@
 - Run all Cornell box validations at 1024 × 1024, including scheduling checks and reference renders. Use 64 SPP by default and Mitsuba 3 as the validation reference. Use `metal_ad_rgb` in `scripts/render_references.py` and `scalar_rgb` in `scripts/benchmark.py`. Use Mitsuba’s `volpath` integrator for volume references. Leave the variant unspecified for other Mitsuba render commands.
 - Leave validation headless by default. Launch tev only when explicitly requested with --tev.
 - At each milestone, build Release, run validation/benchmark.py with a fresh stage name on an otherwise idle machine, and report median wall time and peak RSS against PBRT, the prior stage and S5 in benchmarks/README.md. Preserve raw runs and disclose changes in host, settings or binary.
-- Record bugs, suspected biases, fixes, evidence and open limitations in HISTORY.md throughout each stage. Review that history and update ROADMAP.md at stage completion.

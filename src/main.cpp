@@ -1,6 +1,6 @@
 #include "application.hpp"
 #include "film.hpp"
-#include "integrator.hpp"
+#include "integrators/integrator.hpp"
 #include "render.hpp"
 #include <CLI/CLI.hpp>
 #include <SDL3/SDL.h>

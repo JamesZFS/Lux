@@ -67,6 +67,7 @@
         </bsdf>
     </bsdf>
     <medium type="homogeneous" id="absorber">
+        <boolean name="sample_emitters" value="true" />
         <float name="sigma_t" value="0.12" />
         <float name="albedo" value="0" />
     </medium>

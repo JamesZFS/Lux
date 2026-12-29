@@ -1,0 +1,54 @@
+<?xml version='1.0' encoding='utf-8'?>
+<scene version="3.0.0">
+    <medium type="heterogeneous" id="cloud">
+        <boolean name="sample_emitters" value="true" />
+        <phase type="hg">
+            <float name="g" value="0.699999988" />
+        </phase>
+        <float name="scale" value="0.62" />
+        <boolean name="has_spectral_extinction" value="false" />
+        <volume type="gridvolume" name="sigma_t">
+            <string name="filename" value="volumes/cloud.vol" />
+            <boolean name="use_grid_bbox" value="true" />
+        </volume>
+        <rgb name="albedo" value="0.997,0.997,0.997" />
+    </medium>
+    <integrator type="volpath">
+        <integer name="max_depth" value="37" />
+    </integrator>
+    <sensor type="perspective">
+        <float name="fov" value="31" />
+        <string name="fov_axis" value="smaller" />
+        <transform name="to_world">
+            <matrix value="0.0290023461 0.172614098 -0.984562397 639 -0.00410134159 0.984989107 0.172568053 -36 0.999571025 -0.000966851891 0.0292749386 -66 0 0 0 1" />
+        </transform>
+        <sampler type="independent">
+            <integer name="sample_count" value="2048" />
+        <integer name="seed" value="504852042" /></sampler>
+        <film type="hdrfilm">
+            <integer name="width" value="1280" />
+            <integer name="height" value="720" />
+            <string name="file_format" value="openexr" />
+            <string name="pixel_format" value="rgb" />
+            <rfilter type="box" />
+        </film>
+    </sensor>
+    <bsdf id="VolumeBoundary" type="null" />
+    <shape type="obj">
+        <string name="filename" value="geometry/mesh-0.obj" />
+        <boolean name="face_normals" value="true" />
+        <boolean name="flip_tex_coords" value="false" />
+        <transform name="to_world">
+            <matrix value="1 0 0 0 0 1 0 0 -0 0 1 0 0 0 0 1" />
+        </transform>
+        <ref id="VolumeBoundary" />
+        <ref name="interior" id="cloud" />
+    </shape>
+    <emitter type="directional">
+        <vector name="direction" value="-0.337467074 -0.656185925 0.674934149" />
+        <rgb name="irradiance" value="3.4000001 3.3499999 3.26999998" />
+    </emitter>
+    <emitter type="envmap">
+        <string name="filename" value="textures/sky-latlong.exr" />
+    </emitter>
+</scene>

@@ -24,7 +24,7 @@ SCENES = (
     "classroom",
     "hall",
 )
-VOLUME_SCENES = ("cbox-fog", "cloud-balls", "bunny")
+VOLUME_SCENES = ("cbox-fog", "cloud-balls", "bunny", "cbox-smoke", "disney-clouds")
 RENDERERS = ("lux", "pbrt", "mitsuba")
 
 

@@ -1,7 +1,7 @@
 """Compare Lux, PBRT, Mitsuba and reference images in a local HDR report."""
 
 import argparse
-import base64
+import io
 import json
 import os
 import re
@@ -13,13 +13,18 @@ import tempfile
 import webbrowser
 import xml.etree.ElementTree as ET
 from datetime import datetime
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from functools import partial
+from html import escape
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import urlsplit
+from string import Template
+from urllib.parse import parse_qs, quote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "build"
 SCENES = ROOT / "scenes"
+VALIDATION_ROOT = ROOT / "results" / "validation"
+EXR_ROUTE = re.compile(r"(.+)/_exr/([0-9]+)/(lux|reference)\.exr")
 MAX_SEED = 2**31 - 1
 SOURCE_FILES = {
     "pbrt": "scene.pbrt",
@@ -35,6 +40,9 @@ SOURCE_LABELS = {
 
 REPORT_HTML = (
     Path(__file__).with_name("report_template.html").read_text(encoding="utf-8")
+)
+DIRECTORY_HTML = Template(
+    Path(__file__).with_name("report_directory.html").read_text(encoding="utf-8")
 )
 
 
@@ -67,19 +75,17 @@ def parse_args():
         help=f"Right image. {source_help} Default: reference.",
     )
     parser.add_argument(
-        "--silence", action="store_true", help="Skip opening the browser."
-    )
-    mode = parser.add_mutually_exclusive_group()
-    mode.add_argument(
-        "--no-pixels-js",
+        "--silence",
         action="store_true",
-        help="Load original EXRs with EXRLoader and serve the report on localhost.",
+        help="Skip starting the report server and opening the browser.",
     )
-    mode.add_argument(
+    parser.add_argument(
         "--serve-report",
+        nargs="?",
+        const=VALIDATION_ROOT,
         type=Path,
         metavar="DIR",
-        help="Reopen an existing EXRLoader report without rendering.",
+        help="Serve all reports without rendering. Optionally open a report by directory.",
     )
     args = parser.parse_args()
     if args.serve_report is not None:
@@ -141,9 +147,7 @@ def read_exr(path):
     return np.ascontiguousarray(pixels, dtype="<f4")
 
 
-def write_pair(
-    folder, name, index, left_path, right_path, report_root, *, write_pixels
-):
+def compare_images(name, left_path, right_path, report_root):
     import numpy as np
 
     left = read_exr(left_path)
@@ -156,70 +160,142 @@ def write_pair(
         axis=(0, 1), dtype=np.float64
     )
     height, width, _ = left.shape
-    if write_pixels:
-        # Classic scripts allow a report opened from disk to load data without fetch/CORS.
-        with (folder / "pixels.js").open("wb") as stream:
-            stream.write(f'window.validationPixels({index}, "'.encode())
-            stream.write(base64.b64encode(memoryview(left).cast("B")))
-            stream.write(b'","')
-            stream.write(base64.b64encode(memoryview(right).cast("B")))
-            stream.write(b'");\n')
     return {
         "name": name,
         "width": width,
         "height": height,
         "lux_exr": Path(os.path.relpath(left_path, report_root)).as_posix(),
         "reference_exr": Path(os.path.relpath(right_path, report_root)).as_posix(),
-        "pixels": f"{name}/pixels.js" if write_pixels else None,
         "mean_rgb": mean_rgb.tolist(),
         "mean_difference": float(mean_rgb.mean()),
         "mean_luminance_difference": float(mean_rgb @ [0.2126, 0.7152, 0.0722]),
     }
 
 
-def serve_report(output, *, open_browser):
-    try:
-        records = json.loads((output / "metrics.json").read_text(encoding="utf-8"))[
-            "scenes"
-        ]
-    except (KeyError, TypeError) as error:
-        raise ValueError(f"Invalid report metadata in {output}") from error
-    if not records or any(scene.get("pixels") for scene in records):
-        raise ValueError("--serve-report requires a report created with --no-pixels-js")
+class ReportHandler(SimpleHTTPRequestHandler):
+    def send_head(self):
+        request = urlsplit(self.path)
+        path = Path(self.translate_path(request.path))
+        root = Path(self.directory)
+        if not path.resolve().is_relative_to(root):
+            self.send_error(404)
+            return None
+        if path == root:
+            return self.list_directory(str(root))
+        match = EXR_ROUTE.fullmatch(path.relative_to(root).as_posix())
+        if match:
+            directory, index, side = match.groups()
+            return self.send_exr(root / directory, index, side, request.query)
+        return super().send_head()
 
-    # The references can live outside the report directory. Serve only the named files.
-    files = {"/": (output / "index.html", "text/html; charset=utf-8")}
-    for index, scene in enumerate(records):
-        for side in ("lux", "reference"):
-            route = f"/exr/{index}/{side}.exr"
-            files[route] = (output / scene[f"{side}_exr"], "application/octet-stream")
+    def list_directory(self, path):
+        directory = Path(path)
+        relative = directory.relative_to(self.directory)
+        query = parse_qs(urlsplit(self.path).query)
+        sort_by_name = query.get("sort") == ["name"]
+        sort_query = "?sort=name" if sort_by_name else ""
+        try:
+            with os.scandir(directory) as entries:
+                listing = []
+                for entry in entries:
+                    try:
+                        modified = entry.stat(follow_symlinks=False).st_mtime_ns
+                        listing.append((entry.name, entry.is_dir(), modified))
+                    except FileNotFoundError:
+                        continue
+        except OSError:
+            self.send_error(404, "Could not read directory")
+            return None
 
-    class ReportHandler(BaseHTTPRequestHandler):
-        def do_GET(self):
-            entry = files.get(urlsplit(self.path).path)
-            if entry is None:
-                self.send_error(404)
-                return
-            path, content_type = entry
+        listing.sort(key=lambda item: (item[0].casefold(), item[0]))
+        if not sort_by_name:
+            listing.sort(key=lambda item: item[2], reverse=True)
+
+        rows = []
+        if relative.parts:
+            rows.append(f'<tr><td><a href="../{sort_query}">../</a></td><td></td></tr>')
+        for name, is_dir, modified in listing:
+            suffix = "/" if is_dir else ""
+            href = quote(name, safe="", errors="surrogatepass") + suffix + sort_query
+            timestamp = datetime.fromtimestamp(modified / 1_000_000_000).astimezone()
+            rows.append(
+                f'<tr><td><a href="{href}">{escape(name)}{suffix}</a></td>'
+                f'<td><time datetime="{timestamp.isoformat()}">'
+                f"{timestamp:%Y-%m-%d %H:%M}</time></td></tr>"
+            )
+        page = DIRECTORY_HTML.substitute(
+            directory=escape(
+                "/" + relative.as_posix() + "/" if relative.parts else "/"
+            ),
+            date_current="" if sort_by_name else 'aria-current="true"',
+            name_current='aria-current="true"' if sort_by_name else "",
+            rows="\n".join(rows),
+        ).encode("utf-8", errors="replace")
+        self.send_response(200)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Content-Length", str(len(page)))
+        self.end_headers()
+        return io.BytesIO(page)
+
+    def send_exr(self, report, index, side, query):
+        # Allow references outside the server root only through a report's metadata.
+        try:
+            metrics = report / "metrics.json"
+            if not metrics.resolve().is_relative_to(report.resolve()):
+                raise ValueError("Invalid metrics path")
+            scene = json.loads(metrics.read_text(encoding="utf-8"))["scenes"][
+                int(index)
+            ]
+            image = (report / scene[f"{side}_exr"]).resolve()
+            if image.suffix.lower() != ".exr" or not (
+                image.is_relative_to(Path(self.directory))
+                or image.is_relative_to(SCENES)
+            ):
+                raise ValueError("Invalid EXR path")
+            stream = image.open("rb")
+        except (OSError, ValueError, IndexError, KeyError, TypeError):
+            self.send_error(404, "Report EXR not found")
+            return None
+
+        if query == "rgb":
+            stream.close()
             try:
-                stream = path.open("rb")
-            except OSError:
-                self.send_error(404)
-                return
-            with stream:
-                self.send_response(200)
-                self.send_header("Content-Type", content_type)
-                self.send_header(
-                    "Content-Length", str(os.fstat(stream.fileno()).st_size)
-                )
-                self.end_headers()
-                shutil.copyfileobj(stream, self.wfile)
+                rgb = read_exr(image)
+            except (ImportError, OSError, RuntimeError, ValueError, KeyError) as error:
+                self.log_error("Cannot decode %s: %s", image, error)
+                self.send_error(500, "Could not decode report EXR")
+                return None
+            stream = io.BytesIO(memoryview(rgb).cast("B"))
+            length = rgb.nbytes
+        else:
+            length = os.fstat(stream.fileno()).st_size
+        self.send_response(200)
+        self.send_header("Content-Type", "application/octet-stream")
+        self.send_header("Content-Length", str(length))
+        self.end_headers()
+        return stream
 
-    with ThreadingHTTPServer(("127.0.0.1", 0), ReportHandler) as server:
-        url = f"http://127.0.0.1:{server.server_port}/"
-        print(f"Report available at {url} (Ctrl+C to stop)", flush=True)
-        if open_browser:
-            webbrowser.open(url)
+
+def serve_report(output):
+    VALIDATION_ROOT.mkdir(parents=True, exist_ok=True)
+    root = VALIDATION_ROOT.resolve()
+    if not output.is_absolute() and not output.is_dir():
+        output = root / output
+    output = output.resolve()
+    if not output.is_relative_to(root):
+        raise ValueError(f"Reports must be under {root} to be served")
+    relative = output.relative_to(root)
+    if output != root and not (output / "index.html").is_file():
+        raise ValueError(f"No report index.html in {output}")
+
+    handler = partial(ReportHandler, directory=str(root))
+    with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
+        base = f"http://127.0.0.1:{server.server_port}/"
+        url = base if output == root else f"{base}{quote(relative.as_posix())}/"
+        print(f"Validation reports at {base} (Ctrl+C to stop)", flush=True)
+        if output != root:
+            print(f"Report available at {url}", flush=True)
+        webbrowser.open(url)
         try:
             server.serve_forever()
         except KeyboardInterrupt:
@@ -329,9 +405,12 @@ def validate(args):
 
     seed = args.seed if args.seed is not None else secrets.randbelow(MAX_SEED + 1)
     now = datetime.now().astimezone()
-    output = (
-        args.output or ROOT / "results" / "validation" / now.strftime("%H_%M-%d-%m-%Y")
-    ).resolve()
+    output = (args.output or VALIDATION_ROOT / now.strftime("%H_%M-%d-%m-%Y")).resolve()
+    root = VALIDATION_ROOT.resolve()
+    if output == root:
+        raise ValueError(f"Choose a report subdirectory of {root}")
+    if not args.silence and not output.is_relative_to(root):
+        raise ValueError(f"Use a report subdirectory of {root}, or add --silence")
     output.mkdir(parents=True, exist_ok=True)
     log = output / "log.txt"
     sources = (args.left, args.right)
@@ -365,7 +444,7 @@ def validate(args):
         completed += 1
 
     records = []
-    for index, name in enumerate(args.scenes):
+    for name in args.scenes:
         folder = output / name
         folder.mkdir(exist_ok=True)
         scene = SCENES / name
@@ -380,11 +459,7 @@ def validate(args):
             render(source, executable, scene, path, args.spp, seed, log)
             completed += 1
             images.append(path)
-        records.append(
-            write_pair(
-                folder, name, index, *images, output, write_pixels=not args.no_pixels_js
-            )
-        )
+        records.append(compare_images(name, *images, output))
 
     progress(steps - 1, "Writing HTML report")
     metadata = {
@@ -395,6 +470,13 @@ def validate(args):
         "sources": sources,
         "scenes": records,
     }
+    report = write_report(output, metadata)
+    progress(steps, str(report))
+    if not args.silence:
+        serve_report(output)
+
+
+def write_report(output, metadata):
     report = output / "index.html"
     # Escape the script end tag when embedding JSON into a document.
     payload = json.dumps(metadata).replace("<", "\\u003c")
@@ -405,18 +487,15 @@ def validate(args):
     (output / "metrics.json").write_text(
         json.dumps(metadata, indent=2) + "\n", encoding="utf-8"
     )
-    progress(steps, str(report))
-    if args.no_pixels_js:
-        serve_report(output, open_browser=not args.silence)
-    elif not args.silence:
-        webbrowser.open(report.as_uri())
+    return report
 
 
 def main():
     args = parse_args()
     try:
         if args.serve_report is not None:
-            serve_report(args.serve_report.resolve(), open_browser=not args.silence)
+            if not args.silence:
+                serve_report(args.serve_report)
         else:
             validate(args)
     except (OSError, ValueError, RuntimeError, ET.ParseError) as error:

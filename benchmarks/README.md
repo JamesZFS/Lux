@@ -95,11 +95,63 @@ Medians of three fresh CPU processes at 8 SPP with eight requested rendering thr
 
 The current host reports `macOS-27.3.1-arm64-arm-64bit-Mach-O`. V1–V2 reports `macOS-27.3.1-arm64-arm-64bit-Mach-O` and S5 reports `macOS-27.2-arm64-arm-64bit-Mach-O`. Compared with V1–V2, the executable fingerprints changed for `lux`. Shared scene inputs changed for `cloud-balls`, `bunny`. Hall now uses `volpath` with an absorbing medium. The other volume scenes use `volpath` where the earlier Lux runs used `simplevolpath`. The results compare cost at a fixed sample count.
 
+## Pre-V3 baseline
+
+Medians of 3 fresh CPU processes at 8 SPP and 8 requested threads. Mitsuba used `scalar_rgb`. [Raw runs](Pre-V3.json) and [bar plot](Pre-V3-barplot.pdf).
+
+| Scene | Lux s | PBRT s | Mitsuba s | Lux MiB | PBRT MiB | Mitsuba MiB |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| cbox | 0.618 | 2.473 | 1.352 | 52.31 | 84.34 | 71.50 |
+| veach-mis | 0.426 | 1.740 | 0.780 | 48.22 | 77.14 | 72.95 |
+| hall | 1.201 | 4.977 | 3.170 | 77.08 | 192.62 | 97.69 |
+| cbox-fog | 0.883 | 2.543 | 2.467 | 52.44 | 82.91 | 72.23 |
+| cloud-balls | 1.317 | 2.943 | 0.943 | 60.45 | 85.91 | 108.45 |
+| bunny | 1.006 | 2.718 | 1.386 | 59.61 | 96.47 | 84.14 |
+
+| Scene | Lux wall vs. VolPath | Lux RSS vs. VolPath | Lux wall vs. S5 | Lux RSS vs. S5 |
+| --- | ---: | ---: | ---: | ---: |
+| cbox | -7.57% | -0.12% | +5.53% | +0.63% |
+| veach-mis | -8.42% | +0.13% | +3.16% | +0.46% |
+| hall | -7.95% | +0.04% | — | — |
+| cbox-fog | -5.68% | -0.03% | — | — |
+| cloud-balls | -8.53% | +0.62% | — | — |
+| bunny | -6.47% | +0.32% | — | — |
+
+Host `macOS-27.3.1-arm64-arm-64bit-Mach-O`. Executable fingerprints changed since VolPath for lux. Shared scene inputs changed for none. Timing measures fixed-sample process cost.
+
+## V3 heterogeneous volumes
+
+Medians of 3 fresh CPU processes at 8 SPP and 8 requested threads. Mitsuba used `scalar_rgb`. [Raw runs](V3.json) and [bar plot](V3-barplot.pdf).
+
+| Scene | Lux s | PBRT s | Mitsuba s | Lux MiB | PBRT MiB | Mitsuba MiB |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| cbox | 0.702 | 2.595 | 1.514 | 52.41 | 83.27 | 72.48 |
+| veach-mis | 0.488 | 1.846 | 0.847 | 49.75 | 76.19 | 73.81 |
+| hall | 1.262 | 5.263 | 3.331 | 78.64 | 192.67 | 93.59 |
+| cbox-fog | 0.929 | 2.625 | 2.643 | 53.89 | 83.80 | 71.69 |
+| cloud-balls | 1.376 | 3.091 | 0.933 | 61.78 | 85.27 | 108.47 |
+| bunny | 1.057 | 2.911 | 1.438 | 60.73 | 97.12 | 81.59 |
+| cbox-smoke | 2.200 | 5.116 | 7.789 | 57.16 | 87.50 | 74.61 |
+| disney-clouds | 9.255 | 8.347 | 37.656 | 75.14 | 101.45 | 174.03 |
+
+| Scene | Lux wall vs. Pre-V3 | Lux RSS vs. Pre-V3 | Lux wall vs. S5 | Lux RSS vs. S5 |
+| --- | ---: | ---: | ---: | ---: |
+| cbox | +13.53% | +0.18% | +19.81% | +0.81% |
+| veach-mis | +14.52% | +3.18% | +18.14% | +3.65% |
+| hall | +5.09% | +2.03% | — | — |
+| cbox-fog | +5.25% | +2.77% | — | — |
+| cloud-balls | +4.45% | +2.20% | — | — |
+| bunny | +5.11% | +1.89% | — | — |
+
+Host `macOS-27.3.1-arm64-arm-64bit-Mach-O`. Executable fingerprints changed since Pre-V3 for lux. Shared scene inputs changed for none. Timing measures fixed-sample process cost.
+
+Direct `.vdb` support was enabled in the Lux build. Both new scenes load the shared NanoVDB grid in Lux and PBRT. Mitsuba loads the corresponding dense VOL grid.
+
 ## Method and limitations
 
 - CPU path tracing at 8 SPP with eight requested rendering threads. Each run is serial. The current benchmark rotates renderer order across the three repeats. No explicit warm-up or cache flush. Background system activity can affect timings.
 - [Measurement code](../scripts/benchmark.py) times process launch through exit, including scene parsing, geometry and acceleration structure builds, transport, EXR output and shutdown. Offline scene conversion, Python analysis and display are excluded. Peak RSS comes from each child's wait4 result in bytes on macOS and KiB on Linux, converted to MiB. This includes shared resident pages and differs from a heap allocation count.
-- Native uses RGB, PCG, Embree and tile scheduling. PBRT v4 uses spectral transport and its own sampler, light selection, acceleration and output pipeline. Both use the same camera and nominal sample budget. San Miguel uses the full film, box filtering and surface path tracing in both. The [development history](../HISTORY.md) describes remaining model differences.
+- Native uses RGB, PCG, Embree and tile scheduling. PBRT v4 uses spectral transport and its own sampler, light selection, acceleration and output pipeline. Both use the same camera and nominal sample budget. San Miguel uses the full film, box filtering and surface path tracing in both. 
 - These results compare cost at fixed SPP. They do not measure time to equal image error. Keep high-SPP correctness checks separate from the benchmark.
 
 ## Repeat at each milestone

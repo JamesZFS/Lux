@@ -1,6 +1,6 @@
 # Scene fixtures
 
-Each scene folder holds `scene.lux`, `scene.pbrt` and `scene.xml`. Lux inputs use JSON syntax. All three inputs specify 64 samples per pixel and use the same film size within a fixture. The reference script uses Mitsuba 3 in `metal_ad_rgb`. The validation script compares against the saved reference EXRs.
+Cross-renderer fixture folders hold `scene.lux`, `scene.pbrt` and `scene.xml`. Lux inputs use JSON syntax. All three inputs specify 64 samples per pixel and use the same film size within a fixture. The reference script uses Mitsuba 3 in `metal_ad_rgb`. The validation script compares against the saved reference EXRs.
 
 | Folder | Scene | Film |
 | --- | --- | --- |
@@ -15,7 +15,10 @@ Each scene folder holds `scene.lux`, `scene.pbrt` and `scene.xml`. Lux inputs us
 | `hall` | Modern Hall | 1024 × 1024 |
 | `cbox-fog` | Cornell Box with homogeneous fog | 1024 × 1024 |
 | `cloud-balls` | Nonoverlapping spherical clouds under a gradient sky | 1280 × 720 |
+| `cloud-concentric` | Concentric spherical cloud, Lux only | 1280 × 720 |
 | `bunny` | Stanford bunny with a glass boundary and jade medium | 1280 × 720 |
+| `cbox-smoke` | Cornell Box with simulated gray smoke above a stone fire pit | 1024 × 1024 |
+| `disney-clouds` | Disney cloud under a blue sky with directional sunlight | 1280 × 720 |
 
 The Cornell Box XML files were converted from the project's Lux geometry. The glass scene's PBRT file was exported by the C++ converter. The third-party surface fixtures use the [PBRT and Mitsuba exports from Benedikt Bitterli](https://benedikt-bitterli.me/resources/), with source and license notices in the scene directories. The two exports share the local `models/` and `textures/` directories. Distinct assets with the same filename have separate names.
 
@@ -115,3 +118,32 @@ Historical experiment with escape-weighted MIS. The table shows the relative red
 | Glossy | +1.07% | +1.05% |
 | Rough | +4.34% | +4.50% |
 | Super Rough | −1.02% | +8.47% |
+
+
+## Heterogeneous volume fixtures
+
+Cornell Box Smoke places Mantaflow smoke above Sebastian Platen’s [Stone Fire Pit](https://polyhaven.com/a/stone_fire_pit) from Poly Haven (CC0). All three renderers use the same mesh and diffuse texture, with a non-emissive material and a flush ceiling light. The [Blender source](cbox-smoke/cbox-smoke.blend) and [bake script](cbox-smoke/bake_smoke.py) use Z-up coordinates. Blender writes the smoke cache in domain-local coordinates, and the conversion places it above the fire pit.
+
+```sh
+blender -b -t 6 --python scenes/cbox-smoke/bake_smoke.py -- scenes/cbox-smoke/scene.lux /tmp/lux-smoke
+build/volume_convert /tmp/lux-smoke/smoke.vdb /tmp/smoke.nvdb /tmp/smoke.vol --translate -.6760577 -.5990385 .0385577
+```
+
+Disney Cloud uses `wdas_cloud_eighth.vdb` from the official [Disney Cloud Data Set](https://disneyanimation.com/resources/clouds/). The scene contains a null boundary, the density field, an environment map and a distant light. The eighth-resolution asset and its density-format conversions are distributed under [the dataset license](disney-clouds/LICENSE.txt). Both fixtures keep gray extinction and use 64 SPP by default. Lux and PBRT share the `.nvdb` density, while Mitsuba reads its trilinear `.vol` equivalent.
+
+```sh
+python scripts/render_references.py --spp-per-pass 256 cbox-smoke 16384
+python scripts/render_references.py --spp-per-pass 128 disney-clouds 512
+python scripts/validate.py -s cbox-smoke disney-clouds -l volpath -r reference --spp 128 --seed 23 --silence --no-pixels-js
+```
+
+| Fixture | Mitsuba reference SPP | Lux − Mitsuba mean luminance | Relative mean difference | Luminance RMSE |
+| --- | ---: | ---: | ---: | ---: |
+| `cbox-smoke` | 16,384 | +0.0000374 | +0.0194% | 0.021813 |
+| `disney-clouds` | 512 | +0.0000165 | +0.0097% | 0.130360 |
+
+Mitsuba uses the finite density grid as a gray camera medium. This avoids the wall bands reproduced with the original null-box interface. Mitsuba `volpath` uses volume emitter sampling in the current scene. The recorded 16,384-SPP smoke reference used phase sampling for lighting inside the smoke. Lux uses volume next-event estimation and ratio tracking.
+
+## Concentric cloud fixture
+
+[scene.lux](cloud-concentric/scene.lux) uses two homogeneous HG media separated by a null sphere at 60% of the outer radius. The cloud fills 80% of the frame height and uses the Cloud Balls sky. The core extinction is 5% of the shell extinction. [heterogeneous.lux](cloud-concentric/heterogeneous.lux) keeps the outer boundary and stores the core and shell densities of 0.05 and 1 in a single NanoVDB grid. The voxel spacing is one hundredth of the outer radius. The integration test compares regional RGB means from the two Lux renders.

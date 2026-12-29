@@ -54,14 +54,6 @@ button:focus-visible, a:focus-visible { outline: 2px solid #92c3ff; }
   <span id="status" role="status"></span>
   <span><a id="lux">Lux EXR</a> · <a id="reference">Reference EXR</a></span>
 </footer>
-<script type="importmap">
-{
-    "imports": {
-        "three": "https://cdn.jsdelivr.net/npm/three@0.183.2/build/three.module.js",
-        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.183.2/examples/jsm/"
-    }
-}
-</script>
 <script type="application/json" id="metadata">__VALIDATION_METADATA__</script>
 <script>
 "use strict";
@@ -76,8 +68,6 @@ const sampleInfo = liveCount === 0 ? "" : ` · ${spp} SPP${liveCount === 1 ? " (
 const viewport = $("viewport");
 let canvas = $("canvas"), index = -1, exposure = 0, difference = false, split = .5;
 let zoom = 1, panX = 0, panY = 0, drag = null, frame = 0, viewer = null;
-const pending = new Map();
-let exrLoader;
 
 const shader = `
 struct State {
@@ -258,69 +248,17 @@ function paint() {
     });
 }
 
-window.validationPixels = (sceneIndex, lux, reference) => pending.get(sceneIndex)?.resolve([lux, reference]);
-
-function loadPixels(sceneIndex) {
-    if (pending.has(sceneIndex)) return pending.get(sceneIndex).promise;
-    const script = document.createElement("script");
-    const entry = {};
-    entry.promise = new Promise((resolve, reject) => {
-        entry.resolve = resolve;
-        script.onerror = () => reject(new Error("Could not load comparison data"));
-        script.onload = () => reject(new Error("Comparison data is missing"));
-    }).finally(() => {
-        pending.delete(sceneIndex);
-        script.remove();
-    });
-    pending.set(sceneIndex, entry);
-    script.src = scenes[sceneIndex].pixels;
-    document.body.append(script);
-    return entry.promise;
-}
-
-function readPixels(payload, {width, height}) {
-    const bytes = Uint8Array.fromBase64 ? Uint8Array.fromBase64(payload)
-        : Uint8Array.from(atob(payload), ch => ch.charCodeAt(0));
-    if (bytes.byteLength !== width * height * 12) throw new Error("Unexpected image payload size");
-    return new Float32Array(bytes.buffer);
-}
-
-function imageUrls(scene, sceneIndex) {
-    return scene.pixels
-        ? [scene.lux_exr, scene.reference_exr]
-        : [`exr/${sceneIndex}/lux.exr`, `exr/${sceneIndex}/reference.exr`];
-}
-
-async function loadExrs(scene, urls) {
+async function loadImages({width, height}, urls) {
     if (location.protocol === "file:")
-        throw new Error("Open this report with validate.py --serve-report <report directory>");
+        throw new Error("Open this report with scripts/validate.py --serve-report");
 
-    exrLoader ??= Promise.all([import("three"), import("three/addons/loaders/EXRLoader.js")])
-        .then(([{FloatType}, {EXRLoader}]) => new EXRLoader().setDataType(FloatType))
-        .catch(error => {
-            exrLoader = undefined;
-            throw new Error("Could not load EXRLoader. Check your internet connection.", {cause: error});
-        });
-    const loader = await exrLoader;
     return Promise.all(urls.map(async url => {
-        const response = await fetch(url);
+        const response = await fetch(`${url}?rgb`);
         if (!response.ok) throw new Error(`Could not load ${url} (HTTP ${response.status})`);
-        const {data, width, height} = loader.parse(await response.arrayBuffer());
-        if (width !== scene.width || height !== scene.height || data.length !== width * height * 4)
-            throw new Error(`Unexpected EXR dimensions or channels in ${url}`);
-
-        // EXRLoader returns bottom-up RGBA. The comparison canvas uses top-down RGB.
-        const rgb = new Float32Array(width * height * 3);
-        for (let y = 0; y < height; y++) {
-            let from = (height - 1 - y) * width * 4;
-            let to = y * width * 3;
-            for (let x = 0; x < width; x++, from += 4, to += 3) {
-                rgb[to] = data[from];
-                rgb[to + 1] = data[from + 1];
-                rgb[to + 2] = data[from + 2];
-            }
-        }
-        return rgb;
+        const buffer = await response.arrayBuffer();
+        if (buffer.byteLength !== width * height * 12)
+            throw new Error(`Unexpected EXR dimensions in ${url}`);
+        return new Float32Array(buffer);
     }));
 }
 
@@ -354,14 +292,12 @@ async function show(next) {
     $("next").disabled = index === scenes.length-1;
     $("metrics").textContent = `Mean signed Δ (${labels[0]} − ${labels[1]}) ${scene.mean_difference.toExponential(3)} · RGB (${
         scene.mean_rgb.map(value => value.toExponential(3)).join(", ")})${sampleInfo}`;
-    const urls = imageUrls(scene, next);
+    const urls = [`_exr/${next}/lux.exr`, `_exr/${next}/reference.exr`];
     [$("lux").href, $("reference").href] = urls;
     $("status").textContent = "Loading linear RGB…";
     refresh();
     try {
-        const images = scene.pixels
-            ? (await loadPixels(next)).map(payload => readPixels(payload, scene))
-            : await loadExrs(scene, urls);
+        const images = await loadImages(scene, urls);
         const renderer = await gpu;
         if (canvas !== display) return;
         if (renderer) {

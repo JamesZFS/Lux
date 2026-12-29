@@ -22,6 +22,7 @@
         </film>
     </sensor>
     <medium type="homogeneous" id="fog">
+        <boolean name="sample_emitters" value="true" />
         <float name="scale" value="1.0" />
         <rgb name="sigma_t" value="0.42 0.42 0.42" />
         <rgb name="albedo" value="0.88 0.88 0.88" />

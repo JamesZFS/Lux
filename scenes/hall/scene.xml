@@ -213,6 +213,7 @@
         <boolean name="face_normals" value="true" />
         <ref id="GlassBSDF" />
         <medium type="homogeneous" name="interior">
+            <boolean name="sample_emitters" value="true" />
             <rgb name="albedo" value="0, 0, 0" />
             <rgb name="sigma_t" value="0.5, 0.2, 0.4" />
         </medium>

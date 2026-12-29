@@ -1,0 +1,59 @@
+{
+  "resolution": [1280, 720],
+  "spp": 64,
+  "depth": 10,
+  "filter": "box",
+  "output": "LuxRender.exr",
+  "camera": {
+    "origin": [0, 4.1, 17.5],
+    "target": [0, 0, 0],
+    "up": [0, 1, 0],
+    "fov": 33,
+    "flipX": true
+  },
+  "phases": {
+    "cloud": {
+      "type": "hg",
+      "g": 0.35
+    }
+  },
+  "media": {
+    "shell": {
+      "type": "homogeneous",
+      "mu_t": 0.65,
+      "albedo": [0.87, 0.92, 0.95],
+      "phase": "cloud"
+    },
+    "core": {
+      "type": "homogeneous",
+      "mu_t": 0.0325,
+      "albedo": [0.87, 0.92, 0.95],
+      "phase": "cloud"
+    }
+  },
+  "materials": {
+    "Boundary": {
+      "type": "null"
+    }
+  },
+  "scene": [
+    {
+      "type": "sphere",
+      "material": "Boundary",
+      "center": [0, 0, 0],
+      "radius": 4.14450397,
+      "interior": "shell"
+    },
+    {
+      "type": "sphere",
+      "material": "Boundary",
+      "center": [0, 0, 0],
+      "radius": 2.48670238,
+      "interior": "core",
+      "exterior": "shell"
+    }
+  ],
+  "environment": {
+    "file": "../cloud-balls/textures/sky-equal-area.exr"
+  }
+}

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lux render validation · $directory</title>
+<style>
+:root { color-scheme: light; font: 14px system-ui, sans-serif; color: #172437; background: #f3f6fb; }
+body { margin: 0; }
+main { margin: 12px auto; padding: 0 12px; max-width: 860px; }
+#toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 8px 14px; padding: 8px 12px; background: #111a26; color: #eef3fb;
+  border: 1px solid #3c4c62; border-radius: 8px; }
+h1 { margin: 0; font-size: inherit; font-weight: 650; }
+#sort { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+#sort a { padding: 5px 9px; color: #d3e6ff; text-decoration: none; background: #22324a;
+  border: 1px solid #526783; border-radius: 5px; }
+#sort a:hover, #sort a[aria-current] { color: #fff; background: #334e73; border-color: #92c3ff; }
+a:focus-visible { outline: 2px solid #3569ab; outline-offset: 2px; }
+#sort a:focus-visible { outline-color: #92c3ff; }
+section { margin-top: 12px; overflow: hidden; background: #fff;
+  border: 1px solid #c5d0df; border-radius: 8px; }
+h2 { margin: 0; padding: 10px 12px; font-size: inherit; font-weight: 650; overflow-wrap: anywhere; }
+table { width: 100%; border-collapse: collapse; text-align: left; }
+th, td { padding: 8px 12px; border-top: 1px solid #e1e7f0; }
+th { font-weight: 650; background: #edf2f9; }
+td { overflow-wrap: anywhere; }
+th:last-child, td:last-child { width: 1%; white-space: nowrap; font-variant-numeric: tabular-nums; }
+td:last-child { color: #485a72; }
+tbody tr:hover { background: #f3f6fb; }
+td a { display: block; color: #254f83; text-decoration: none; }
+td a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+<main>
+  <header id="toolbar">
+    <h1>Lux render validation</h1>
+    <nav id="sort" aria-label="Sort directory">
+      <span>Sort by</span>
+      <a href="?" $date_current>Date modified</a>
+      <a href="?sort=name" $name_current>Name</a>
+    </nav>
+  </header>
+  <section aria-labelledby="directory">
+    <h2 id="directory">$directory</h2>
+    <table>
+      <thead><tr><th scope="col">Name</th><th scope="col">Date modified</th></tr></thead>
+      <tbody>
+$rows
+      </tbody>
+    </table>
+  </section>
+</main>
+</body>
+</html>
