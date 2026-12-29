@@ -16,8 +16,8 @@ RGB Hit::emitted(Vec3 outgoing) const {
     return dot(geometricNormal, outgoing) > 0 ? mesh->emission : RGB{};
 }
 
-Point Hit::offsetOrigin(Vec3 direction) const {
-    return LightReference(*this).offsetOrigin(direction);
+Ray Hit::spawnRay(Vec3 direction) const {
+    return {LightReference(*this).offsetOrigin(direction), direction};
 }
 
 Point LightReference::offsetOrigin(Vec3 direction) const {

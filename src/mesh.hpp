@@ -22,7 +22,7 @@ struct Hit {
 
     float opacity() const;
     RGB emitted(Vec3 outgoing) const;
-    Point offsetOrigin(Vec3 direction) const;
+    Ray spawnRay(Vec3 direction) const;
     Vec3 facingNormal(Vec3 outgoing) const;
     const Medium *mediumAfterCrossing(Vec3 direction, const Medium *current) const;
 };

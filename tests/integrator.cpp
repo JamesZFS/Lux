@@ -86,6 +86,7 @@ TEST_CASE("Integrator factory selects a concrete estimator once per render", "[i
           nullptr);
     CHECK_THROWS_AS(makeIntegrator("plain"), std::invalid_argument);
     CHECK(dynamic_cast<PathIntegrator *>(makeIntegrator("path").get()) != nullptr);
+    CHECK(dynamic_cast<VolPathIntegrator *>(makeIntegrator("volpath").get()) != nullptr);
     CHECK_THROWS_AS(makeIntegrator("unknown"), std::invalid_argument);
 }
 
@@ -199,7 +200,7 @@ TEST_CASE("Volumetric absoprtion of spherical furnace matches the center radianc
     // The vacuum limit has no free-flight variance.
     const int samples = extinction == 0 ? 1 << 12 : 1 << 17;
     const Ray centerRay{{0, 0, 0}, unit({.2f, .3f, 1.f})};
-    for (std::string_view name : {"simplevolpath", "volpath", "volpath-distance-mis"}) {
+    for (std::string_view name : {"simplevolpath", "volpath"}) {
         DYNAMIC_SECTION(name) {
             const auto integrator = makeIntegrator(name, settings);
             IndependentSampler rng(43, 0, 0);

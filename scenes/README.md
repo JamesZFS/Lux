@@ -103,10 +103,10 @@ python scripts/validate.py --scenes cbox-fog --spp 512 --seed 29 --left simplevo
 
 ```sh
 python scripts/render_references.py --spp-per-pass 256 veach-mis-fog 4096
-python scripts/validate.py -s veach-mis-fog -l volpath -r volpath-distance-mis --spp 64 --seed 23 --silence
+python scripts/validate.py -s veach-mis-fog -l volpath -r reference --spp 64 --seed 23 --silence
 ```
 
-Relative reduction in linear luminance RMSE against the 4,096-SPP Mitsuba `volpath` reference when including escape probabilities in MIS. The plate masks come from first-hit Lux renders and exclude a two-pixel margin at the edges.
+Historical experiment with escape-weighted MIS. The table shows the relative reduction in linear luminance RMSE against the 4,096-SPP Mitsuba `volpath` reference. Current Lux builds use directional MIS. The plate masks come from first-hit Lux renders and exclude a two-pixel margin at the edges.
 
 | Region | Seed 23 | Seed 29 |
 | --- | ---: | ---: |

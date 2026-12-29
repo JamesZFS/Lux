@@ -157,8 +157,8 @@ std::optional<EmitterRecord> SphereMesh::sample(const LightReference &reference,
     Vec3 wi = Frame(unit(toCenter))
                   .world({sine * std::cos(azimuth), sine * std::sin(azimuth), 1 - offsetCos});
     float density = 1 / (2 * pi * height);
+    // Cone sampling gives a direction. The shadow ray must reach the sphere and stop there.
     return EmitterRecord{wi, emission / density, density, {reference.offsetOrigin(wi), wi}, this};
-    // ? Why do we need to track the shadowTarget for sphere light
 }
 
 float SphereMesh::pdf(Point origin, const Hit &lightHit) const {
@@ -658,7 +658,7 @@ float Scene::lightPdf(Point origin, const Hit &lightHit) const {
 }
 
 float Scene::visibility(const EmitterRecord &sample) const {
-    return traceShadow(sample.shadowRay, sample.shadowTarget, nullptr, false).transmittance.r;
+    return shadowTransmittance<false>(sample, nullptr).r;
 }
 
 bool Scene::occluded(Ray r) const {
@@ -668,52 +668,43 @@ bool Scene::occluded(Ray r) const {
 }
 
 float Scene::visibility(Ray ray) const {
-    return traceShadow(ray, nullptr, nullptr, false).transmittance.r;
+    return shadowTransmittance<false>(ray, nullptr, nullptr).r;
 }
 
-RGB Scene::shadowTransmittance(const EmitterRecord &sample, const Medium *medium,
-                               bool trackMedia) const {
-    return traceShadow(sample, medium, trackMedia).transmittance;
+template <bool trackMedia>
+RGB Scene::shadowTransmittance(const EmitterRecord &sample, const Medium *medium) const {
+    return shadowTransmittance<trackMedia>(sample.shadowRay, sample.shadowTarget, medium);
 }
 
-ShadowConnection Scene::traceShadow(const EmitterRecord &sample, const Medium *medium,
-                                    bool trackMedia) const {
-    return traceShadow(sample.shadowRay, sample.shadowTarget, medium, trackMedia);
-}
-
-ShadowConnection Scene::traceShadow(Ray ray, const Mesh *target, const Medium *medium,
-                                    bool trackMedia) const {
-    if (!target && !medium && !hasTransparentSurfaces)
-        return {RGB::gray(occluded(ray) ? 0.f : 1.f)};
+template <bool trackMedia>
+RGB Scene::shadowTransmittance(Ray ray, const Mesh *target, const Medium *medium) const {
+    if (!target && (!trackMedia || !medium) && !hasTransparentSurfaces)
+        return RGB::gray(occluded(ray) ? 0.f : 1.f);
 
     const float speed = length(ray.direction);
     const Vec3 direction = ray.direction / speed;
-    ShadowConnection connection{RGB::gray(1)};
+    RGB transmittance = RGB::gray(1);
     float previousDistance = 0;
     const auto traverseMedium = [&](float distance) {
-        if (!medium)
-            return;
-        const RGB tr = medium->transmittance((distance - previousDistance) * speed);
-        connection.transmittance *= tr;
-        // Each segment draws a new channel for the equal RGB free-flight mixture.
-        connection.escapeProbability *= (double(tr.r) + tr.g + tr.b) / 3;  // ? this is very medium-implementation-dependent
+        if (medium)
+            transmittance *= medium->transmittance((distance - previousDistance) * speed);
+        previousDistance = distance;
     };
     Hit hit;
     while (intersect(ray, hit)) {
-        traverseMedium(hit.distance);
+        if constexpr (trackMedia)
+            traverseMedium(hit.distance);
         if (hit.mesh == target)
-            return connection;
+            return transmittance;
 
         const float cosine = std::clamp(dot(hit.facingNormal(-direction), -direction), 0.f, 1.f);
         const float opacity = hit.opacity();
-        connection.transmittance *=
-            RGB::gray(1 - opacity) +
-            hit.mesh->material->straightThroughTransmittance(cosine) * opacity;
-        if (connection.transmittance.maxChannel() == 0)
+        transmittance *= RGB::gray(1 - opacity) +
+                         hit.mesh->material->straightThroughTransmittance(cosine) * opacity;
+        if (transmittance.maxChannel() == 0)
             return {};
-        if (trackMedia)
+        if constexpr (trackMedia)
             medium = hit.mediumAfterCrossing(direction, medium);
-        previousDistance = hit.distance;
         // Preserve the sampled ray and endpoint, including for sphere-light connections.
         ray.minimum = std::nextafter(hit.distance, infinity);
         if (ray.minimum >= ray.limit)
@@ -721,9 +712,13 @@ ShadowConnection Scene::traceShadow(Ray ray, const Mesh *target, const Medium *m
     }
     if (target)
         return {};
-    traverseMedium(ray.limit);
-    return connection;
+    if constexpr (trackMedia)
+        traverseMedium(ray.limit);
+    return transmittance;
 }
+
+template RGB Scene::shadowTransmittance<false>(const EmitterRecord &, const Medium *) const;
+template RGB Scene::shadowTransmittance<true>(const EmitterRecord &, const Medium *) const;
 
 bool Scene::intersect(Ray r, Hit &out) const {
     RTCRayHit query{};

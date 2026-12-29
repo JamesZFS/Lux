@@ -30,6 +30,7 @@ if(BUILD_TESTING)
   add_executable(unittest
     tests/basic.cpp
     tests/bsdf.cpp
+    tests/chi2test.cpp
     tests/film.cpp
     tests/integrator.cpp
     tests/medium.cpp

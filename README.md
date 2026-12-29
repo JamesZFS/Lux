@@ -39,7 +39,6 @@ Lux saves linear RGB EXRs with 16-bit half channels by default. Values beyond th
 | path | Default for surface scenes. BSDF and light sampling with power-heuristic MIS |
 | simplevolpath | Forward-only sampling of free flights, phase functions and BSDFs |
 | volpath | Default for scenes with media. Surface and volume next-event estimation with MIS |
-| volpath-distance-mis | Same sampler as `volpath`, with segment escape probabilities in the MIS weights |
 
 Depth counts scattering events. Straight-through interfaces preserve depth and the previous scattering PDF. A light hit after the last scattering event still contributes. The scene sets maximum depth (fallback 8), overridden by `--depth`. Roulette starts after four events by default. Use `--rr-depth 66` to disable it for the 65-bounce Cornell test. The renderer still accepts `--size` for custom renders. Cornell box validations always use 1024 × 1024.
 
@@ -54,7 +53,7 @@ ruff format validation
 
 ## Reading the code
 
-The driver selects a concrete [Integrator](src/integrator.hpp) once per render. Workers call its const virtual `radiance` method. The path integrators share the transport loop in [integrator.cpp](src/integrator.cpp). Use `--integrator simplepath` or `--integrator simplevolpath` to compare against forward sampling at the same depth.
+The driver selects a concrete [Integrator](src/integrator.hpp) once per render. Workers call its const virtual `radiance` method. Each path integrator has its own transport loop in [integrator.cpp](src/integrator.cpp). Use `--integrator simplepath` or `--integrator simplevolpath` to compare against forward sampling at the same depth.
 
 - [Math](src/math.hpp), [sampler](src/sampler.hpp) and [camera](src/camera.hpp) implement affine transforms, local frames, sampling warps and perspective rays. Set a positive lens radius for depth of field.
 - [Scene](src/scene.cpp) owns the Embree backend and interpolates vertex attributes. Direct geometry IDs index meshes. Instance IDs select a shared mesh and a placement transform. The light list has one entry per emitting triangle or sphere plus point sources and the optional environment.
@@ -103,8 +102,6 @@ Define named `phases` and `media` objects in the scene. Phase types are `isotrop
 A mesh or sphere can name an `interior` medium on the side opposite its geometric normal and an `exterior` medium on the side the normal points toward. Omitting either field means vacuum on that side. Set `camera.medium` when the camera starts inside a volume. The `null` material passes the ray through an interface with unchanged direction and no scattering bounce. A dielectric changes the current medium on transmission. For absorbing glass, assign an interior homogeneous medium with `mu_t` equal to the absorption coefficient and `albedo` zero.
 
 Both volume integrators use an equal RGB mixture for free flights, weighting a collision by `T * mu_s` divided by its proposal density and an escape by `T` divided by its proposal probability. `volpath` samples a light at each non-delta surface or volume scattering vertex. Its shadow rays multiply analytic Beer–Lambert transmittance for each medium segment and Fresnel transmission for each thin dielectric. MIS compares the two directional PDFs at the last scattering vertex. See the [volume fixtures](scenes/README.md#homogeneous-volume-fixtures) for regeneration and reference rendering.
-
-`volpath` uses directional MIS weights. `volpath-distance-mis` multiplies the continuation’s phase or BSDF PDF by the probability of reaching the light without a real collision. Lux resamples its RGB channel for each free-flight segment, so the factor is the product of the per-segment RGB mean transmittances. Both the NEE and emitter-hit weights use the same factor. The incoming free flight that sampled the scattering vertex is shared by the two techniques.
 
 ## Scene conversion
 
