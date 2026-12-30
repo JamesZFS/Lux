@@ -189,17 +189,20 @@ RGB VdbMedium::estimateTransmittance(const Ray &ray, float distance, Sampler &rn
                                      TransmittanceEstimator estimator) const {
     RGB estimate = RGB::gray(1);
     const auto extinction = baseCoefficients.mu_t.cast<double>();
-    densityGrid->track(ray, distance, majorantPerDensity, rng, [&](double, double scale) {
-        const RGB64 extinctionRatio = extinction * scale;
-        if (estimator == TransmittanceEstimator::TrackLength) {
-            // A channel survives exactly when its first accepted collision is beyond the segment.
-            const double u = rng.next();
-            estimate *= extinctionRatio.map([u](double ratio) { return u >= ratio; }).cast<float>();
-        } else {
-            estimate *= (1.0 - extinctionRatio).cast<float>();
-        }
-        return estimate.maxChannel() > 0;
-    });
+    densityGrid->track(
+        ray, distance, majorantPerDensity, rng, [&](double, double densityOverMajorant) {
+            const RGB64 extinctionRatio = extinction * densityOverMajorant;
+            if (estimator == TransmittanceEstimator::TrackLength) {
+                // A channel survives exactly when its first accepted collision is beyond the
+                // segment.
+                const double u = rng.next();
+                estimate *=
+                    extinctionRatio.map([u](double ratio) { return u >= ratio; }).cast<float>();
+            } else {
+                estimate *= (1.0 - extinctionRatio).cast<float>();
+            }
+            return estimate.maxChannel() > 0;
+        });
     return estimate;
 }
 
@@ -208,23 +211,25 @@ FreeFlight VdbMedium::sampleFreeFlight(const Ray &ray, float limit, Sampler &rng
     const auto extinction = baseCoefficients.mu_t.cast<double>();
     const auto scattering = baseCoefficients.mu_s.cast<double>();
     const double meanExtinction = extinction.mean();
-    densityGrid->track(ray, limit, majorantPerDensity, rng, [&](double t, double scale) {
-        if (scale == 0)
-            return true;
-        const double realProbability = meanExtinction * scale;
-        // Sample a shared real/null event and weight each RGB coefficient by its proposal.
-        // For gray extinction the real branch reduces to albedo and the null weight is one.
-        if (rng.next() < realProbability) {
-            const double weight = scale / realProbability;
-            flight.weight *= (scattering * weight).cast<float>();
-            flight.distance = float(t);
-            flight.scattered = true;
-            return false;
-        }
-        const double nullProbability = 1 - realProbability;
-        flight.weight *= ((1.0 - extinction * scale) / nullProbability).cast<float>();
-        return flight.weight.maxChannel() > 0;
-    });
+    densityGrid->track(
+        ray, limit, majorantPerDensity, rng, [&](double t, double densityOverMajorant) {
+            if (densityOverMajorant == 0)
+                return true;
+            const double realProbability = meanExtinction * densityOverMajorant;
+            // Sample a shared real/null event and weight each RGB coefficient by its proposal.
+            // For gray extinction the real branch reduces to albedo and the null weight is one.
+            if (rng.next() < realProbability) {
+                const double weight = densityOverMajorant / realProbability;
+                flight.weight *= (scattering * weight).cast<float>();
+                flight.distance = float(t);
+                flight.scattered = true;
+                return false;
+            }
+            const double nullProbability = 1 - realProbability;
+            flight.weight *=
+                ((1.0 - extinction * densityOverMajorant) / nullProbability).cast<float>();
+            return flight.weight.maxChannel() > 0;
+        });
     return flight;
 }
 
