@@ -22,7 +22,9 @@ Ray Hit::spawnRay(Vec3 direction) const {
 
 Point LightReference::offsetOrigin(Vec3 direction) const {
     auto [x, y, z] = position;
-    float epsilon = 2e-6f * std::max({1.f, std::abs(x), std::abs(y), std::abs(z)});
+    const float magnitude = std::max({std::abs(x), std::abs(y), std::abs(z)});
+    // Match Mitsuba's scale-aware float32 surface-origin displacement.
+    const float epsilon = (1500.f * 0x1p-24f) * (1 + magnitude);
     return position + normal * std::copysign(epsilon, dot(normal, direction));
 }
 

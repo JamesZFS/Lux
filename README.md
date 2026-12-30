@@ -87,6 +87,8 @@ For a one-sided uniform area light, `power` is total emitted flux Φ and Lux com
 
 Use linear [R, G, B] triples for `reflectance`, `power`, `emission`, `environment` and `intensity`. A single number is shorthand for three equal values. Light values can exceed one. For example, the Cornell panel has `"emission": [17, 12, 4]`. Camera FOV spans the shorter image axis, with optional `flipX`, `radius` and axial `focus`. The pixel filter is box or a radius-one separable triangle.
 
+Surface rays use Mitsuba's float32 origin displacement, `1500 * 2^-24 * (1 + max(abs(p)))`, along the geometric normal on the outgoing side, for both BSDF and light-connection rays. Volume scattering points are not displaced. The offset can skip very closely spaced surfaces; matching the reference renderer is not a guarantee of lower physical bias. The shadow-ray endpoint convention is unchanged.
+
 A `conductor` material takes RGB `eta`, RGB `k` and an isotropic GGX `roughness` in (0, 1]. The value is the distribution parameter α. The BSDF samples visible normals and uses correlated Smith masking. Direct illumination samples the visible solid angle of each spherical emitter. See [the Veach scene](scenes/veach-mis/scene.lux).
 
 A mesh can reference an external PLY or OBJ through `file` instead of inline positions and indices. Asset paths resolve relative to the JSON file. `matrix` is a column-major affine 4 × 4 transform. An `instances` array supplies placement matrices for a shared prototype. Masked or instanced emitters are unsupported.

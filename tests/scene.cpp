@@ -119,6 +119,22 @@ TEST_CASE("Hit interpolates vertex attributes at the wall center", "[scene][hit]
     CHECK(dot(h.shadingNormal, h.geometricNormal) == Approx(1));
 }
 
+TEST_CASE("Surface rays use the scale-aware Mitsuba origin offset", "[scene][hit]") {
+    const auto light = makePointLight({0, 0, 2}, RGB::gray(1));
+    for (float x : {0.f, 10.f, -100.f}) {
+        CAPTURE(x);
+        const Hit hit{0, {x, 0, 1}, z, z, {}, nullptr};
+        const float epsilon = (1500.f * 0x1p-24f) * (1 + std::max(1.f, std::abs(x)));
+        CHECK(hit.spawnRay(z).origin.z == Approx(1 + epsilon).epsilon(0).margin(1e-7));
+        CHECK(hit.spawnRay(-z).origin.z == Approx(1 - epsilon).epsilon(0).margin(1e-7));
+        auto sample = light->sample(hit, {});
+        REQUIRE(sample);
+        CHECK(sample->shadowRay.origin.z == Approx(1 + epsilon).epsilon(0).margin(1e-7));
+    }
+    const LightReference volume(Point{0, 0, 1});
+    CHECK(volume.offsetOrigin(z).z == 1);
+}
+
 TEST_CASE("Scene limits occlusion to the ray segment", "[scene]") {
     Scene scene("scenes/cbox/scene.lux");
     Ray ray{{-.8f, 1, 0}, {-1, 0, 0}};
