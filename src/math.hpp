@@ -23,9 +23,15 @@ struct Vec3 {
 
     Vec3 operator-(Vec3 b) const { return *this + -b; }
 
+    Vec3 operator*(Vec3 b) const { return {x * b.x, y * b.y, z * b.z}; }
+
+    Vec3 operator/(Vec3 b) const { return {x / b.x, y / b.y, z / b.z}; }
+
     Vec3 operator*(float s) const { return {x * s, y * s, z * s}; }
 
     Vec3 operator/(float s) const { return *this * (1 / s); }
+
+    friend Vec3 operator*(float s, Vec3 v) { return v * s; }
 };
 
 struct Point {

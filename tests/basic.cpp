@@ -31,6 +31,9 @@ TEST_CASE("Vec3 operations use a right handed basis", "[basic][math]") {
     CHECK(close(cross(x, y), z));
     CHECK(dot(x, y) == 0);
     CHECK(close(unit(x * 4), x));
+    CHECK(close(Vec3{2, 4, 8} * Vec3{3, 2, .5f}, {6, 8, 4}));
+    CHECK(close(Vec3{2, 4, 8} / Vec3{2, 1, 4}, {1, 4, 2}));
+    CHECK(close(2 * y, {0, 2, 0}));
     CHECK_THROWS_AS(unit({}), std::invalid_argument);
 }
 
@@ -180,5 +183,13 @@ TEST_CASE("RGB multiplies channels independently and detects invalid samples", "
     CHECK(c.finite());
     c /= 2;
     CHECK(c == RGB{.5f, .25f, 2});
+    CHECK(c.minChannel() == .25f);
+    CHECK(c.mean() == Approx(2.75f / 3));
+    CHECK((2 * tint) == RGB{.5f, 1, 2});
+    CHECK((c / c) == RGB::gray(1));
+    CHECK((c - c) == RGB{});
+    const auto almostWhite = RGB::gray(1).cast<double>() * (1 - 0x1p-30);
+    CHECK((1.0 - almostWhite).cast<float>() == RGB::gray(0x1p-30f));
+    CHECK(tint.map([](float value) { return value * value; }) == RGB{.0625f, .25f, 1});
     CHECK_FALSE((RGB{1, infinity, 0}.finite()));
 }

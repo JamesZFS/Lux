@@ -160,9 +160,9 @@ VdbMedium::VdbMedium(const std::filesystem::path &file, const std::string &gridN
     : densityGrid(std::make_unique<Grid>(file, gridName)),
       baseCoefficients{mu_t, mu_t * albedo, {}}, scatteringPhase(std::move(phase)),
       majorantPerDensity(majorantScale * mu_t.maxChannel()) {
-    if (!mu_t.finite() || std::min({mu_t.r, mu_t.g, mu_t.b}) < 0)
+    if (!mu_t.finite() || mu_t.minChannel() < 0)
         throw std::invalid_argument("Expected nonnegative finite mu_t");
-    if (!albedo.finite() || std::min({albedo.r, albedo.g, albedo.b}) < 0 || albedo.maxChannel() > 1)
+    if (!albedo.finite() || albedo.minChannel() < 0 || albedo.maxChannel() > 1)
         throw std::invalid_argument("Medium albedo must be in [0, 1]");
     if (!scatteringPhase)
         throw std::invalid_argument("A medium needs a phase function");
@@ -178,9 +178,7 @@ MediumCoefficients VdbMedium::lookup(Point position) const {
     const auto [density, bound] = densityGrid->valueAndBound(position);
     const auto mu_t = baseCoefficients.mu_t * float(density);
     const auto rate = float(majorantPerDensity * bound);
-    return {mu_t,
-            baseCoefficients.mu_s * float(density),
-            {rate - mu_t.r, rate - mu_t.g, rate - mu_t.b}};
+    return {mu_t, baseCoefficients.mu_s * float(density), rate - mu_t};
 }
 
 const PhaseFunction &VdbMedium::phase() const {
@@ -190,14 +188,15 @@ const PhaseFunction &VdbMedium::phase() const {
 RGB VdbMedium::estimateTransmittance(const Ray &ray, float distance, Sampler &rng,
                                      TransmittanceEstimator estimator) const {
     RGB estimate = RGB::gray(1);
-    const auto [r, g, b] = baseCoefficients.mu_t;
+    const auto extinction = baseCoefficients.mu_t.cast<double>();
     densityGrid->track(ray, distance, majorantPerDensity, rng, [&](double, double scale) {
+        const RGB64 extinctionRatio = extinction * scale;
         if (estimator == TransmittanceEstimator::TrackLength) {
             // A channel survives exactly when its first accepted collision is beyond the segment.
             const double u = rng.next();
-            estimate *= RGB{float(u >= r * scale), float(u >= g * scale), float(u >= b * scale)};
+            estimate *= extinctionRatio.map([u](double ratio) { return u >= ratio; }).cast<float>();
         } else {
-            estimate *= RGB{float(1 - r * scale), float(1 - g * scale), float(1 - b * scale)};
+            estimate *= (1.0 - extinctionRatio).cast<float>();
         }
         return estimate.maxChannel() > 0;
     });
@@ -206,25 +205,24 @@ RGB VdbMedium::estimateTransmittance(const Ray &ray, float distance, Sampler &rn
 
 FreeFlight VdbMedium::sampleFreeFlight(const Ray &ray, float limit, Sampler &rng) const {
     FreeFlight flight{limit, RGB::gray(1), false};
-    const auto [r, g, b] = baseCoefficients.mu_t;
-    const auto [sr, sg, sb] = baseCoefficients.mu_s;
+    const auto extinction = baseCoefficients.mu_t.cast<double>();
+    const auto scattering = baseCoefficients.mu_s.cast<double>();
+    const double meanExtinction = extinction.mean();
     densityGrid->track(ray, limit, majorantPerDensity, rng, [&](double t, double scale) {
         if (scale == 0)
             return true;
-        const double realProbability = ((double(r) + g + b) / 3) * scale;
+        const double realProbability = meanExtinction * scale;
         // Sample a shared real/null event and weight each RGB coefficient by its proposal.
         // For gray extinction the real branch reduces to albedo and the null weight is one.
         if (rng.next() < realProbability) {
             const double weight = scale / realProbability;
-            flight.weight *= RGB{float(sr * weight), float(sg * weight), float(sb * weight)};
+            flight.weight *= (scattering * weight).cast<float>();
             flight.distance = float(t);
             flight.scattered = true;
             return false;
         }
         const double nullProbability = 1 - realProbability;
-        flight.weight *=
-            RGB{float((1 - r * scale) / nullProbability), float((1 - g * scale) / nullProbability),
-                float((1 - b * scale) / nullProbability)};
+        flight.weight *= ((1.0 - extinction * scale) / nullProbability).cast<float>();
         return flight.weight.maxChannel() > 0;
     });
     return flight;
