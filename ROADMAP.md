@@ -35,9 +35,9 @@ The [scene inventory](scenes/README.md) documents Contemporary Bathroom, Country
 
 ## V1–V5 · Participating media
 
-The following breakdown is proposed. Decide the detailed validation scenes and tolerances as each stage begins.
+The table lists planned transport features and suggested ways to check them.
 
-| Stage | Implementation | What to establish before moving on |
+| Stage | Implementation | Suggested checks |
 | --- | --- | --- |
 | V1 · Homogeneous transport | Introduce `Medium`, homogeneous coefficients, medium boundaries, analytic transmittance and exponential free flights. Define how RGB channel selection affects event and escape weights. | Recover the surface renderer in vacuum. Check attenuation and escape probabilities against analytic values. |
 | V2 · Volumetric path tracing | Add isotropic and Henyey–Greenstein phase functions, a forward-only `simplevolpath` reference, and `volpath` with NEE and MIS at volume and surface vertices. | Verify phase sampling and direction conventions. Compare Cornell Box Fog, Cloud Balls and Bunny against Mitsuba. |
@@ -69,6 +69,8 @@ These are independent study topics, with no dependency on completing them before
 GPU execution and spectral transport remain longer-term possibilities outside the current RGB CPU roadmap.
 
 ## Validation practice
+
+Run renderer benchmarks and scene validation reports only when requested. The user manages the records in `benchmarks/` and `results/`.
 
 Use Catch2 for fundamental classes and sampling primitives. Generate Mitsuba 3 reference images in `metal_ad_rgb` with `scripts/render_references.py`. Use `scalar_rgb` for CPU benchmarks. Leave the variant unspecified in other Mitsuba render commands. Default to 64 SPP and keep Cornell Box fixtures at 1024 × 1024. The [scene inventory](scenes/README.md) lists the paired inputs, outputs and material differences. The validation suite will be rebuilt separately.
 

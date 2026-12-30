@@ -2,8 +2,10 @@
 #include "math.hpp"
 #include "rgb.hpp"
 #include "sampler.hpp"
+#include <array>
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
+#include <vector>
 
 using namespace lux;
 using Catch::Approx;
@@ -111,6 +113,47 @@ TEST_CASE("IndependentSampler streams repeat by seed, pixel and sample", "[basic
         CHECK(p.y >= 0);
         CHECK(p.x < 1);
     }
+}
+
+TEST_CASE("IndependentSampler decorrelates neighboring pixel sample means", "[basic][sampler]") {
+    constexpr int width = 128, height = 128, stride = 1280, spp = 64, dimensions = 8;
+    std::vector<std::array<double, dimensions>> means(width * height);
+    for (int y = 0; y < height; ++y)
+        for (int x = 0; x < width; ++x)
+            for (int sample = 0; sample < spp; ++sample) {
+                IndependentSampler rng(23, y * stride + x, sample);
+                for (int d = 0; d < dimensions; ++d)
+                    means[y * width + x][d] += (rng.next() - .5) / spp;
+            }
+
+    for (int d = 0; d < dimensions; ++d)
+        for (int offset : {1, width}) {
+            double sumA = 0, sumB = 0, sumAA = 0, sumBB = 0, sumAB = 0;
+            int n = 0;
+            for (int y = 0; y < height - (offset == width); ++y)
+                for (int x = 0; x < width - (offset == 1); ++x) {
+                    int i = y * width + x;
+                    double a = means[i][d], b = means[i + offset][d];
+                    sumA += a;
+                    sumB += b;
+                    sumAA += a * a;
+                    sumBB += b * b;
+                    sumAB += a * b;
+                    ++n;
+                }
+            double correlation = (n * sumAB - sumA * sumB) /
+                                 std::sqrt((n * sumAA - sumA * sumA) * (n * sumBB - sumB * sumB));
+            CAPTURE(d, offset, correlation);
+            CHECK(std::abs(correlation) < .035);
+        }
+}
+
+TEST_CASE("IndependentSampler uses all bits of the pixel and sample key", "[basic][sampler]") {
+    IndependentSampler a(23, 0, 0), b(23, 1u << 31, 0), c(23, 0, 1u << 31);
+    auto first = a.pair();
+    auto highPixel = b.pair(), highSample = c.pair();
+    CHECK((first.x != highPixel.x || first.y != highPixel.y));
+    CHECK((first.x != highSample.x || first.y != highSample.y));
 }
 
 TEST_CASE("Sampling warps produce unit lengths and expected mean cosines", "[basic][sampler]") {

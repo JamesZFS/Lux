@@ -48,7 +48,16 @@ DIRECTORY_HTML = Template(
 
 def parse_args():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("-s", "--scenes", nargs="+", default=["cbox", "bathroom"])
+    scenes = parser.add_mutually_exclusive_group()
+    scenes.add_argument(
+        "-s", "--scenes", nargs="+", help="Scenes to validate. Default: cbox bathroom."
+    )
+    scenes.add_argument(
+        "--all",
+        dest="all_scenes",
+        action="store_true",
+        help="Select every scene with the inputs required by --left and --right.",
+    )
     parser.add_argument(
         "--seed", type=int, help="Seed for live renders. Omit to generate one."
     )
@@ -89,6 +98,8 @@ def parse_args():
     )
     args = parser.parse_args()
     if args.serve_report is not None:
+        if args.all_scenes:
+            parser.error("--all cannot be used with --serve-report")
         if args.left is not None or args.right is not None:
             parser.error("--serve-report cannot select image sources")
         return args
@@ -96,17 +107,31 @@ def parse_args():
         parser.error("--spp must be positive")
     if args.seed is not None and not 0 <= args.seed <= MAX_SEED:
         parser.error(f"--seed must be between 0 and {MAX_SEED}")
-    args.scenes = list(dict.fromkeys(args.scenes))
     args.left = args.left or "lux"
     args.right = args.right or "reference"
     required_files = sorted(
         {SOURCE_FILES.get(side, "scene.lux") for side in (args.left, args.right)}
     )
+
+    def has_inputs(directory):
+        return all((directory / filename).is_file() for filename in required_files)
+
+    if args.all_scenes:
+        args.scenes = sorted(
+            directory.name for directory in SCENES.iterdir() if has_inputs(directory)
+        )
+        if not args.scenes:
+            parser.error(
+                f"No scenes contain {' and '.join(required_files)} under scenes/"
+            )
+        return args
+
+    args.scenes = list(dict.fromkeys(args.scenes or ["cbox", "bathroom"]))
     for name in args.scenes:
         if (
             name in {".", ".."}
             or Path(name).name != name
-            or not all((SCENES / name / scene).is_file() for scene in required_files)
+            or not has_inputs(SCENES / name)
         ):
             parser.error(
                 f"Scene {name!r} must contain {' and '.join(required_files)} under scenes/"

@@ -3,9 +3,13 @@
         {
             "name": "Mac",
             "includePath": [
-                "${workspaceFolder}/**"
+                "${workspaceFolder}/**",
+                "${workspaceFolder}/third_party/openvdb/nanovdb/**",
+                "${workspaceFolder}/third_party/openvdb/openvdb/**"
             ],
-            "defines": [],
+            "defines": [
+                "LUX_WITH_OPENVDB"
+            ],
             "compilerPath": "/usr/bin/clang",
             "cStandard": "gnu23",
             "cppStandard": "gnu++23",

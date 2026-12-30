@@ -157,6 +157,8 @@ python3 tools/format_lux.py scenes/*/scene.lux
 
 ## Scene fixtures
 
+Benchmarks and scene validation reports are run on request. The user manages `benchmarks/` and `results/`, including benchmark records, plots and validation reports.
+
 The [scene inventory](scenes/README.md) lists the paired Lux, Mitsuba 3 and PBRT inputs and their 64-SPP OpenEXR outputs. Generate Mitsuba references with `scripts/render_references.py` in `metal_ad_rgb`. Volume references use Mitsuba’s `volpath` integrator. CPU benchmarks use `scalar_rgb`. Other Mitsuba render commands use Mitsuba’s configured default.
 
 ```sh
@@ -168,6 +170,8 @@ The default comparison uses the scene’s Lux integrator on the left and `scenes
 ```sh
 .venv/bin/python scripts/validate.py -s cbox --left path --right mitsuba --spp 64 --silence
 ```
+
+Use `--all` to validate every scene with the files required by the selected image sources.
 
 Omit `--silence` to start the localhost server and open the new report. Use `--serve-report` to bring up the directory listing for `results/validation/` without rendering. The listing shows the most recently modified entries first and can also sort by name. Pass a report's relative directory to open it directly. Either command serves every report under the same root, including nested reports. The terminal prints the URL, and **Ctrl+C** stops the server. With `--silence`, validation writes the report and exits without starting a server or opening a browser. Use a subdirectory of `results/validation/` for custom output you want to serve.
 

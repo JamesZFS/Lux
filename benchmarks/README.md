@@ -154,7 +154,9 @@ Direct `.vdb` support was enabled in the Lux build. Both new scenes load the sha
 - Native uses RGB, PCG, Embree and tile scheduling. PBRT v4 uses spectral transport and its own sampler, light selection, acceleration and output pipeline. Both use the same camera and nominal sample budget. San Miguel uses the full film, box filtering and surface path tracing in both. 
 - These results compare cost at fixed SPP. They do not measure time to equal image error. Keep high-SPP correctness checks separate from the benchmark.
 
-## Repeat at each milestone
+## Run a benchmark on request
+
+The user manages this benchmark archive and the run logs in `results/`. Run benchmarks and update records or plots only when requested.
 
 Build Release and install the [scene assets](../scenes/README.md). Run from the project root on an otherwise idle machine.
 

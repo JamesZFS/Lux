@@ -14,7 +14,14 @@ class Sampler {
 };
 
 class IndependentSampler final : public Sampler {
-    uint64_t state = 0, increment;
+    uint64_t state, increment;
+
+    // SplitMix64's bijective finalizer: avalanche both halves of a packed path key.
+    static uint64_t mix(uint64_t value) {
+        value = (value ^ (value >> 30)) * 0xbf58476d1ce4e5b9ULL;
+        value = (value ^ (value >> 27)) * 0x94d049bb133111ebULL;
+        return value ^ (value >> 31);
+    }
 
     uint32_t bits() {
         auto old = state;
@@ -24,10 +31,13 @@ class IndependentSampler final : public Sampler {
 
   public:
     IndependentSampler(uint64_t seed, uint32_t pixel, uint32_t sample) {
-        increment = 2 * ((uint64_t(pixel) << 32) | sample) + 1;
-        bits();
-        state += seed;
-        bits();
+        const uint64_t key = (uint64_t(pixel) << 32) | sample;
+        // A PCG stream accepts any initial state. Hash the entire path key rather
+        // than warming up from a common seed with linearly related increments.
+        // For each seed, the initial state is a permutation of all 64-bit keys.
+        // The offset also keeps seed zero from sharing the stream hash.
+        state = mix(key + mix(seed + 0x9e3779b97f4a7c15ULL));
+        increment = (mix(key) << 1) | 1;
     }
 
     float next() override { return float(bits() >> 8) * 0x1p-24f; }
