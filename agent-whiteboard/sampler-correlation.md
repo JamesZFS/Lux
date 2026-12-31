@@ -82,21 +82,23 @@ The raw numerical measurements are in [sampler-correlation.json](sampler-correla
 The C++ sampler regression tests directly check neighbor correlations in
 a 128 x 128 crop with a 1280 pixel stride, 64 samples and the first eight
 dimensions, and check the formerly aliased high pixel bit. To regenerate
-the plot from the preserved renders (using numpy, matplotlib, OpenEXR):
+the plot from the preserved renders, use NumPy, Matplotlib, and OpenEXR.
+Set `diagnostic_dir` to the location of the diagnostic inputs, outside
+`results/validation/`.
 
 ```sh
+diagnostic_dir=/path/to/sampler-correlation
 python scripts/diagnose_sampler.py \
-  --before results/validation/sampler-correlation/before.exr \
-  --after results/validation/sampler-correlation/after.exr \
-  --original results/validation/sampler-correlation/user-original.exr \
+  --before "$diagnostic_dir/before.exr" \
+  --after "$diagnostic_dir/after.exr" \
+  --original "$diagnostic_dir/user-original.exr" \
   --reference scenes/veach-mis-fog/reference.exr \
-  --output results/validation/sampler-correlation
+  --output "$diagnostic_dir"
 ```
 
 The Python diagnostic reimplements both constructors and the unchanged
 PCG output transform; the C++ regression exercises the actual sampler.
-The EXRs are preserved under the local validation directory; the submitted
-`scenes/veach-mis-fog/LuxRender.exr` is unchanged.
+The diagnostic uses the preserved EXRs in `diagnostic_dir` as inputs.
 
 ## Validation caveat
 

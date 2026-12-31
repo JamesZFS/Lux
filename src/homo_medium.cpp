@@ -42,7 +42,7 @@ RGB HomogeneousMedium::estimateTransmittance(const Ray &, float distance, Sample
     return transmittance(distance);
 }
 
-FreeFlight HomogeneousMedium::sampleFreeFlight(const Ray &, float limit, Sampler &rng) const {
+FreeFlightRecord HomogeneousMedium::sampleFreeFlight(const Ray &, float limit, Sampler &rng) const {
     const auto [r, g, b] = coefficients.mu_t;
     if (r == 0 && g == 0 && b == 0)
         return {limit, RGB::gray(1), false};

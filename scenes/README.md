@@ -1,6 +1,6 @@
 # Scene fixtures
 
-Cross-renderer fixture folders hold `scene.lux`, `scene.pbrt` and `scene.xml`. Lux inputs use JSON syntax. All three inputs specify 64 samples per pixel and use the same film size within a fixture. The reference script uses Mitsuba 3 in `metal_ad_rgb`. For requested scene validation, the comparison script uses saved reference EXRs and writes reports to `results/`. The user manages those reports.
+Cross-renderer fixture folders hold `scene.lux`, `scene.pbrt` and `scene.xml`. Lux inputs use JSON syntax. All three inputs specify 64 samples per pixel and use the same film size within a fixture. The reference script uses Mitsuba 3 in `metal_ad_rgb`. For requested scene validation, `scripts/validate.py` uses saved reference EXRs and writes reports under `results/validation/` by default. This directory is reserved for that script’s reports, which the user manages.
 
 | Folder | Scene | Film |
 | --- | --- | --- |

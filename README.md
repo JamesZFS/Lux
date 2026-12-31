@@ -167,7 +167,7 @@ The [scene inventory](scenes/README.md) lists the paired Lux, Mitsuba 3 and PBRT
 .venv/bin/python scripts/validate.py -s cbox bathroom --spp 64 --seed 123 --silence
 ```
 
-The default comparison uses the scene’s Lux integrator on the left and `scenes/<name>/reference.exr` on the right. Select either side with `--left` or `--right`. Each accepts a Lux integrator name, `lux` for the scene default, `pbrt`, `mitsuba`, or `reference`. Live renders use the requested SPP. The report saves both image links, the render log, and signed linear RGB metrics under `results/validation/`. Omit `--seed` to generate and record a seed. The script needs NumPy and OpenEXR in its Python environment.
+The default comparison uses the scene’s Lux integrator on the left and `scenes/<name>/reference.exr` on the right. Select either side with `--left` or `--right`. Each accepts a Lux integrator name, `lux` for the scene default, `pbrt`, `mitsuba`, or `reference`. Live renders use the requested SPP. By default, `scripts/validate.py` creates a dated report directory under `results/validation/` with an HTML comparison, any live-rendered EXRs, `log.txt`, and signed linear RGB metrics in `metrics.json`. The comparison links to existing reference EXRs in their scene folders. Reserve `results/validation/` for reports from this script and keep standalone diagnostics elsewhere. Omit `--seed` to generate and record a seed. The script needs NumPy and OpenEXR in its Python environment.
 
 ```sh
 .venv/bin/python scripts/validate.py -s cbox --left path --right mitsuba --spp 64 --silence
@@ -175,7 +175,7 @@ The default comparison uses the scene’s Lux integrator on the left and `scenes
 
 Use `--all` to validate every scene with the files required by the selected image sources.
 
-Omit `--silence` to start the localhost server and open the new report. Use `--serve-report` to bring up the directory listing for `results/validation/` without rendering. The listing shows the most recently modified entries first and can also sort by name. Pass a report's relative directory to open it directly. Either command serves every report under the same root, including nested reports. The terminal prints the URL, and **Ctrl+C** stops the server. With `--silence`, validation writes the report and exits without starting a server or opening a browser. Use a subdirectory of `results/validation/` for custom output you want to serve.
+Omit `--silence` to start the localhost server and open the new report. Use `--serve-report` to bring up the directory listing for `results/validation/` without rendering. The listing shows the most recently modified entries first and can also sort by name. Pass a report's relative directory to open it directly. Either command serves every report under the same root, including nested reports. The terminal prints the URL, and **Ctrl+C** stops the server. With `--silence`, validation writes the report and exits without starting a server or opening a browser. Use a subdirectory of `results/validation/` for a custom `validate.py` report you want to serve.
 
 ```sh
 .venv/bin/python scripts/validate.py --serve-report

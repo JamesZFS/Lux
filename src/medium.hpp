@@ -11,7 +11,7 @@ struct MediumCoefficients {
     RGB mu_t, mu_s, mu_n;
 };
 
-struct FreeFlight {
+struct FreeFlightRecord {
     float distance;
     RGB weight;
     bool scattered;
@@ -27,7 +27,7 @@ class Medium {
     virtual RGB estimateTransmittance(const Ray &ray, float distance, Sampler &rng,
                                       TransmittanceEstimator estimator) const = 0;
     // The limit is a world-space distance along a unit-length ray.
-    virtual FreeFlight sampleFreeFlight(const Ray &ray, float limit, Sampler &rng) const = 0;
+    virtual FreeFlightRecord sampleFreeFlight(const Ray &ray, float limit, Sampler &rng) const = 0;
 };
 
 class HomogeneousMedium final : public Medium {
@@ -41,7 +41,7 @@ class HomogeneousMedium final : public Medium {
     RGB transmittance(float distance) const;
     RGB estimateTransmittance(const Ray &ray, float distance, Sampler &rng,
                               TransmittanceEstimator estimator) const override;
-    FreeFlight sampleFreeFlight(const Ray &ray, float limit, Sampler &rng) const override;
+    FreeFlightRecord sampleFreeFlight(const Ray &ray, float limit, Sampler &rng) const override;
 };
 
 class VdbMedium final : public Medium {
@@ -59,7 +59,7 @@ class VdbMedium final : public Medium {
     const PhaseFunction &phase() const override;
     RGB estimateTransmittance(const Ray &ray, float distance, Sampler &rng,
                               TransmittanceEstimator estimator) const override;
-    FreeFlight sampleFreeFlight(const Ray &ray, float limit, Sampler &rng) const override;
+    FreeFlightRecord sampleFreeFlight(const Ray &ray, float limit, Sampler &rng) const override;
 };
 
 } // namespace lux

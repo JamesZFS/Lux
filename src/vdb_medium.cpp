@@ -206,8 +206,8 @@ RGB VdbMedium::estimateTransmittance(const Ray &ray, float distance, Sampler &rn
     return estimate;
 }
 
-FreeFlight VdbMedium::sampleFreeFlight(const Ray &ray, float limit, Sampler &rng) const {
-    FreeFlight flight{limit, RGB::gray(1), false};
+FreeFlightRecord VdbMedium::sampleFreeFlight(const Ray &ray, float limit, Sampler &rng) const {
+    FreeFlightRecord flight{limit, RGB::gray(1), false};
     const auto extinction = baseCoefficients.mu_t.cast<double>();
     const auto scattering = baseCoefficients.mu_s.cast<double>();
     const double meanExtinction = extinction.mean();
