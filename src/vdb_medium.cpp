@@ -1,5 +1,7 @@
 #include "medium.hpp"
 #include "volume_grid.hpp"
+#include <functional>
+#include <optional>
 #include <vector>
 
 namespace lux {
@@ -93,64 +95,102 @@ struct VdbMedium::Grid {
         return {interpolateDensity(density->getAccessor(), index), cellMaximum[cellIndex(cell)]};
     }
 
-    template <class Visitor>
+    class DDAIterator {
+        const Grid &grid;
+        const nanovdb::Vec3d origin, direction;
+        double current = 0, last;
+        nanovdb::Coord cell, step;
+        nanovdb::Vec3d crossing{infinity};
+
+        void updateCrossing(int axis) {
+            const double face = double(cell[axis]) + (step[axis] > 0 ? cellWidth : 0);
+            crossing[axis] = (face - origin[axis]) / direction[axis];
+        }
+
+      public:
+        struct Segment {
+            double begin, end;
+            float densityMajorant;
+        };
+
+        DDAIterator(const Grid &grid, const Ray &ray, float limit)
+            : grid(grid), origin(grid.density->worldToIndex(
+                              nanovdb::Vec3d(ray.origin.x, ray.origin.y, ray.origin.z))),
+              direction(grid.density->worldToIndexDir(
+                  nanovdb::Vec3d(ray.direction.x, ray.direction.y, ray.direction.z))),
+              last(limit) {
+            for (int axis = 0; axis < 3; ++axis) {
+                if (direction[axis] == 0) {
+                    if (origin[axis] < grid.lower[axis] || origin[axis] > grid.upper[axis]) {
+                        last = current;
+                        return;
+                    }
+                    continue;
+                }
+                const double a = (grid.lower[axis] - origin[axis]) / direction[axis];
+                const double b = (grid.upper[axis] - origin[axis]) / direction[axis];
+                current = std::max(current, std::min(a, b));
+                last = std::min(last, std::max(a, b));
+            }
+            if (current >= last)
+                return;
+
+            cell = nanovdb::Coord::Floor(indexPosition(current)) & ~(cellWidth - 1);
+            const auto lastCell =
+                grid.firstCell + ((grid.cellCount - nanovdb::Coord(1)) << cellLogWidth);
+            for (int axis = 0; axis < 3; ++axis) {
+                // Rounding at the clipped entry point can put it just outside the grid.
+                cell[axis] = std::clamp(cell[axis], grid.firstCell[axis], lastCell[axis]);
+                if (direction[axis] != 0) {
+                    step[axis] = direction[axis] > 0 ? cellWidth : -cellWidth;
+                    updateCrossing(axis);
+                }
+            }
+        }
+
+        // The index-space direction retains the original ray parameterization.
+        nanovdb::Vec3d indexPosition(double t) const { return origin + direction * t; }
+
+        std::optional<Segment> next() {
+            while (current < last) {
+                const double begin = current;
+                const double end = std::min({last, crossing[0], crossing[1], crossing[2]});
+                const auto segmentCell = cell;
+                current = std::max(begin, end);
+                if (end < last) {
+                    // At edges and corners, advance all axes that cross together.
+                    for (int axis = 0; axis < 3; ++axis) {
+                        if (crossing[axis] == end) {
+                            cell[axis] += step[axis];
+                            updateCrossing(axis);
+                        }
+                    }
+                }
+                // A ray starting on a cell face can have a zero-length first interval.
+                if (begin < end)
+                    return Segment{begin, end, grid.cellMaximum[grid.cellIndex(segmentCell)]};
+            }
+            return std::nullopt;
+        }
+    };
+
     void track(const Ray &ray, float limit, double majorantPerDensity, Sampler &rng,
-               Visitor visit) const {
+               const std::function<bool(double t, double density, double majorant)> &visit) const {
         if (majorantPerDensity == 0 || limit <= 0 || maximum == 0)
             return;
 
-        const auto origin =
-            density->worldToIndex(nanovdb::Vec3d(ray.origin.x, ray.origin.y, ray.origin.z));
-        const auto direction = density->worldToIndexDir(
-            nanovdb::Vec3d(ray.direction.x, ray.direction.y, ray.direction.z));
-        double first = 0, last = limit;
-        for (int axis = 0; axis < 3; ++axis) {
-            if (direction[axis] == 0) {
-                if (origin[axis] < lower[axis] || origin[axis] > upper[axis])
-                    return;
-                continue;
-            }
-            const double a = (lower[axis] - origin[axis]) / direction[axis];
-            const double b = (upper[axis] - origin[axis]) / direction[axis];
-            first = std::max(first, std::min(a, b));
-            last = std::min(last, std::max(a, b));
-        }
-        if (first >= last)
-            return;
-
-        auto cell = nanovdb::Coord::Floor(origin + direction * first) & ~(cellWidth - 1);
+        DDAIterator segments(*this, ray, limit);
         const auto accessor = density->getAccessor();
-        const auto pastLastCell = firstCell + (cellCount << cellLogWidth);
-        double begin = first;
-        while (begin < last) {
-            nanovdb::Vec3d crossings(infinity);
-            for (int axis = 0; axis < 3; ++axis) {
-                if (direction[axis] != 0) {
-                    const double face = double(cell[axis]) + (direction[axis] > 0 ? cellWidth : 0);
-                    crossings[axis] = (face - origin[axis]) / direction[axis];
-                }
+        while (const auto segment = segments.next()) {
+            const double majorant = majorantPerDensity * segment->densityMajorant;
+            if (majorant == 0)
+                continue;
+            for (double t = segment->begin + sampleTrackingDistance(majorant, rng);
+                 t < segment->end; t += sampleTrackingDistance(majorant, rng)) {
+                const double localDensity = interpolateDensity(accessor, segments.indexPosition(t));
+                if (!visit(t, localDensity, majorant))
+                    return;
             }
-            const double end = std::min({last, crossings[0], crossings[1], crossings[2]});
-            // A ray starting on a cell face can have a zero-length first interval.
-            const bool insideCells = cell[0] >= firstCell[0] && cell[0] < pastLastCell[0] &&
-                                     cell[1] >= firstCell[1] && cell[1] < pastLastCell[1] &&
-                                     cell[2] >= firstCell[2] && cell[2] < pastLastCell[2];
-            if (begin < end && insideCells) {
-                const double localRate = majorantPerDensity * cellMaximum[cellIndex(cell)];
-                if (localRate > 0) {
-                    for (double t = begin + sampleTrackingDistance(localRate, rng); t < end;
-                         t += sampleTrackingDistance(localRate, rng)) {
-                        const double localDensity =
-                            interpolateDensity(accessor, origin + direction * t);
-                        if (!visit(t, localDensity / localRate))
-                            return;
-                    }
-                }
-            }
-            for (int axis = 0; axis < 3; ++axis)
-                if (crossings[axis] <= end)
-                    cell[axis] += direction[axis] > 0 ? cellWidth : -cellWidth;
-            begin = std::max(begin, end);
         }
     }
 };
@@ -190,8 +230,8 @@ RGB VdbMedium::estimateTransmittance(const Ray &ray, float distance, Sampler &rn
     RGB estimate = RGB::gray(1);
     const auto extinction = baseCoefficients.mu_t.cast<double>();
     densityGrid->track(
-        ray, distance, majorantPerDensity, rng, [&](double, double densityOverMajorant) {
-            const RGB64 extinctionRatio = extinction * densityOverMajorant;
+        ray, distance, majorantPerDensity, rng, [&](double, double density, double majorant) {
+            const RGB64 extinctionRatio = extinction * (density / majorant);
             if (estimator == TransmittanceEstimator::TrackLength) {
                 // A channel survives exactly when its first accepted collision is beyond the
                 // segment.
@@ -212,7 +252,8 @@ FreeFlightRecord VdbMedium::sampleFreeFlight(const Ray &ray, float limit, Sample
     const auto scattering = baseCoefficients.mu_s.cast<double>();
     const double meanExtinction = extinction.mean();
     densityGrid->track(
-        ray, limit, majorantPerDensity, rng, [&](double t, double densityOverMajorant) {
+        ray, limit, majorantPerDensity, rng, [&](double t, double density, double majorant) {
+            const double densityOverMajorant = density / majorant;
             if (densityOverMajorant == 0)
                 return true;
             const double realProbability = meanExtinction * densityOverMajorant;

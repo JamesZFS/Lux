@@ -1,0 +1,155 @@
+{
+  "stage": "Vdb-DDA",
+  "host": "macOS-27.3.1-arm64-arm-64bit-Mach-O",
+  "spp": 8,
+  "threads": 8,
+  "repeat": 3,
+  "mitsuba_variant": "scalar_rgb",
+  "hashes": {
+    "lux": "f1ecb6d5044c8344857475342fe2ae85f99bf72d581ed46e09dfe59561a21c3e",
+    "pbrt": "50c332f593cb11ffafa29abfe69f4769e784504256def79ac1c6d8f62cbecf80",
+    "mitsuba": "33e79ab623af23af083ea0aac65b6122ba052185433571b5379ed2f6b0b8148d"
+  },
+  "results": {
+    "cbox-smoke": {
+      "resolution": [
+        1024,
+        1024
+      ],
+      "lux_depth": 12,
+      "scene_hashes": {
+        "lux": "6ee8567bf244b6f3efbd9336176b00a52737aaccdbd645246c5dd81a09b87c61",
+        "pbrt": "70ec94802ca732150789670c0c037c16fe664e920d46ba884cf96f9f24b4126b",
+        "xml": "2b9aa140d888cdb5653ea9fe66346531d2c6ffd5075f1fd7aa3efeb1403b52d1"
+      },
+      "runs": {
+        "lux": [
+          {
+            "seconds": 2.1168063749792054,
+            "peak_mib": 64.125
+          },
+          {
+            "seconds": 2.108523458999116,
+            "peak_mib": 64.234375
+          },
+          {
+            "seconds": 2.1013077499810606,
+            "peak_mib": 64.234375
+          }
+        ],
+        "pbrt": [
+          {
+            "seconds": 5.050713500007987,
+            "peak_mib": 112.15625
+          },
+          {
+            "seconds": 4.983684999984689,
+            "peak_mib": 112.078125
+          },
+          {
+            "seconds": 4.862026125018019,
+            "peak_mib": 110.953125
+          }
+        ],
+        "mitsuba": [
+          {
+            "seconds": 6.2723499170388095,
+            "peak_mib": 81.921875
+          },
+          {
+            "seconds": 6.0954743750044145,
+            "peak_mib": 79.703125
+          },
+          {
+            "seconds": 6.137000332993921,
+            "peak_mib": 79.953125
+          }
+        ]
+      },
+      "median": {
+        "lux": {
+          "seconds": 2.108523458999116,
+          "peak_mib": 64.234375
+        },
+        "pbrt": {
+          "seconds": 4.983684999984689,
+          "peak_mib": 112.078125
+        },
+        "mitsuba": {
+          "seconds": 6.137000332993921,
+          "peak_mib": 79.953125
+        }
+      }
+    },
+    "disney-clouds": {
+      "resolution": [
+        1280,
+        720
+      ],
+      "lux_depth": 36,
+      "scene_hashes": {
+        "lux": "9f9c459fd41f90c0fb0802da642c463b33255fa49b921bf8fa3005eaca7970fb",
+        "pbrt": "9257d3f9bc60ca961c85123b8938da923c002cceac208b84f51745d578397c27",
+        "xml": "5dbfa4f018dfa143073fa9d4c76a8ca57ef8d15f73ae370950b52566e1114513"
+      },
+      "runs": {
+        "lux": [
+          {
+            "seconds": 9.072062875027768,
+            "peak_mib": 77.375
+          },
+          {
+            "seconds": 9.085157791036181,
+            "peak_mib": 77.09375
+          },
+          {
+            "seconds": 9.096159374981653,
+            "peak_mib": 77.140625
+          }
+        ],
+        "pbrt": [
+          {
+            "seconds": 8.55114020803012,
+            "peak_mib": 101.234375
+          },
+          {
+            "seconds": 8.377340916951653,
+            "peak_mib": 100.890625
+          },
+          {
+            "seconds": 8.099256041983608,
+            "peak_mib": 100.921875
+          }
+        ],
+        "mitsuba": [
+          {
+            "seconds": 35.37022804102162,
+            "peak_mib": 140.359375
+          },
+          {
+            "seconds": 36.34016870899359,
+            "peak_mib": 140.171875
+          },
+          {
+            "seconds": 37.067760374979116,
+            "peak_mib": 140.0625
+          }
+        ]
+      },
+      "median": {
+        "lux": {
+          "seconds": 9.085157791036181,
+          "peak_mib": 77.140625
+        },
+        "pbrt": {
+          "seconds": 8.377340916951653,
+          "peak_mib": 100.921875
+        },
+        "mitsuba": {
+          "seconds": 36.34016870899359,
+          "peak_mib": 140.171875
+        }
+      }
+    }
+  }
+}

@@ -222,3 +222,35 @@ TEST_CASE("VDB tracking agrees with analytic transmittance in a linear density r
         CHECK(scattered.b == 0);
     }
 }
+
+TEST_CASE("VDB tracking crosses cell corners and respects the ray limit", "[medium]") {
+    TemporaryFile file;
+    file.path += ".nvdb";
+    nanovdb::tools::build::Grid<float> density(0.f, "density", nanovdb::GridClass::FogVolume);
+    auto voxel = density.getAccessor();
+    for (int z = 0; z <= 16; ++z)
+        for (int y = 0; y <= 16; ++y)
+            for (int x = 0; x <= 16; ++x)
+                voxel.setValue(nanovdb::Coord(x, y, z), 1);
+    auto grid = nanovdb::tools::createNanoGrid(density);
+    writeDensityGrid(file.path, grid);
+
+    const VdbMedium medium(file.path, "density", RGB::gray(1), RGB::gray(1),
+                           std::make_shared<IsotropicPhase>());
+    FixedSampler rng;
+    rng.value = .9f;
+    const Vec3 direction = unit({-1, -1, -1});
+    const Ray fromBoundary{{17, 17, 17}, direction};
+    const double sampleDistance = -std::log1p(-double(rng.value));
+    const double expected = -1.0 / direction.x + sampleDistance;
+
+    const auto scattered = medium.sampleFreeFlight(fromBoundary, infinity, rng);
+    REQUIRE(scattered.scattered);
+    CHECK(scattered.distance == Approx(expected));
+    CHECK(scattered.weight == RGB::gray(1));
+    CHECK_FALSE(medium.sampleFreeFlight(fromBoundary, float(expected - .1), rng).scattered);
+
+    const auto fromCorner = medium.sampleFreeFlight({{16, 16, 16}, direction}, infinity, rng);
+    REQUIRE(fromCorner.scattered);
+    CHECK(fromCorner.distance == Approx(sampleDistance));
+}
