@@ -147,3 +147,48 @@ Mitsuba uses the finite density grid as a gray camera medium. This avoids the wa
 ## Concentric cloud fixture
 
 [scene.lux](cloud-concentric/scene.lux) uses two homogeneous HG media separated by a null sphere at 60% of the outer radius. The cloud fills 80% of the frame height and uses the Cloud Balls sky. The core extinction is 5% of the shell extinction. [heterogeneous.lux](cloud-concentric/heterogeneous.lux) keeps the outer boundary and stores the core and shell densities of 0.05 and 1 in a single NanoVDB grid. The voxel spacing is one hundredth of the outer radius. The integration test compares regional RGB means from the two Lux renders.
+
+## Emissive volume fixtures
+
+[Cornell Box Flame](cbox-flame/scene.lux) puts a floor-level fire and a gray smoke
+plume inside the stone pit and uses a dimmer ceiling panel. [Fire](fire/scene.lux)
+is a close view of a band of flames under their own illumination. The resolutions
+are 1024 × 1024 and 1280 × 720, respectively.
+
+The Blender files and [bake script](../scripts/bake_fire.py) use Mantaflow's gas
+simulation with a high-resolution noise pass. The scenes map the detailed
+`flame_noise` field to Kelvin and use the separate `density_noise` field for
+absorption and scattering. Save simulation caches outside the checkout. For
+example, to regenerate the Cornell fixture's grid, run from the project root
+
+```sh
+blender -b -t 10 --python scripts/bake_fire.py -- cbox-flame /tmp/lux-cbox-flame
+build/volume_convert /tmp/lux-cbox-flame/detail.vdb scenes/cbox-flame/volumes/fire.nvdb \
+  --density-grid density_noise --temperature-grid flame_noise --translate -0.675 -0.59 -0.025
+```
+
+For `fire`, use the corresponding fixture name and a translation of
+`-1.65 -0.775 -0.025`. Both scene pairs use the same NanoVDB grids. PBRT's RGB film
+integrates the raw blackbody spectrum without the CIE Y integral normalization
+used by Lux. The PBRT scenes therefore set `Lescale = radianceScale / 106.856895`.
+This keeps the temperature and spectral shape identical while aligning the RGB
+radiance units.
+
+```sh
+(cd scenes/cbox-flame && pbrt --seed 41 --spp 1024 --outfile reference.exr scene.pbrt)
+(cd scenes/fire && pbrt --seed 41 --spp 1024 --outfile reference.exr scene.pbrt)
+python scripts/validate.py -s cbox-flame fire -l fnee -r reference --spp 64 --seed 19 --no-pixels-js
+```
+
+
+To render the same scenes with the patched Mitsuba checkout, build Mitsuba and
+run its CLI on [Cornell Box Flame](cbox-flame/scene.xml) or [Fire](fire/scene.xml).
+The XML files use forward-only `volpath`, Mitsuba's Metal RGB variant, and the
+same density and temperature fields in Mitsuba's grid format. The 1,024-SPP
+default can be overridden with `-D spp=64`. Keep the PBRT references and write
+the Mitsuba renders separately.
+
+```sh
+"$MITSUBA_BIN" -m metal_ad_rgb -o scenes/cbox-flame/MitsubaRender.exr scenes/cbox-flame/scene.xml
+"$MITSUBA_BIN" -m metal_ad_rgb -o scenes/fire/MitsubaRender.exr scenes/fire/scene.xml
+```

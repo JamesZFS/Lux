@@ -5,6 +5,7 @@
 #include <CLI/CLI.hpp>
 #include <SDL3/SDL.h>
 #include <chrono>
+#include <cmath>
 #include <cstdio>
 #include <format>
 #include <future>
@@ -20,6 +21,7 @@ struct Options {
     std::string integrator;
     Settings settings;
     int spp = 0, threads = std::max(1u, std::thread::hardware_concurrency()), size = 0, seed = 1;
+    double timeLimit = 0;
     bool interactive = false, float32 = false;
     std::string schedule = "tile";
 };
@@ -34,12 +36,15 @@ void configureArguments(CLI::App &app, Options &options) {
     app.add_flag("--float32", options.float32,
                  "Save 32-bit float EXR channels (default: 16-bit half)");
     app.add_option("--integrator", options.integrator, "Override the scene estimator")
-        ->check(CLI::IsMember(
-            {"normal", "depth", "direct", "simplepath", "simplevolpath", "volpath", "path"}));
+        ->check(CLI::IsMember({"normal", "depth", "direct", "simplepath", "simplevolpath",
+                               "volpath", "fnee", "path"}));
     app.add_option("--schedule", options.schedule, "Rendering order")
         ->check(CLI::IsMember({"tile", "sample"}))
         ->capture_default_str();
     app.add_option("--spp", options.spp, "Override the scene samples per pixel")
+        ->check(CLI::PositiveNumber);
+    app.add_option("--time", options.timeLimit,
+                   "Render budget in seconds (uses sample scheduling and overrides SPP)")
         ->check(CLI::PositiveNumber);
     app.add_option("--threads", options.threads, "Worker count")
         ->check(CLI::PositiveNumber)
@@ -56,7 +61,7 @@ void configureArguments(CLI::App &app, Options &options) {
         ->capture_default_str();
 }
 
-void preview(Film &film, int spp, std::future<void> &job) {
+void preview(Film &film, const RenderOptions &options, std::future<void> &job) {
     if (!SDL_Init(SDL_INIT_VIDEO))
         throw std::runtime_error(SDL_GetError());
 
@@ -130,8 +135,12 @@ void preview(Film &film, int spp, std::future<void> &job) {
             for (float c : {p.r, p.g, p.b})
                 pixels[k++] =
                     static_cast<unsigned char>(255 * std::pow(std::clamp(c, 0.f, 1.f), 1 / 2.2f));
-        auto title = std::format("{} {}%", applicationName,
-                                 100 * film.done.load() / (uint64_t(width) * height * spp));
+        const uint64_t pixelCount = uint64_t(width) * height;
+        const uint64_t samples = film.done.load();
+        auto title = options.timeLimit > 0
+                         ? std::format("{} {} spp", applicationName, samples / pixelCount)
+                         : std::format("{} {}%", applicationName,
+                                       100 * samples / (pixelCount * options.spp));
         SDL_SetWindowTitle(ui.window, title.c_str());
         if (!SDL_UpdateTexture(ui.texture, nullptr, pixels.data(), 3 * width) ||
             !SDL_RenderTexture(ui.renderer, ui.texture, nullptr, nullptr) ||
@@ -166,6 +175,8 @@ int main(int argc, char **argv) try {
                              applicationName)};
     configureArguments(app, options);
     CLI11_PARSE(app, argc, argv);
+    if (!std::isfinite(options.timeLimit))
+        throw std::invalid_argument("--time must be finite");
     Scene scene(options.input);
     if (!options.spp)
         options.spp = scene.spp;
@@ -181,17 +192,15 @@ int main(int argc, char **argv) try {
         options.integrator.empty() ? scene.integrator : options.integrator, options.settings);
     Film film(width, height);
     const RenderOptions renderOptions{options.spp, options.threads, uint64_t(options.seed),
-                                      options.schedule == "sample"};
-    auto start = std::chrono::steady_clock::now();
+                                      options.schedule == "sample", options.timeLimit};
     auto job = std::async(std::launch::async, [&] {
-        render(scene, *integrator, renderOptions, film);
+        const double renderSeconds = render(scene, *integrator, renderOptions, film);
         film.save(options.output, options.float32 ? ExrPrecision::Float : ExrPrecision::Half);
-        std::println(
-            "{} {}x{} {} spp {} s", options.output, width, height, options.spp,
-            std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count());
+        const auto spp = film.done.load() / (uint64_t(width) * height);
+        std::println("{} {}x{} {} spp {} s", options.output, width, height, spp, renderSeconds);
     });
     if (options.interactive)
-        preview(film, options.spp, job);
+        preview(film, renderOptions, job);
     if (job.valid())
         job.get();
 } catch (const std::exception &e) {

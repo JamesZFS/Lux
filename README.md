@@ -39,6 +39,7 @@ Lux saves linear RGB EXRs with 16-bit half channels by default. Values beyond th
 | path | Default for surface scenes. BSDF and light sampling with power-heuristic MIS |
 | simplevolpath | Forward-only sampling of free flights, phase functions and BSDFs |
 | volpath | Default for scenes with media. Surface and volume next-event estimation with MIS |
+| fnee | Track-length emission and forward next-event estimation |
 
 Depth counts scattering events. Straight-through interfaces preserve depth and the previous scattering PDF. A light hit after the last scattering event still contributes. The scene sets maximum depth (fallback 8), overridden by `--depth`. Roulette starts after four events by default. Use `--rr-depth 66` to disable it for the 65-bounce Cornell test. The renderer still accepts `--size` for custom renders. Cornell box validations always use 1024 × 1024.
 
@@ -130,6 +131,45 @@ Heterogeneous shadow segments default to `ratioTracking`. Set `transmittanceEsti
 ```sh
 build/volume_convert cloud.vdb cloud.nvdb cloud.vol
 ```
+
+### VDB temperature and emission
+
+Add a `temperature` object to a VDB medium. Its `grid` defaults to `temperature`, its
+`offset` to 0, and its `scale` and `radianceScale` to 1. Lux trilinearly interpolates
+the temperature grid in its own coordinate system and computes
+`kelvin = (temperature - offset) * scale`. Above 100 K, it evaluates a
+Wien-peak-normalized blackbody spectrum in linear RGB. The source per unit distance
+is `mu_e * blackbodyRGB(kelvin) * radianceScale`. By default, local `mu_e` equals
+`mu_a = mu_t - mu_s`, matching PBRT. An optional scalar or RGB `mu_e` in the
+`temperature` object overrides the coefficient before density modulation, including
+for media with zero extinction.
+
+```json
+"temperature": {
+  "grid": "flame_noise",
+  "scale": 2250,
+  "radianceScale": 62
+}
+```
+
+- `simplevolpath` accumulates emission at each potential collision using the
+  incoming tracking weight.
+- `volpath` samples a 3D grid whose cell weights approximate integrated source
+  strength and connects the sampled position to each non-delta surface or volume vertex. It pairs this with a distance sample along the BSDF
+  or phase-function direction. The position proposal's PDF in solid angle and
+  distance is `p_volume * distance²`. Both proposals use the same transmittance
+  estimator and check that the endpoint belongs to the sampled medium.
+- `fnee` follows Simon et al.'s track-length estimator and forward next-event
+  direction proposal. It discards the sampled position's distance, draws a free
+  flight in that direction, and integrates emission over the surviving segment
+  with stratified samples. An independent survival sample splits emission between
+  the line and collision estimates, giving the transmittance-weighted combination
+  in Eq. 14 in expectation. Directional MIS uses the analytically integrated cell
+  PDF, `sum(p_volume * (r_exit³ - r_enter³) / 3)`. Surface and environment
+  lights use the ordinary NEE proposals.
+
+See [the fire fixtures](scenes/README.md#emissive-volume-fixtures) for Blender bake
+and PBRT reference commands.
 
 ## Scene conversion
 

@@ -1,0 +1,132 @@
+<?xml version='1.0' encoding='utf-8'?>
+<scene version="3.0.0">
+    <!--Requires Mitsuba with the heterogeneous temperature extension.-->
+    <default name="spp" value="1024" />
+    <integrator type="volpath">
+        <integer name="max_depth" value="17" />
+        <integer name="rr_depth" value="4" />
+        <boolean name="use_nee" value="false" />
+        <integer name="samples_per_pass" value="16" />
+    </integrator>
+    <medium type="heterogeneous" id="smoke">
+        <float name="scale" value="13" />
+        <float name="albedo" value="0.66" />
+        <boolean name="has_spectral_extinction" value="false" />
+        <volume type="gridvolume" name="sigma_t">
+            <string name="filename" value="volumes/density.vol" />
+            <boolean name="use_grid_bbox" value="true" />
+        </volume>
+        <volume type="gridvolume" name="temperature">
+            <string name="filename" value="volumes/temperature.vol" />
+            <boolean name="use_grid_bbox" value="true" />
+        </volume>
+        <float name="temperature_scale" value="2250" />
+        <float name="temperature_offset" value="0" />
+        <float name="emission_scale" value="62" />
+        <phase type="hg">
+            <float name="g" value="0.14" />
+        </phase>
+    </medium>
+    <sensor type="perspective">
+        <float name="fov" value="19.5" />
+        <string name="fov_axis" value="smaller" />
+        <transform name="to_world">
+            <matrix value="-1 0 0 0 0 -0 1 -6.8 0 1 0 1 0 0 0 1" />
+        </transform>
+        <sampler type="independent">
+            <integer name="sample_count" value="$spp" />
+        </sampler>
+        <film type="hdrfilm">
+            <integer name="width" value="1024" />
+            <integer name="height" value="1024" />
+            <string name="component_format" value="float32" />
+            <rfilter type="tent" />
+        </film>
+    </sensor>
+    <shape type="obj">
+        <string name="filename" value="geometry/mesh-0.obj" />
+        <boolean name="face_normals" value="true" />
+        <bsdf type="twosided">
+            <bsdf type="diffuse">
+                <rgb name="reflectance" value="0.725 0.71 0.68" />
+            </bsdf>
+        </bsdf>
+    </shape>
+    <shape type="obj">
+        <string name="filename" value="geometry/mesh-1.obj" />
+        <boolean name="face_normals" value="true" />
+        <bsdf type="twosided">
+            <bsdf type="diffuse">
+                <rgb name="reflectance" value="0.725 0.71 0.68" />
+            </bsdf>
+        </bsdf>
+    </shape>
+    <shape type="obj">
+        <string name="filename" value="geometry/mesh-2.obj" />
+        <boolean name="face_normals" value="true" />
+        <bsdf type="twosided">
+            <bsdf type="diffuse">
+                <rgb name="reflectance" value="0.2 0.2 0.2" />
+            </bsdf>
+        </bsdf>
+    </shape>
+    <shape type="obj">
+        <string name="filename" value="geometry/mesh-3.obj" />
+        <boolean name="face_normals" value="true" />
+        <bsdf type="twosided">
+            <bsdf type="diffuse">
+                <rgb name="reflectance" value="0.105 0.17 0.49" />
+            </bsdf>
+        </bsdf>
+    </shape>
+    <shape type="obj">
+        <string name="filename" value="geometry/mesh-4.obj" />
+        <boolean name="face_normals" value="true" />
+        <bsdf type="twosided">
+            <bsdf type="diffuse">
+                <rgb name="reflectance" value="0.63 0.065 0.05" />
+            </bsdf>
+        </bsdf>
+    </shape>
+    <shape type="obj">
+        <string name="filename" value="geometry/mesh-5.obj" />
+        <boolean name="face_normals" value="true" />
+        <bsdf type="twosided">
+            <bsdf type="diffuse">
+                <rgb name="reflectance" value="0 0 0" />
+            </bsdf>
+        </bsdf>
+        <emitter type="area">
+            <rgb name="radiance" value="3.8 3.8 3.8" />
+        </emitter>
+    </shape>
+    <shape type="obj">
+        <string name="filename" value="geometry/mesh-6.obj" />
+        <boolean name="face_normals" value="true" />
+        <bsdf type="twosided">
+            <bsdf type="diffuse">
+                <rgb name="reflectance" value="0 0 0" />
+            </bsdf>
+        </bsdf>
+        <emitter type="area">
+            <rgb name="radiance" value="1.25 1.25 1.25" />
+        </emitter>
+    </shape>
+    <shape type="obj">
+        <string name="filename" value="geometry/mesh-7.obj" />
+        <boolean name="face_normals" value="true" />
+        <bsdf type="null" />
+        <ref id="smoke" name="interior" />
+    </shape>
+    <shape type="ply">
+        <string name="filename" value="../cbox-smoke/geometry/stone-fire-pit.ply" />
+        <boolean name="flip_tex_coords" value="true" />
+        <bsdf type="twosided">
+            <bsdf type="diffuse">
+                <texture type="bitmap" name="reflectance">
+                    <string name="filename" value="../cbox-smoke/textures/stone_fire_pit_diff_1k.jpg" />
+                </texture>
+            </bsdf>
+        </bsdf>
+    </shape>
+</scene>

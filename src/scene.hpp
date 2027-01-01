@@ -14,6 +14,7 @@ namespace lux {
 class Scene {
     struct Backend;
     std::vector<std::unique_ptr<Medium>> media;
+    std::vector<const Medium *> volumeEmitters;
     std::vector<std::unique_ptr<Mesh>> meshes;
     std::unique_ptr<Backend> backend;
     std::vector<std::unique_ptr<Light>> lights;
@@ -34,6 +35,9 @@ class Scene {
     explicit Scene(const std::string &path);
     ~Scene();
     std::pair<const Light *, float> selectLight(Sampler &rng) const;
+    std::pair<const Medium *, double> selectVolumeEmitter(Sampler &rng) const;
+    double volumeDirectionPdf(const Ray &ray) const;
+    RGB volumeConnection(Ray ray, const Medium *medium, const Medium &emitter, Sampler &rng) const;
     RGB sky(Vec3 direction) const;
     float skyLightPdf(Vec3 direction) const;
     float lightPdf(Point origin, const Hit &lightHit) const;
@@ -47,7 +51,7 @@ class Scene {
   private:
     template <bool trackMedia>
     RGB shadowTransmittance(Ray ray, const Mesh *target, const Medium *medium,
-                            Sampler *rng = nullptr) const;
+                            Sampler *rng = nullptr, const Medium *endpointMedium = nullptr) const;
 };
 
 } // namespace lux

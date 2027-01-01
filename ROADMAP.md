@@ -1,6 +1,6 @@
 # Implementation roadmap
 
-**Current milestone — V1–V2 implements homogeneous volume transport with next-event estimation and MIS.** Lux traces RGB paths through homogeneous media and verifies them against Mitsuba on the volume fixtures and Modern Hall. The research goal is to sample emissive volumes efficiently, both along a ray and from a scattering vertex.
+**V4 is complete. V5 focuses on emissive media.** Lux traces RGB paths through homogeneous and grid media with next-event estimation and MIS. The research goal is to sample emissive volumes efficiently, both along a ray and from a scattering vertex.
 
 ## Design principles
 
@@ -42,10 +42,10 @@ The table lists planned transport features and suggested ways to check them.
 | V1 · Homogeneous transport | Introduce `Medium`, homogeneous coefficients, medium boundaries, analytic transmittance and exponential free flights. Define how RGB channel selection affects event and escape weights. | Recover the surface renderer in vacuum. Check attenuation and escape probabilities against analytic values. |
 | V2 · Volumetric path tracing | Add isotropic and Henyey–Greenstein phase functions, a forward-only `simplevolpath` reference, and `volpath` with NEE and MIS at volume and surface vertices. | Verify phase sampling and direction conventions. Compare Cornell Box Fog, Cloud Balls and Bunny against Mitsuba. |
 | V3 · Heterogeneous grid media | Add NanoVDB density lookup, OpenVDB import, cell majorants and weighted delta tracking. Use ratio tracking by default and provide binary track-length transmittance. | Test an analytic linear density ramp across cells and compare Cornell Box Smoke and Disney Cloud against Mitsuba. |
-| V4 · Procedural media and transmittance experiments | Add procedural density fields and establish conservative majorants. Extend the transmittance comparisons. | Compare expected transmittance, variance and density evaluations across optical depths and majorants. |
-| V5 · Emissive media | Define RGB emission per unit length independently of extinction. Implement a reference line integral estimator and explicit sampling of emissive volume points from scattering vertices. | Check directly visible and scattered emission separately. Include emission where extinction vanishes. Account for overlapping sampling strategies without double counting. |
+| V4 · Grid tracking and transmittance · Complete | Traverse grid majorant segments for weighted free flights, ratio tracking and binary track-length transmittance. | Compare expected transmittance and variance across optical depths and majorants. |
+| V5 · Emissive media | Use VDB temperature for blackbody emission with an independent emission coefficient and a PBRT-compatible absorption default. Add point accumulation, position-sampled NEE with MIS, and track-length integration with forward NEE. | Compare directly visible and scattered emission in Cornell Box Flame and Fire against high-SPP PBRT renders. |
 
-V3 is implemented and validated on the [heterogeneous volume fixtures](scenes/README.md#heterogeneous-volume-fixtures). The next stage starts with procedural density fields.
+The [heterogeneous volume fixtures](scenes/README.md#heterogeneous-volume-fixtures) cover grid transport. V4 closes with grid tracking and transmittance. Tracking statistics and scene-level volume transforms were skipped. Procedural density fields remain an optional extension.
 
 ## Research · Efficient emissive volume sampling
 

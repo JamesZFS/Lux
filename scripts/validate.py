@@ -198,6 +198,8 @@ def compare_images(name, left_path, right_path, report_root):
 
 
 class ReportHandler(SimpleHTTPRequestHandler):
+    exr_route = EXR_ROUTE
+
     def send_head(self):
         request = urlsplit(self.path)
         path = Path(self.translate_path(request.path))
@@ -207,7 +209,7 @@ class ReportHandler(SimpleHTTPRequestHandler):
             return None
         if path == root:
             return self.list_directory(str(root))
-        match = EXR_ROUTE.fullmatch(path.relative_to(root).as_posix())
+        match = self.exr_route.fullmatch(path.relative_to(root).as_posix())
         if match:
             directory, index, side = match.groups()
             return self.send_exr(root / directory, index, side, request.query)
@@ -262,6 +264,9 @@ class ReportHandler(SimpleHTTPRequestHandler):
         self.end_headers()
         return io.BytesIO(page)
 
+    def image_path(self, scene, side):
+        return scene[f"{side}_exr"]
+
     def send_exr(self, report, index, side, query):
         # Allow references outside the server root only through a report's metadata.
         try:
@@ -271,7 +276,7 @@ class ReportHandler(SimpleHTTPRequestHandler):
             scene = json.loads(metrics.read_text(encoding="utf-8"))["scenes"][
                 int(index)
             ]
-            image = (report / scene[f"{side}_exr"]).resolve()
+            image = (report / self.image_path(scene, side)).resolve()
             if image.suffix.lower() != ".exr" or not (
                 image.is_relative_to(Path(self.directory))
                 or image.is_relative_to(SCENES)
@@ -301,9 +306,11 @@ class ReportHandler(SimpleHTTPRequestHandler):
         return stream
 
 
-def serve_report(output):
-    VALIDATION_ROOT.mkdir(parents=True, exist_ok=True)
-    root = VALIDATION_ROOT.resolve()
+def serve_report(
+    output, root=VALIDATION_ROOT, handler_class=ReportHandler, label="Validation"
+):
+    root.mkdir(parents=True, exist_ok=True)
+    root = root.resolve()
     if not output.is_absolute() and not output.is_dir():
         output = root / output
     output = output.resolve()
@@ -313,11 +320,11 @@ def serve_report(output):
     if output != root and not (output / "index.html").is_file():
         raise ValueError(f"No report index.html in {output}")
 
-    handler = partial(ReportHandler, directory=str(root))
+    handler = partial(handler_class, directory=str(root))
     with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
         base = f"http://127.0.0.1:{server.server_port}/"
         url = base if output == root else f"{base}{quote(relative.as_posix())}/"
-        print(f"Validation reports at {base} (Ctrl+C to stop)", flush=True)
+        print(f"{label} reports at {base} (Ctrl+C to stop)", flush=True)
         if output != root:
             print(f"Report available at {url}", flush=True)
         webbrowser.open(url)
@@ -501,12 +508,12 @@ def validate(args):
         serve_report(output)
 
 
-def write_report(output, metadata):
+def write_report(output, metadata, html=REPORT_HTML):
     report = output / "index.html"
     # Escape the script end tag when embedding JSON into a document.
     payload = json.dumps(metadata).replace("<", "\\u003c")
     report.write_text(
-        REPORT_HTML.replace("__VALIDATION_METADATA__", payload),
+        html.replace("__REPORT_METADATA__", payload),
         encoding="utf-8",
     )
     (output / "metrics.json").write_text(

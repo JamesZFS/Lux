@@ -36,7 +36,7 @@ void writeMitsubaVolume(const std::filesystem::path &file, const nanovdb::FloatG
     for (int z = lo[2]; z <= hi[2]; ++z) {
         for (int y = lo[1]; y <= hi[1]; ++y) {
             for (int x = lo[0]; x <= hi[0]; ++x)
-                row[x - lo[0]] = lux::activeDensity(accessor, nanovdb::Coord(x, y, z));
+                row[x - lo[0]] = lux::activeVoxelValue(accessor, nanovdb::Coord(x, y, z));
             out.write(reinterpret_cast<const char *>(row.data()), row.size() * sizeof(float));
         }
     }
@@ -46,19 +46,38 @@ void writeMitsubaVolume(const std::filesystem::path &file, const nanovdb::FloatG
 
 int main(int argc, char **argv) {
     CLI::App app{"Convert OpenVDB or NanoVDB density grids for Lux, PBRT and Mitsuba"};
-    std::string input, output, mitsubaVolume;
+    std::string input, output, mitsubaVolume, densityGrid = "density", temperatureGrid,
+                                              temperatureFile;
     std::vector<double> offset{0, 0, 0};
     app.add_option("input", input)->required()->check(CLI::ExistingFile);
     app.add_option("output", output)->required();
     app.add_option("mitsuba-volume", mitsubaVolume, "Optional Mitsuba .vol output");
     app.add_option("--translate", offset, "World offset to apply to an OpenVDB input")->expected(3);
+    app.add_option("--density-grid", densityGrid, "Name of the input density grid");
+    auto *temperatureOption = app.add_option("--temperature-grid", temperatureGrid,
+                                             "Name of an optional temperature grid");
+    app.add_option("--temperature-file", temperatureFile, "Separate temperature input")
+        ->check(CLI::ExistingFile)
+        ->needs(temperatureOption);
     CLI11_PARSE(app, argc, argv);
     try {
-        auto handle = lux::loadDensityGrid(input, "density", {offset[0], offset[1], offset[2]});
+        const nanovdb::Vec3d translation(offset[0], offset[1], offset[2]);
+        auto handle = lux::loadFloatGrid(input, densityGrid, translation);
         const auto *grid = handle.grid<float>();
         if (!grid)
-            throw std::invalid_argument("Expected a float grid named density");
-        lux::writeDensityGrid(output, handle);
+            throw std::invalid_argument("Expected a float density grid");
+        nanovdb::GridHandle<> temperature;
+        if (!temperatureGrid.empty()) {
+            if (temperatureGrid == densityGrid)
+                throw std::invalid_argument("Density and temperature grids need distinct names");
+            temperature = lux::loadFloatGrid(temperatureFile.empty() ? input : temperatureFile,
+                                             temperatureGrid, translation);
+            if (!temperature.grid<float>())
+                throw std::invalid_argument("Expected a float temperature grid");
+        }
+        lux::writeFloatGrid(output, handle);
+        if (temperature)
+            lux::writeFloatGrid(output, temperature, true);
         if (!mitsubaVolume.empty())
             writeMitsubaVolume(mitsubaVolume, *grid);
     } catch (const std::exception &error) {

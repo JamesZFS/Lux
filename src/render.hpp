@@ -12,9 +12,10 @@ struct RenderOptions {
     int threads;
     uint64_t seed;
     bool progressive = false;
+    double timeLimit = 0;
 };
 
-void render(const Scene &scene, const Integrator &integrator, const RenderOptions &options,
-            Film &film);
+double render(const Scene &scene, const Integrator &integrator, const RenderOptions &options,
+              Film &film);
 
 } // namespace lux

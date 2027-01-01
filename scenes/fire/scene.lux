@@ -1,0 +1,62 @@
+{
+  "output": "LuxRender.exr",
+  "resolution": [1280, 720],
+  "depth": 16,
+  "filter": "triangle",
+  "camera": {
+    "origin": [1.05, -5.35, 1.06],
+    "target": [0, 0, 0.78],
+    "up": [0, 0, 1],
+    "fov": 23
+  },
+  "materials": {
+    "Floor": {
+      "type": "diffuse",
+      "reflectance": 0.12
+    },
+    "VolumeBoundary": {
+      "type": "null"
+    }
+  },
+  "scene": [
+    {
+      "type": "mesh",
+      "material": "Floor",
+      "positions": [-20, 20, 0, -20, -20, 0, 20, -20, 0, 20, 20, 0],
+      "indices": [0, 1, 2, 0, 2, 3],
+      "normals": [[4.37114e-08, -1.91069e-15, 1.0], [4.37114e-08, -1.91069e-15, 1.0], [4.37114e-08, -1.91069e-15, 1.0], [4.37114e-08, -1.91069e-15, 1.0]],
+      "uv": [[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0]]
+    },
+    {
+      "type": "mesh",
+      "material": "VolumeBoundary",
+      "interior": "smoke",
+      "positions": [-1.71, -0.84, -0.09, 1.71, -0.84, -0.09, 1.71, 0.84, -0.09, -1.71, 0.84, -0.09, -1.71, -0.84, 2.52, 1.71, -0.84, 2.52, 1.71, 0.84, 2.52, -1.71, 0.84, 2.52],
+      "indices": [0, 2, 1, 0, 3, 2, 4, 5, 6, 4, 6, 7, 0, 1, 5, 0, 5, 4, 3, 7, 6, 3, 6, 2, 0, 4, 7, 0, 7, 3, 1, 2, 6, 1, 6, 5]
+    }
+  ],
+  "spp": 64,
+  "phases": {
+    "smoke": {
+      "type": "hg",
+      "g": 0.14
+    }
+  },
+  "media": {
+    "smoke": {
+      "type": "vdb",
+      "file": "volumes/fire.nvdb",
+      "mu_t": 9,
+      "albedo": 0.42,
+      "phase": "smoke",
+      "grid": "density_noise",
+      "temperature": {
+        "grid": "flame_noise",
+        "scale": 2600,
+        "offset": 0,
+        "radianceScale": 90
+      }
+    }
+  },
+  "integrator": "volpath"
+}

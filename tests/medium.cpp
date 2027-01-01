@@ -5,6 +5,7 @@
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
 #include <fstream>
+#include <nanovdb/io/IO.h>
 #include <nanovdb/tools/CreateNanoGrid.h>
 
 using namespace lux;
@@ -184,7 +185,7 @@ TEST_CASE("VDB tracking agrees with analytic transmittance in a linear density r
             for (int z = 0; z <= 1; ++z)
                 voxel.setValue(nanovdb::Coord(x, y, z), .025f * (x + 1));
     auto grid = nanovdb::tools::createNanoGrid(density);
-    writeDensityGrid(file.path, grid);
+    writeFloatGrid(file.path, grid);
 
     const auto phase = std::make_shared<IsotropicPhase>();
     const RGB mu_t{.1f, .4f, 0}, albedo{.2f, .75f, 1};
@@ -233,7 +234,7 @@ TEST_CASE("VDB tracking crosses cell corners and respects the ray limit", "[medi
             for (int x = 0; x <= 16; ++x)
                 voxel.setValue(nanovdb::Coord(x, y, z), 1);
     auto grid = nanovdb::tools::createNanoGrid(density);
-    writeDensityGrid(file.path, grid);
+    writeFloatGrid(file.path, grid);
 
     const VdbMedium medium(file.path, "density", RGB::gray(1), RGB::gray(1),
                            std::make_shared<IsotropicPhase>());
@@ -253,4 +254,71 @@ TEST_CASE("VDB tracking crosses cell corners and respects the ray limit", "[medi
     const auto fromCorner = medium.sampleFreeFlight({{16, 16, 16}, direction}, infinity, rng);
     REQUIRE(fromCorner.scattered);
     CHECK(fromCorner.distance == Approx(sampleDistance));
+}
+
+TEST_CASE("A constant-temperature absorber integrates its blackbody source", "[medium]") {
+    TemporaryFile file;
+    file.path += ".nvdb";
+    using Grid = nanovdb::tools::build::Grid<float>;
+    Grid density(0.f, "density", nanovdb::GridClass::FogVolume);
+    Grid temperature(0.f, "temperature", nanovdb::GridClass::FogVolume);
+    auto densityVoxel = density.getAccessor();
+    auto temperatureVoxel = temperature.getAccessor();
+    for (int z = -1; z <= 3; ++z)
+        for (int y = -1; y <= 3; ++y)
+            for (int x = -1; x <= 3; ++x) {
+                densityVoxel.setValue({x, y, z}, 1.f);
+                temperatureVoxel.setValue({x, y, z}, 2600.f);
+            }
+    auto densityHandle = nanovdb::tools::createNanoGrid(density);
+    auto temperatureHandle = nanovdb::tools::createNanoGrid(temperature);
+    writeFloatGrid(file.path, densityHandle);
+    writeFloatGrid(file.path, temperatureHandle, true);
+    REQUIRE(nanovdb::io::readGridMetaData(file.path.string()).size() == 2);
+
+    const VdbMedium medium(file.path, "density", RGB::gray(.8f), {},
+                           std::make_shared<IsotropicPhase>(), 2.5, TemperatureEmission{});
+    REQUIRE(medium.emits());
+    const Ray ray{{.5f, .5f, .5f}, {1, 0, 0}};
+    const RGB source = medium.emission(ray.origin);
+    REQUIRE(source.r > source.g);
+    REQUIRE(source.g > source.b);
+    IndependentSampler rng(117, 0, 0);
+    constexpr int samples = 24000;
+    const double expected = source.r / .8 * -std::expm1(-.8 * 2);
+    for (const auto method : {FlightEmission::Point, FlightEmission::Line}) {
+        double mean = 0;
+        for (int i = 0; i < samples; ++i)
+            mean += medium.sampleFreeFlight(ray, 2, rng, method).emission.r;
+        CHECK(mean / samples == Approx(expected).epsilon(.02));
+    }
+    CHECK(medium.sampleFreeFlight(ray, 2, rng, FlightEmission::None).emission == RGB{});
+    CHECK(medium.emissionPositionPdf(medium.sampleEmissionPosition(rng)) > 0);
+    CHECK(medium.emissionPositionPdf({20, 20, 20}) == 0);
+    double totalMass = 0;
+    for (float z : {0.f, 4.f})
+        for (float y : {0.f, 4.f})
+            for (float x : {0.f, 4.f})
+                totalMass += 64 * medium.emissionPositionPdf({x, y, z});
+    CHECK(totalMass == Approx(1));
+    // The ray crosses a cell face at x = 2 and leaves the proposal box at x = 6.
+    const double inside = 1.5, outside = 5.5;
+    const double expectedPdf =
+        (medium.emissionPositionPdf(ray.origin) * std::pow(inside, 3) +
+         medium.emissionPositionPdf(ray.at(3)) * (std::pow(outside, 3) - std::pow(inside, 3))) /
+        3;
+    CHECK(medium.emissionDirectionPdf(ray) == Approx(expectedPdf));
+    CHECK_FALSE(medium.emissionInterval({{0, 20, 20}, {1, 0, 0}}));
+
+    TemperatureEmission transparentTemperature;
+    transparentTemperature.mu_e = RGB::gray(.8f);
+    const VdbMedium transparent(file.path, "density", {}, {}, std::make_shared<IsotropicPhase>(), 1,
+                                transparentTemperature);
+    REQUIRE(transparent.emits());
+    for (const auto method : {FlightEmission::Point, FlightEmission::Line}) {
+        double mean = 0;
+        for (int i = 0; i < samples; ++i)
+            mean += transparent.sampleFreeFlight(ray, 2, rng, method).emission.r;
+        CHECK(mean / samples == Approx(source.r * 2).epsilon(.02));
+    }
 }

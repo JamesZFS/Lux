@@ -474,14 +474,25 @@ Scene::Scene(const std::string &path) : backend(std::make_unique<Backend>()) {
         if (definition.at("type") == "homogeneous") {
             medium = std::make_unique<HomogeneousMedium>(mu_t, albedo, std::move(phase));
         } else if (definition.at("type") == "vdb") {
-            medium = std::make_unique<VdbMedium>(root / definition.at("file").get<std::string>(),
-                                                 definition.value("grid", "density"), mu_t, albedo,
-                                                 std::move(phase),
-                                                 definition.value("majorantScale", 1.0));
+            std::optional<TemperatureEmission> temperature;
+            if (definition.contains("temperature")) {
+                const auto &params = definition.at("temperature");
+                temperature = TemperatureEmission{
+                    params.value("grid", "temperature"), params.value("scale", 1.0),
+                    params.value("offset", 0.0), params.value("radianceScale", 1.f),
+                    params.contains("mu_e") ? std::optional(readSceneColor(params.at("mu_e")))
+                                            : std::nullopt};
+            }
+            medium = std::make_unique<VdbMedium>(
+                root / definition.at("file").get<std::string>(),
+                definition.value("grid", "density"), mu_t, albedo, std::move(phase),
+                definition.value("majorantScale", 1.0), std::move(temperature));
         } else {
             throw std::invalid_argument("Unknown medium type for " + name);
         }
         byName.emplace(name, medium.get());
+        if (medium->emits())
+            volumeEmitters.push_back(medium.get());
         media.push_back(std::move(medium));
     }
     const auto lookupMedium = [&](const Json &params, const char *key) -> const Medium * {
@@ -632,7 +643,7 @@ Scene::Scene(const std::string &path) : backend(std::make_unique<Backend>()) {
             throw std::invalid_argument(std::format("Unknown scene object type {}", type));
         }
     }
-    if (lights.empty())
+    if (lights.empty() && volumeEmitters.empty())
         throw std::invalid_argument("Scene must contain at least one light");
     lightSelectionPdf = lights.empty() ? 0.f : 1.f / lights.size();
 
@@ -656,6 +667,27 @@ std::pair<const Light *, float> Scene::selectLight(Sampler &rng) const {
         return {nullptr, 0};
     const size_t index = size_t(double(rng.next()) * lights.size());
     return {lights[index].get(), lightSelectionPdf};
+}
+
+std::pair<const Medium *, double> Scene::selectVolumeEmitter(Sampler &rng) const {
+    if (volumeEmitters.empty())
+        return {nullptr, 0};
+    const size_t index = size_t(double(rng.next()) * volumeEmitters.size());
+    return {volumeEmitters[index], 1.0 / volumeEmitters.size()};
+}
+
+double Scene::volumeDirectionPdf(const Ray &ray) const {
+    if (volumeEmitters.empty())
+        return 0;
+    double density = 0;
+    for (const Medium *emitter : volumeEmitters)
+        density += emitter->emissionDirectionPdf(ray);
+    return density / volumeEmitters.size();
+}
+
+RGB Scene::volumeConnection(Ray ray, const Medium *medium, const Medium &emitter,
+                            Sampler &rng) const {
+    return shadowTransmittance<true>(ray, nullptr, medium, &rng, &emitter);
 }
 
 RGB Scene::sky(Vec3 direction) const {
@@ -692,9 +724,9 @@ RGB Scene::shadowTransmittance(const EmitterRecord &sample, const Medium *medium
 }
 
 template <bool trackMedia>
-RGB Scene::shadowTransmittance(Ray ray, const Mesh *target, const Medium *medium,
-                               Sampler *rng) const {
-    if (!target && (!trackMedia || !medium) && !hasTransparentSurfaces)
+RGB Scene::shadowTransmittance(Ray ray, const Mesh *target, const Medium *medium, Sampler *rng,
+                               const Medium *endpointMedium) const {
+    if (!endpointMedium && !target && (!trackMedia || !medium) && !hasTransparentSurfaces)
         return RGB::gray(occluded(ray) ? 0.f : 1.f);
 
     const float speed = length(ray.direction);
@@ -731,8 +763,11 @@ RGB Scene::shadowTransmittance(Ray ray, const Mesh *target, const Medium *medium
     }
     if (target)
         return {};
-    if constexpr (trackMedia)
+    if constexpr (trackMedia) {
+        if (endpointMedium && medium != endpointMedium)
+            return {};
         traverseMedium(ray.limit);
+    }
     return transmittance;
 }
 

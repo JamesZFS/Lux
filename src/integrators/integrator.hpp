@@ -60,6 +60,13 @@ class VolPathIntegrator final : public Integrator {
     RGB radiance(const Scene &, Ray, Sampler &) const override;
 };
 
+// Track-length emission and forward next-event estimation.
+class FneeIntegrator final : public Integrator {
+  public:
+    using Integrator::Integrator;
+    RGB radiance(const Scene &, Ray, Sampler &) const override;
+};
+
 // Path tracing with MIS and NEE
 class PathIntegrator final : public Integrator {
   public:

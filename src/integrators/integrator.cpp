@@ -111,6 +111,8 @@ std::unique_ptr<Integrator> makeIntegrator(std::string_view name, Settings setti
         return std::make_unique<SimpleVolPathIntegrator>(settings);
     if (name == "volpath")
         return std::make_unique<VolPathIntegrator>(settings);
+    if (name == "fnee")
+        return std::make_unique<FneeIntegrator>(settings);
     if (name == "path")
         return std::make_unique<PathIntegrator>(settings);
     throw std::invalid_argument(std::format("Unknown integrator {}", name));

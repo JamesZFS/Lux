@@ -36,8 +36,8 @@ target_include_directories(volume_convert PRIVATE src)
 
 add_library(transport STATIC 
   src/texture.cpp src/mesh.cpp src/light.cpp src/scene.cpp src/render.cpp
-  src/integrators/integrator.cpp src/integrators/path.cpp src/integrators/volpath.cpp
-  src/homo_medium.cpp src/phase.cpp src/vdb_medium.cpp)
+  src/integrators/integrator.cpp src/integrators/path.cpp src/integrators/volpath.cpp src/integrators/fnee.cpp
+  src/blackbody.cpp src/homo_medium.cpp src/phase.cpp src/vdb_medium.cpp)
 target_include_directories(transport PUBLIC src PRIVATE third_party/embree/include third_party/stb)
 target_link_libraries(transport PRIVATE volume_grid tinyobj miniply OpenEXR::OpenEXR embree nlohmann_json::nlohmann_json Threads::Threads)
 

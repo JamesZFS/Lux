@@ -14,11 +14,13 @@ body { margin: 0; overflow: hidden; }
   gap: 8px 14px; align-items: center; padding: 8px 12px; background: #111a26ed;
   border: 1px solid #3c4c62; border-radius: 8px; }
 #toolbar { top: 12px; }
+#fullscreen { margin-inline-start: auto; }
 #info { bottom: 12px; justify-content: space-between; font-variant-numeric: tabular-nums; }
 button, a { color: #d3e6ff; }
 button { font: inherit; background: #22324a; border: 1px solid #526783;
   border-radius: 5px; padding: 5px 9px; cursor: pointer; }
 button:disabled { opacity: .4; cursor: default; }
+#fullscreen[aria-pressed="true"] { background: #3a5780; border-color: #9ac5ff; color: #fff; }
 button:focus-visible, a:focus-visible { outline: 2px solid #92c3ff; }
 #title { font-weight: 650; }
 #divider { position: absolute; inset-block: 0; left: 50%; width: 2px; padding: 0; border: 0;
@@ -48,13 +50,14 @@ button:focus-visible, a:focus-visible { outline: 2px solid #92c3ff; }
   <button id="up" aria-label="Increase exposure">+</button>
   <button id="reset">Reset (R)</button>
   <span>Scroll to zoom · Drag to pan</span>
+  <button id="fullscreen" aria-pressed="false" aria-keyshortcuts="F">Fullscreen (F)</button>
 </nav>
 <footer id="info">
   <span id="metrics"></span>
   <span id="status" role="status"></span>
   <span><a id="lux">Lux EXR</a> · <a id="reference">Reference EXR</a></span>
 </footer>
-<script type="application/json" id="metadata">__VALIDATION_METADATA__</script>
+<script type="application/json" id="metadata">__REPORT_METADATA__</script>
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
@@ -267,7 +270,7 @@ function refresh() {
     $("divider").style.left = `${100*split}%`;
     $("mode").setAttribute("aria-pressed", String(difference));
     $("mode").textContent = difference ? "Compare (E)" : "Difference (E)";
-    $("exposure").textContent = `${exposure >= 0 ? "+" : ""}${exposure.toFixed(1)} stops`;
+    $("exposure").textContent = `${exposure >= 0 ? "+" : ""}${exposure.toFixed(1)} steps`;
     paint();
 }
 
@@ -366,6 +369,20 @@ function adjust(amount) {
 }
 function toggle() { difference = !difference; refresh(); }
 function reset() { fit(); exposure = 0; refresh(); }
+async function toggleFullscreen() {
+    if (!document.fullscreenEnabled) return;
+    try {
+        if (document.fullscreenElement) await document.exitFullscreen();
+        else await document.documentElement.requestFullscreen();
+    } catch (error) {
+        console.warn("Could not change fullscreen mode", error);
+    }
+}
+$("fullscreen").disabled = !document.fullscreenEnabled;
+$("fullscreen").onclick = toggleFullscreen;
+document.addEventListener("fullscreenchange", () => {
+    $("fullscreen").setAttribute("aria-pressed", String(Boolean(document.fullscreenElement)));
+});
 $("previous").onclick = () => show(index-1);
 $("next").onclick = () => show(index+1);
 $("mode").onclick = toggle;
@@ -378,6 +395,7 @@ document.addEventListener("keydown", event => {
         case "arrowleft": show(index-1); break;
         case "arrowright": show(index+1); break;
         case "e": if (!event.repeat) toggle(); break;
+        case "f": if (!event.repeat) toggleFullscreen(); break;
         case " ":
             if (!event.repeat) {
                 difference = false;

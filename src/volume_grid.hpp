@@ -6,11 +6,12 @@
 
 namespace lux {
 
-nanovdb::GridHandle<> loadDensityGrid(const std::filesystem::path &file, const std::string &name,
-                                      nanovdb::Vec3d translation = nanovdb::Vec3d(0));
-void writeDensityGrid(const std::filesystem::path &file, nanovdb::GridHandle<> &handle);
+nanovdb::GridHandle<> loadFloatGrid(const std::filesystem::path &file, const std::string &name,
+                                    nanovdb::Vec3d translation = nanovdb::Vec3d(0));
+void writeFloatGrid(const std::filesystem::path &file, nanovdb::GridHandle<> &handle,
+                    bool append = false);
 
-inline float activeDensity(const auto &accessor, nanovdb::Coord voxel) {
+inline float activeVoxelValue(const auto &accessor, nanovdb::Coord voxel) {
     float value;
     return accessor.probeValue(voxel, value) ? value : 0;
 }
